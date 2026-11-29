@@ -20,7 +20,9 @@ from letters import d_of, simplify, INK, CREAM  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'apps', 'web', 'src', 'brand', 'icons')
 COL = {'gold': ('#F7C948', '#D99A1E'), 'cyan': ('#38BDF8', '#1C8FD0'), 'green': ('#2FD08F', '#1E9E6B'),
-       'red': ('#F25C78', '#C23A57'), 'violet': ('#A879F2', '#7B4FCB'), 'pink': ('#F472B6', '#C94690'), 'cream': (CREAM, '#E9D9AE')}
+       'red': ('#F25C78', '#C23A57'), 'violet': ('#A879F2', '#7B4FCB'), 'pink': ('#F472B6', '#C94690'), 'cream': (CREAM, '#E9D9AE'),
+       'orange': ('#FF8A3D', '#D9621A'), 'blue': ('#4AA3E8', '#2B78B8'), 'silver': ('#D5DCE8', '#A6B0C2'),
+       'bronze': ('#E0965A', '#B26A33'), 'night': ('#3B356E', '#262150')}
 
 # The letters as bar skeletons (100 x 100 box).
 JIM = [(22, 35), (22, 24), (76, 24), (30, 52), (22, 60), (22, 80), (30, 86), (80, 86)]
@@ -235,10 +237,178 @@ ICONS['box-open'] = (Icon('صندوق فاضي').add(*same(box(18, 50, 82, 90).b
                      .add(*same(move(box(12, 30, 88, 40).buffer(2, quad_segs=4), rot=-12, origin=(18, 40))), 'violet')
                      .add(*same(box(30, 50, 70, 58)), 'cream', False))
 
+
+# ---------- the interface set: every other symbol the game shows, in the same Kufi language ----------
+def rbox(x0, y0, x1, y1, r=3):
+    return box(x0 + r, y0 + r, x1 - r, y1 - r).buffer(r, quad_segs=4)
+
+
+def ring(x0, y0, x1, y1, w):
+    return rbox(x0, y0, x1, y1).difference(rbox(x0 + w, y0 + w, x1 - w, y1 - w, 1.5))
+
+
+def simple(title, *parts, face=()):
+    """An icon from (geometry, colour[, shade]) parts; the same geometry serves the button form."""
+    ic = Icon(title)
+    for part in parts:
+        g, col, *sh = part
+        ic.add(g, g, col, sh[0] if sh else True)
+    return ic.face(*face)
+
+
+# 🔥 دبل: a flame cut from Kufi steps, a gold point burning at its heart.
+flame = poly([(50, 4), (66, 26), (60, 30), (78, 44), (80, 70), (68, 90), (32, 90), (20, 70), (22, 46), (34, 56), (38, 30)])
+ICONS['streak'] = simple('دبل', (flame, 'orange'), (sq(50, 70, 9), 'gold'))
+# ⚡ أسرع: the spark of the challenge, alone.
+ICONS['bolt'] = simple('سرعة', (poly([(60, 4), (30, 52), (48, 52), (38, 96), (72, 40), (54, 40), (66, 4)]), 'gold'))
+# 👥 اللاعبون: two square-headed players, gold and cyan.
+def person(cx, top, col, s=1.0):
+    head = sq(cx, top + 10 * s, 9 * s)
+    body = rbox(cx - 15 * s, top + 24 * s, cx + 15 * s, top + 50 * s, 6 * s)
+    return (head, col), (body, col)
+ICONS['players'] = simple('اللاعبون', *person(34, 22, 'cyan', 0.95), *person(66, 16, 'gold'))
+# 🙋 فردي: one player, arm raised.
+ICONS['solo'] = simple('فردي', *person(46, 26, 'gold'), (bars([(66, 56), (78, 34), (80, 14)], 9), 'gold'))
+# 🎙️ الستريمر: a microphone of square bars.
+ICONS['mic'] = simple('الستريمر', (rbox(36, 6, 64, 58, 12), 'violet'), (bars([(26, 46), (26, 60), (50, 74), (74, 60), (74, 46)], 6), 'cream', False),
+                      (bars([(50, 74), (50, 90)], 7), 'cream', False), (bars([(34, 92), (66, 92)], 7), 'cream', False))
+# ✍️ اكتب: a reed pen over a line of writing.
+ICONS['write'] = simple('اكتب', (poly([(70, 8), (88, 26), (40, 74), (20, 80), (26, 60)]), 'cyan'), (bars([(14, 92), (86, 92)], 6), 'gold', False))
+# 📖 طريقة اللعب: an open book, ج on one page and ب on the other.
+ICONS['guide'] = simple('طريقة اللعب', (poly([(50, 24), (50, 88), (8, 80), (8, 16)]), 'gold'), (poly([(50, 24), (50, 88), (92, 80), (92, 16)]), 'cyan'),
+                        (move(bars([(22, 24), (76, 24), (30, 52), (22, 60), (22, 80), (30, 86), (80, 86)], 16), s=0.32, dx=-21, dy=2), 'cream', False),
+                        (move(bars([(84, 34), (84, 56), (16, 56), (16, 40)], 16), s=0.34, dx=21, dy=2), 'cream', False))
+# 🎯 الهدف: a square target, a gold point in the middle.
+ICONS['target'] = simple('الهدف', (ring(8, 8, 92, 92, 12), 'red'), (ring(28, 28, 72, 72, 10), 'cream', False), (sq(50, 50, 9), 'gold'))
+# 🔒 / 🔓 القرار: a padlock.
+ICONS['lock'] = simple('مقفل', (bars([(32, 46), (32, 22), (68, 22), (68, 46)], 9), 'cream', False), (rbox(18, 44, 82, 92, 6), 'gold'), (sq(50, 66, 6), 'night', False))
+ICONS['unlock'] = simple('مفتوح', (bars([(32, 46), (32, 22), (68, 22), (68, 30)], 9), 'cream', False), (rbox(18, 44, 82, 92, 6), 'green'), (sq(50, 66, 6), 'night', False))
+# 👑 الرئيس: a crown whose points end in square dots.
+ICONS['crown'] = simple('الرئيس', (poly([(10, 34), (30, 56), (50, 26), (70, 56), (90, 34), (84, 84), (16, 84)]), 'gold'),
+                        (sq(10, 28, 6), 'cyan'), (sq(50, 18, 6), 'cyan'), (sq(90, 28, 6), 'cyan'))
+# 🎮 اللعبة: a controller; its buttons are the two letters' dots.
+ICONS['game'] = simple('اللعبة', (rbox(6, 28, 94, 80, 18), 'violet'), (bars([(24, 54), (40, 54)], 7), 'cream', False), (bars([(32, 46), (32, 62)], 7), 'cream', False),
+                       (sq(64, 48, 5.5), 'gold'), (sq(76, 60, 5.5), 'cyan'))
+# 🔗 الرابط: two square links.
+ICONS['link'] = simple('الرابط', (move(ring(4, 30, 60, 70, 10), rot=-30), 'cyan'), (move(ring(40, 30, 96, 70, 10), rot=-30), 'gold'))
+# ⛓️ السلسلة: three links in a row.
+ICONS['chain'] = simple('السلسلة', (ring(2, 34, 40, 66, 9), 'orange'), (ring(31, 34, 69, 66, 9), 'gold'), (ring(60, 34, 98, 66, 9), 'orange'))
+# 📺 / 🖥️ الشاشة: a screen with a gold point on it.
+ICONS['tv'] = simple('الشاشة', (ring(6, 12, 94, 74, 9), 'cyan'), (rbox(15, 21, 85, 65, 2), 'night', False), (sq(50, 43, 7), 'gold'),
+                     (bars([(36, 90), (64, 90)], 7), 'cyan'), (bars([(50, 74), (50, 88)], 7), 'cyan'))
+# 📱 الجوال
+ICONS['phone'] = simple('الجوال', (rbox(26, 4, 74, 96, 10), 'cyan'), (rbox(33, 14, 67, 80, 2), 'night', False), (sq(50, 88, 3.6), 'night', False), (sq(50, 46, 7), 'gold'))
+# 🗂️ الفئات: three cards fanned out.
+ICONS['cats'] = simple('الفئات', (move(rbox(16, 18, 70, 86, 6), rot=14), 'violet'), (move(rbox(22, 14, 76, 82, 6), rot=4), 'cyan'), (rbox(30, 12, 84, 80, 6), 'gold'),
+                       (bars([(42, 30), (72, 30)], 6), 'cream', False), (bars([(42, 44), (64, 44)], 6), 'cream', False))
+# 💡 تلميح: a square bulb.
+ICONS['hint'] = simple('تلميح', (rbox(22, 4, 78, 64, 20), 'gold'), (bars([(36, 74), (64, 74)], 8), 'cream', False), (bars([(40, 88), (60, 88)], 8), 'cream', False),
+                       (bars([(42, 30), (50, 40), (58, 30)], 5), 'orange', False))
+# 🗳️ التصويت: a ballot going into a box.
+ICONS['vote'] = simple('التصويت', (rbox(30, 6, 70, 50, 4), 'cream', False), (bars([(40, 28), (48, 36), (60, 20)], 5), 'green', False), (rbox(10, 46, 90, 94, 6), 'violet'),
+                       (bars([(26, 56), (74, 56)], 5), 'night', False))
+# 🎬 الفيديو: a clapperboard.
+clap = unary_union([rbox(8, 40, 92, 92, 6)])
+ICONS['video'] = simple('الفيديو', (clap, 'violet'), (move(rbox(8, 18, 92, 36, 3), rot=-10, origin=(8, 36)), 'cream'),
+                        (move(unary_union([bars([(28, 20), (22, 34)], 5), bars([(48, 20), (42, 34)], 5), bars([(68, 20), (62, 34)], 5)]), rot=-10, origin=(8, 36)), 'night', False),
+                        (poly([(42, 56), (62, 66), (42, 76)]), 'gold'))
+# 🔁 مرة ثانية / العدد: the swap arrows closing a loop.
+ICONS['again'] = simple('مرة ثانية', (unary_union([bars([(20, 60), (20, 26), (76, 26)], 9), bars([(66, 14), (78, 26), (66, 38)], 9)]), 'gold'),
+                        (unary_union([bars([(80, 40), (80, 74), (24, 74)], 9), bars([(34, 62), (22, 74), (34, 86)], 9)]), 'cyan'))
+# ⭐ ★ مميز: a star.
+def star(cx, cy, r1, r2, n=5, rot=-90):
+    import math
+    return poly([(cx + (r1 if i % 2 == 0 else r2) * math.cos(math.radians(rot + i * 180 / n)), cy + (r1 if i % 2 == 0 else r2) * math.sin(math.radians(rot + i * 180 / n))) for i in range(2 * n)])
+ICONS['star'] = simple('مميز', (star(50, 54, 46, 20), 'gold'))
+# ✨ لمعة
+ICONS['sparkle'] = simple('لمعة', (star(40, 56, 36, 10, 4), 'gold'), (star(78, 22, 16, 5, 4), 'cyan'))
+# 🚀 ابدأ: a play triangle in a square.
+ICONS['start'] = simple('ابدأ', (rbox(6, 6, 94, 94, 16), 'green'), (poly([(38, 26), (74, 50), (38, 74)]), 'cream', False))
+# 🏁 النهاية: a chequered flag of square dots.
+fl = [rbox(30, 10, 90, 58, 2)]
+ICONS['finish'] = simple('النهاية', (bars([(20, 8), (20, 94)], 8), 'cream'), (fl[0], 'cream'),
+                         *[(box(30 + 15 * i, 10 + 16 * j, 45 + 15 * i, 26 + 16 * j), 'night', False) for i in range(4) for j in range(3) if (i + j) % 2 == 0])
+# 📊 📈 الإحصائيات: three bars rising.
+ICONS['stats'] = simple('الإحصائيات', (rbox(8, 56, 32, 92, 3), 'violet'), (rbox(38, 34, 62, 92, 3), 'cyan'), (rbox(68, 10, 92, 92, 3), 'gold'))
+# 🥇 🥈 🥉 🏅 المراكز: a square medal on a ribbon, one, two or three bars on it.
+def medal(title, col, n):
+    rib = unary_union([poly([(26, 4), (46, 4), (56, 34), (44, 40)]), poly([(74, 4), (54, 4), (44, 34), (56, 40)])])
+    marks = [(bars([(50 + (k - (n - 1) / 2) * 12, 56), (50 + (k - (n - 1) / 2) * 12, 76)], 6), 'night', False) for k in range(n)]
+    return simple(title, (rib, 'red'), (rbox(22, 38, 78, 94, 10), col), *marks)
+ICONS['first'] = medal('الأول', 'gold', 1)
+ICONS['second'] = medal('الثاني', 'silver', 2)
+ICONS['third'] = medal('الثالث', 'bronze', 3)
+# 📡 🔴 مباشر: a point sending square waves.
+ICONS['live'] = simple('مباشر', (sq(50, 60, 9), 'red'), (bars([(30, 44), (30, 36), (70, 36), (70, 44)], 7), 'red', False), (bars([(14, 40), (14, 20), (86, 20), (86, 40)], 7), 'red', False),
+                       (bars([(50, 70), (50, 94)], 7), 'cream', False))
+# 🚫 📵 ممنوع: a square with a bar through it.
+ICONS['none'] = simple('ممنوع', (ring(8, 8, 92, 92, 11), 'red'), (bars([(22, 78), (78, 22)], 11), 'red'))
+# 💥 💣 الضربة: a burst.
+ICONS['hit'] = simple('الضربة', (star(50, 50, 48, 26, 8, -90), 'orange'), (star(50, 50, 26, 12, 8, -68), 'gold'))
+# ❤️ الحياة: a heart from two squares turned on a corner.
+heart = unary_union([move(rbox(14, 22, 54, 62, 8), rot=45, origin=(34, 42)), move(rbox(46, 22, 86, 62, 8), rot=-45, origin=(66, 42)), poly([(16, 52), (84, 52), (50, 88)])])
+ICONS['heart'] = simple('الحياة', (heart, 'red'))
+# 🏰 القلعة: battlements.
+ICONS['castle'] = simple('القلعة', (unary_union([rbox(12, 36, 88, 94, 3), *[box(12 + 18 * i, 20, 24 + 18 * i, 40) for i in range(5)]]), 'violet'),
+                         (rbox(40, 62, 60, 94, 3), 'night', False), (sq(50, 50, 5), 'gold'))
+# 🔎 🔍 👀 بحث: a square lens.
+ICONS['search'] = simple('بحث', (bars([(60, 60), (90, 90)], 12), 'violet'), (ring(6, 6, 70, 70, 11), 'cyan'))
+# 🧪 تجربة: a flask.
+ICONS['test'] = simple('تجربة', (poly([(38, 6), (62, 6), (62, 36), (88, 86), (82, 94), (18, 94), (12, 86), (38, 36)]), 'cream'), (poly([(26, 64), (74, 64), (86, 86), (80, 92), (20, 92), (14, 86)]), 'green'))
+# 🚪 خروج: a door and an arrow going out of it.
+ICONS['exit'] = simple('خروج', (rbox(40, 6, 92, 94, 4), 'violet'), (sq(52, 52, 4), 'gold'), (unary_union([bars([(36, 50), (8, 50)], 8), bars([(20, 38), (8, 50), (20, 62)], 8)]), 'cream', False))
+# 🔊 🔇 الصوت
+spk = poly([(8, 36), (28, 36), (52, 14), (52, 86), (28, 64), (8, 64)])
+ICONS['sound'] = simple('الصوت', (spk, 'cyan'), (bars([(66, 36), (66, 64)], 7), 'cream', False), (bars([(82, 24), (82, 76)], 7), 'cream', False))
+ICONS['mute'] = simple('بدون صوت', (spk, 'cyan'), (bars([(64, 34), (92, 66)], 8), 'red', False), (bars([(92, 34), (64, 66)], 8), 'red', False))
+# 🏠 الرئيسية
+ICONS['home'] = simple('الرئيسية', (poly([(50, 6), (94, 46), (82, 46), (82, 92), (18, 92), (18, 46), (6, 46)]), 'gold'), (rbox(40, 60, 60, 92, 3), 'night', False))
+# ⬇️ حفظ
+ICONS['download'] = simple('حفظ', (unary_union([bars([(50, 8), (50, 62)], 10), bars([(28, 42), (50, 64), (72, 42)], 10)]), 'cyan'), (bars([(12, 70), (12, 88), (88, 88), (88, 70)], 9), 'gold'))
+# 💬 📨 رسالة
+ICONS['chat'] = simple('رسالة', (unary_union([rbox(6, 10, 94, 72, 12), poly([(22, 66), (40, 66), (20, 92)])]), 'cyan'), (sq(30, 41, 5), 'night', False), (sq(50, 41, 5), 'night', False), (sq(70, 41, 5), 'night', False))
+# 📷 كاميرا
+ICONS['camera'] = simple('كاميرا', (rbox(6, 26, 94, 88, 10), 'violet'), (rbox(30, 14, 60, 30, 3), 'violet'), (ring(32, 40, 68, 76, 8), 'cream', False), (sq(50, 58, 6), 'cyan'))
+# 🏷️ اسم
+ICONS['tag'] = simple('اسم', (poly([(8, 30), (60, 8), (94, 42), (52, 92), (8, 70)]), 'gold'), (sq(30, 50, 7), 'night', False))
+# ⛶ 🗗 ملء الشاشة: four corners.
+ICONS['fullscreen'] = simple('ملء الشاشة', *[(bars(p, 10), 'cream') for p in ([(8, 34), (8, 8), (34, 8)], [(66, 8), (92, 8), (92, 34)], [(92, 66), (92, 92), (66, 92)], [(34, 92), (8, 92), (8, 66)])])
+# ❓ 🤔 سؤال: the Arabic question mark ؟ in Kufi bars, with its square dot.
+ICONS['question'] = simple('سؤال', (bars([(30, 22), (40, 10), (66, 10), (74, 22), (74, 34), (66, 44), (50, 50), (50, 66)], 11), 'gold'), (sq(50, 86, 7), 'gold'))  # ؟ opens to the left
+# ⚠️ تنبيه
+ICONS['warning'] = simple('تنبيه', (poly([(50, 4), (96, 90), (4, 90)]), 'orange'), (bars([(50, 34), (50, 58)], 9), 'night', False), (sq(50, 74, 5), 'night', False))
+# 🛠️ 🧰 ⚙️ الإعدادات: a square cog.
+cog = unary_union([rbox(20, 20, 80, 80, 8), *[move(rbox(42, 4, 58, 96, 3), rot=a) for a in (0, 45, 90, 135)]])
+ICONS['settings'] = simple('الإعدادات', (cog.difference(sq(50, 50, 12)), 'violet'))
+# 🎁 أكثر: a gift box.
+ICONS['gift'] = simple('أطوار إضافية', (rbox(10, 40, 90, 92, 4), 'pink'), (rbox(4, 26, 96, 44, 4), 'pink'), (rbox(44, 26, 56, 92, 1), 'gold', False),
+                       (bars([(50, 26), (34, 10), (26, 20), (50, 26), (66, 10), (74, 20), (50, 26)], 6), 'gold', False))
+# 🎉 احتفال
+ICONS['party'] = simple('احتفال', (poly([(8, 94), (34, 30), (72, 68)]), 'violet'), (sq(64, 16, 5), 'gold'), (sq(86, 40, 5), 'cyan'), (sq(80, 12, 4), 'pink'), (bars([(48, 30), (60, 8)], 5), 'gold', False))
+# 💸 سرقة النقاط: a point flying away with wings.
+ICONS['steal'] = simple('سرقة النقاط', (sq(50, 56, 16), 'gold'), (poly([(34, 50), (6, 30), (14, 56), (34, 64)]), 'cream'), (poly([(66, 50), (94, 30), (86, 56), (66, 64)]), 'cream'))
+# 🎭 مين فينا: two faces (square masks).
+ICONS['faces'] = simple('مين فينا', (rbox(6, 14, 56, 72, 12), 'gold'), (rbox(44, 30, 94, 88, 12), 'cyan'),
+                        face=(eye(16, 32), eye(34, 32), eye(54, 48, (-1, 0)), eye(72, 48, (-1, 0))))
+# 🦁 / 🐯 الفريقين: جيم in blue for the first team, بيبو in red for the second.
+ICONS['team-blue'] = (Icon('الفريق الأول').add(*jim(), 'blue').add(*dot(*JIM_DOT), 'blue').face(eye(34, 19.5), eye(48, 19.5)))
+ICONS['team-red'] = (Icon('الفريق الثاني').add(*ba(), 'red').add(*dot(*BA_DOT), 'red').face(eye(32, 51.5, (0, 0)), eye(46, 51.5, (0, 0))))
+# ✓ ✕ marks used inside small chips and close buttons.
+ICONS['check'] = simple('تم', (bars([(14, 52), (38, 76), (86, 24)], 16), 'green'))
+ICONS['close'] = simple('إغلاق', (bars([(20, 20), (80, 80)], 15), 'cream'), (bars([(80, 20), (20, 80)], 15), 'cream'))
+# 🕘 الساعة
+ICONS['clock'] = simple('الساعة', (rbox(8, 8, 92, 92, 18), 'cyan'), (bars([(50, 24), (50, 52), (68, 52)], 8), 'night', False))
+# 🤫 سري / 😅 / 👋 / 🙌 faces of جيم
+ICONS['secret'] = (Icon('سري').add(*jim(), 'gold').add(*dot(*JIM_DOT), 'gold').add(*same(bars([(60, 4), (60, 30)], 7)), 'cream', False).face(shut(35, 24), shut(49, 24)))
+
 if __name__ == '__main__':
     for f in os.listdir(OUT) if os.path.isdir(OUT) else []:
         if f.endswith('.svg'):
             os.remove(os.path.join(OUT, f))
     for name, icon in ICONS.items():
         icon.write(name)
+    names = os.path.join(OUT, '..', 'names.ts')
+    rows = ''.join(f"  '{n}': '{i.title}',\n" for n, i in ICONS.items())
+    open(names, 'w').write('// Generated by scripts/brand/kufi_icons.py: every icon in ./icons and its Arabic name.\n'
+                           f'export const ICON_TITLES = {{\n{rows}}} as const;\n\nexport type BrandIconName = keyof typeof ICON_TITLES;\n')
     print(len(ICONS), 'icons (+ button forms) ->', os.path.relpath(OUT))

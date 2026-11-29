@@ -1,4 +1,5 @@
 import { droppedBy, pointsAt, type StreamQuestion } from '@quiz/shared';
+import { BrandIcon } from '@/brand/BrandIcon';
 import { cn } from '@/lib/utils';
 
 /** The member a fact question is about: their picture and name above the question. */
@@ -67,7 +68,7 @@ export function FaceGrid({
                 <span className={cn('grid shrink-0 place-items-center rounded-md bg-q-gold/20 font-black text-q-gold', big ? 'size-7 text-base' : 'size-6 text-sm')}>{i + 1}</span>
                 <span className={cn('truncate font-black', big ? 'text-lg' : 'text-sm')}>{q.options[i]}</span>
               </div>
-              {out && <div className="absolute inset-0 grid place-items-center text-5xl">✖️</div>}
+              {out && <div className="absolute inset-0 grid place-items-center text-5xl"><BrandIcon name="close" /></div>}
             </button>
           );
         })}

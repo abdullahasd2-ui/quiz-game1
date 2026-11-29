@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { Kbd } from '@/lib/hotkeys';
 import { cn } from '@/lib/utils';
 import { send } from '../connection';
-import { BrandIcon } from '@/brand/BrandIcon';
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { actionInfo, actionLabel, Countdown, QuestionImage, Scorebar, TEAM_TINT, teamName, WaitDots } from '../ui';
 
 function useCategory(view: RoomView) {
@@ -107,7 +107,7 @@ export function QuestionScreen({ view, deadline }: { view: RoomView; deadline: n
               >
                 {lbl.icon} {lbl.short}
                 <Kbd k="S" />
-                {count('steal') > 0 && <span className="ms-1.5 rounded-full bg-black/30 px-2 py-0.5 text-[11px]">🗳️ {count('steal')}</span>}
+                {count('steal') > 0 && <span className="ms-1.5 rounded-full bg-black/30 px-2 py-0.5 text-[11px]"><BrandIcon name="vote" /> {count('steal')}</span>}
                 <small className="block text-[10px] opacity-80">{lbl.desc}</small>
               </button>
               <button
@@ -121,7 +121,7 @@ export function QuestionScreen({ view, deadline }: { view: RoomView; deadline: n
               >
                 <BrandIcon name="answer" /> جاوب
                 <Kbd k="A" />
-                {count('answer') > 0 && <span className="ms-1.5 rounded-full bg-black/30 px-2 py-0.5 text-[11px]">🗳️ {count('answer')}</span>}
+                {count('answer') > 0 && <span className="ms-1.5 rounded-full bg-black/30 px-2 py-0.5 text-[11px]"><BrandIcon name="vote" /> {count('answer')}</span>}
                 <small className="block text-[10px] opacity-80">أجاوب بنفسي</small>
               </button>
               {triple && (
@@ -136,7 +136,7 @@ export function QuestionScreen({ view, deadline }: { view: RoomView; deadline: n
                 >
                   <BrandIcon name="reverse" /> اعكس
                   <Kbd k="D" />
-                  {count('reverse') > 0 && <span className="ms-1.5 rounded-full bg-black/30 px-2 py-0.5 text-[11px]">🗳️ {count('reverse')}</span>}
+                  {count('reverse') > 0 && <span className="ms-1.5 rounded-full bg-black/30 px-2 py-0.5 text-[11px]"><BrandIcon name="vote" /> {count('reverse')}</span>}
                   <small className="block text-[10px] opacity-80">صح = ينقص منك، غلط = يزيد لك</small>
                 </button>
               )}
@@ -144,7 +144,7 @@ export function QuestionScreen({ view, deadline }: { view: RoomView; deadline: n
           </>
         ) : (
           <div className="rounded-xl border border-q-gold/25 bg-q-gold/8 p-3.5 text-center">
-            <div className="mb-1 text-3xl">{mine ? mine.icon : '🔒'}</div>
+            <div className="mb-1 text-3xl">{iconize(mine ? mine.icon : '🔒')}</div>
             <div className="text-sm font-bold text-q-gold">
               {isMember ? 'قرر رئيس الفريق: ' : ''}
               {view.myAction === 'answer' ? 'اخترت الإجابة!' : mine ? `اخترت ال${mine.full}!` : 'قرارك محفوظ!'}
@@ -188,7 +188,7 @@ export function QuestionScreen({ view, deadline }: { view: RoomView; deadline: n
               >
                 {opt}
                 {canAnswer && <Kbd k={String(i + 1)} />}
-                {canAnswer && count(String(i)) > 0 && <span className="ms-1.5 text-[11px] font-bold text-q-cyan">🗳️ {count(String(i))}</span>}
+                {canAnswer && count(String(i)) > 0 && <span className="ms-1.5 text-[11px] font-bold text-q-cyan"><BrandIcon name="vote" /> {count(String(i))}</span>}
               </button>
             ))}
           </div>
@@ -244,7 +244,7 @@ export function TvQuestionScreen({ view, deadline }: { view: RoomView; deadline:
           return (
             <div key={t} className={cn('rounded-xl border p-3 text-center', TEAM_TINT[t])}>
               <div className="mb-1 text-sm font-bold text-white/60 sm:text-base">{teamName(view, t)}</div>
-              <div className="mb-0.5 text-3xl">{icon}</div>
+              <div className="mb-0.5 text-3xl">{iconize(icon)}</div>
               <div className="text-sm text-white/85 sm:text-lg">{txt}</div>
             </div>
           );

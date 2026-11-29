@@ -1,5 +1,5 @@
 import { DUEL_MODES, DUEL_TEAMS, teamSize, type DuelState, type DuelTeam, type QuestionType } from '@quiz/shared';
-import { BrandIcon } from '@/brand/BrandIcon';
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { QuestionImage } from '@/game/ui';
 import { cn } from '@/lib/utils';
 import { CastleWorld } from './duel/CastleWorld';
@@ -47,7 +47,7 @@ export function DuelArena({ s, now, big = false, sound = false }: { s: DuelState
         <div className="text-center">
           <div className={cn('q-display bg-linear-to-b from-q-gold to-q-orange bg-clip-text text-transparent', big ? 'text-7xl' : 'text-4xl')}>VS</div>
           <div className={cn('mt-1 font-black text-white/70', big ? 'text-xl' : 'text-xs')}>
-            {mode.emoji} {mode.title}
+            {iconize(mode.emoji)} {mode.title}
           </div>
         </div>
         <TeamCard s={s} t="b" big={big} />
@@ -88,7 +88,7 @@ function TeamCard({ s, t, big }: { s: DuelState; t: DuelTeam; big: boolean }) {
       <div className={cn('truncate font-black', c.text, big ? 'text-3xl' : 'text-lg')} dir="ltr">
         {teamLabel(s, t)}
       </div>
-      <div className={cn('font-bold text-white/70', big ? 'text-lg' : 'text-xs')}>👥 {teamSize(s, t)} لاعب{turn ? ' · 🎯 دوركم!' : ''}</div>
+      <div className={cn('font-bold text-white/70', big ? 'text-lg' : 'text-xs')}><BrandIcon name="players" /> {teamSize(s, t)} لاعب{iconize(turn ? ' · 🎯 دوركم!' : '')}</div>
     </div>
   );
 }
@@ -131,7 +131,7 @@ function QuestionCard({ s, now, big }: { s: DuelState; now: number; big: boolean
         </span>
         {asking && (
           <span className={cn('rounded-full px-3 py-1 font-black', TEAM[asking].chip, big ? 'text-xl' : 'text-xs')}>
-            🎯 السؤال لشات <span dir="ltr">{s.channels[asking]}</span> بس
+            <BrandIcon name="target" /> السؤال لشات <span dir="ltr">{s.channels[asking]}</span> بس
           </span>
         )}
         {!res && <span className={cn('font-black tabular-nums', left <= 5 ? 'text-q-red' : 'text-white', big ? 'text-4xl' : 'text-xl')}><BrandIcon name="time" /> {left}</span>}
@@ -167,7 +167,7 @@ function QuestionCard({ s, now, big }: { s: DuelState; now: number; big: boolean
               <div className={cn('font-black tabular-nums', TEAM[t].text, big ? 'text-4xl' : 'text-xl')}>{res.pct[t]}٪ صح</div>
               <div className={cn('text-white/70', big ? 'text-xl' : 'text-xs')}>
                 {res.right[t]} من {s.settings.mode === 'chain' ? res.voters[t] : teamSize(s, t)}
-                {res.star[t] && <> · ⭐ أسرع جواب: <b className="text-white">{res.star[t]}</b></>}
+                {res.star[t] && <> · <BrandIcon name="star" /> أسرع جواب: <b className="text-white">{res.star[t]}</b></>}
               </div>
             </div>
           ))}

@@ -1,5 +1,5 @@
 import { answerName, displayName, LIST_BONUS, type StreamState } from '@quiz/shared';
-import { BrandIcon } from '@/brand/BrandIcon';
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { cn } from '@/lib/utils';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -16,7 +16,7 @@ export function ListLive({ state, big = false }: { state: StreamState; big?: boo
   return (
     <div className={cn('grid gap-3', big ? 'md:grid-cols-[1fr_16rem]' : 'sm:grid-cols-[1fr_12rem]')}>
       <div className="min-h-24 rounded-2xl border border-q-line bg-q-panel/70 p-3">
-        <div className={cn('mb-2 font-black text-white/70', big ? 'text-base' : 'text-xs')}>✍️ الأجوبة الصح ({total})</div>
+        <div className={cn('mb-2 font-black text-white/70', big ? 'text-base' : 'text-xs')}><BrandIcon name="write" /> الأجوبة الصح ({total})</div>
         <div className="flex flex-wrap-reverse justify-start gap-1.5">
           {list.feed.length === 0 && <div className={cn('text-white/40', big ? 'text-lg' : 'text-sm')}>اكتبوا أجوبتكم في الشات — كل جواب صح نقطة!</div>}
           {[...list.feed].reverse().map((f, i) => (
@@ -30,12 +30,12 @@ export function ListLive({ state, big = false }: { state: StreamState; big?: boo
         </div>
       </div>
       <div className="rounded-2xl border border-q-gold/30 bg-q-gold/5 p-3">
-        <div className={cn('mb-2 font-black text-q-gold', big ? 'text-base' : 'text-xs')}>🏁 السباق</div>
+        <div className={cn('mb-2 font-black text-q-gold', big ? 'text-base' : 'text-xs')}><BrandIcon name="finish" /> السباق</div>
         <ol className="space-y-1">
           {counts.length === 0 && <li className="text-sm text-white/40">ما أحد جاوب للحين</li>}
           {counts.map((c, i) => (
             <li key={c.k} className={cn('flex justify-between gap-2', big ? 'text-lg' : 'text-sm')}>
-              <span className="truncate">{MEDALS[i] ?? `${i + 1}.`} {displayName(state, c.k)}</span>
+              <span className="truncate">{iconize(MEDALS[i] ?? `${i + 1}.`)} {displayName(state, c.k)}</span>
               <b className="tabular-nums text-q-gold">{c.n}</b>
             </li>
           ))}
@@ -65,7 +65,7 @@ export function ListResult({ state, big = false }: { state: StreamState; big?: b
           const w = winners[p];
           return (
             <div key={p} className={cn('rounded-2xl border-2 p-2 text-center', p === 0 ? 'border-q-gold bg-q-gold/10' : 'border-q-line bg-q-panel')}>
-              <div className={big ? 'text-4xl' : 'text-2xl'}>{MEDALS[p]}</div>
+              <div className={big ? 'text-4xl' : 'text-2xl'}>{iconize(MEDALS[p])}</div>
               <div className={cn('truncate font-black', big ? 'text-xl' : 'text-sm')}>{w ? displayName(state, w[0]) : '—'}</div>
               {w && (
                 <div className={cn('text-white/70', big ? 'text-base' : 'text-xs')}>
@@ -85,7 +85,7 @@ export function ListResult({ state, big = false }: { state: StreamState; big?: b
         </div>
         {missed.length > 0 && (
           <>
-            <div className={cn('mb-1 mt-3 font-black text-white/60', big ? 'text-base' : 'text-xs')}>🤔 ما أحد ذكرها (من الأجوبة المقبولة)</div>
+            <div className={cn('mb-1 mt-3 font-black text-white/60', big ? 'text-base' : 'text-xs')}><BrandIcon name="question" /> ما أحد ذكرها (من الأجوبة المقبولة)</div>
             <div className="flex flex-wrap gap-1">
               {missed.slice(0, big ? 30 : 24).map(({ a, i }) => (
                 <span key={i} className={cn('rounded-md bg-white/5 px-1.5 py-0.5 text-white/60', big ? 'text-base' : 'text-[11px]')}>{answerName(a)}</span>
@@ -106,18 +106,18 @@ export function UnknownAnswers({ state, onJudge }: { state: StreamState; onJudge
   if (!items.length) return null;
   return (
     <div className="mt-3 rounded-2xl border border-q-cyan/30 bg-q-cyan/5 p-3">
-      <div className="mb-1 text-sm font-black text-q-cyan">❓ أجوبة مو موجودة في القائمة ({items.length})</div>
-      <div className="mb-2 text-[11px] text-white/50">إذا الجواب صح اضغط ✓ وينحسب لكل اللي كتبوه، حتى بعد ما يخلص الوقت. الرقم = كم واحد كتبه.</div>
+      <div className="mb-1 text-sm font-black text-q-cyan"><BrandIcon name="question" /> أجوبة مو موجودة في القائمة ({items.length})</div>
+      <div className="mb-2 text-[11px] text-white/50">إذا الجواب صح اضغط <BrandIcon name="check" /> وينحسب لكل اللي كتبوه، حتى بعد ما يخلص الوقت. الرقم = كم واحد كتبه.</div>
       <div className="flex max-h-48 flex-wrap gap-1.5 overflow-auto">
         {items.map(([key, u]) => (
           <span key={key} className="flex items-center gap-1 rounded-lg border border-q-line bg-q-panel py-0.5 ps-2 pe-0.5 text-xs font-black">
             {u.text}
             <span className="rounded bg-white/10 px-1 text-[10px] text-white/60">{u.by.length}</span>
             <button type="button" title="جواب صح — احسبه" className="rounded-md bg-q-green/20 px-1.5 text-q-green hover:bg-q-green/35" onClick={() => onJudge(key, true)}>
-              ✓
+              <BrandIcon name="check" />
             </button>
             <button type="button" title="غلط — شيله" className="rounded-md px-1.5 text-white/40 hover:bg-q-red/20 hover:text-q-red" onClick={() => onJudge(key, false)}>
-              ✕
+              <BrandIcon name="close" />
             </button>
           </span>
         ))}

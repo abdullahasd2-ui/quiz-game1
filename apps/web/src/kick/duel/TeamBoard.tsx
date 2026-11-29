@@ -1,6 +1,6 @@
 // Each team's stats board, shown beside the game on the broadcast: how many play, how many answered this question,
 // the team's accuracy, right answers, fastest answers, its best question, the mode's own number and its top players.
-import { iconize } from '@/brand/BrandIcon';
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { CHAIN_MAX, duelTop, teamSize, type DuelState, type DuelTeam } from '@quiz/shared';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
@@ -44,7 +44,7 @@ export function TeamBoard({ s, t, big }: { s: DuelState; t: DuelTeam; big: boole
       aria-label={`لوحة ${teamLabel(s, t)}`}
     >
       <div className={cn('mb-1 truncate text-center font-black', big ? 'text-2xl' : 'text-sm')} style={{ color }} dir="ltr">
-        📊 {teamLabel(s, t)}
+        <BrandIcon name="stats" /> {teamLabel(s, t)}
       </div>
       <Stat icon="🧩" label={mode.label} value={mode.value} big={big} hot />
       <Stat icon="👥" label="اللاعبين" value={size} big={big} />
@@ -54,14 +54,14 @@ export function TeamBoard({ s, t, big }: { s: DuelState; t: DuelTeam; big: boole
       <Stat icon="⭐" label="مرات أسرع جواب" value={st.stars} big={big} />
       <Stat icon="📈" label="أفضل سؤال" value={`${st.best}٪`} big={big} />
 
-      <div className={cn('mt-1 font-black text-white/60', big ? 'text-base' : 'text-[10px]')}>🏅 نجوم الفريق</div>
+      <div className={cn('mt-1 font-black text-white/60', big ? 'text-base' : 'text-[10px]')}><BrandIcon name="first" /> نجوم الفريق</div>
       {top.length === 0 ? (
         <div className={cn('text-white/40', big ? 'text-base' : 'text-[10px]')}>{size ? 'ما أحد جاوب صح للحين' : 'ننتظر أول لاعب'}</div>
       ) : (
         top.map((p, i) => (
           <div key={p.name} className={cn('flex items-center justify-between gap-2 rounded-lg px-2', big ? 'text-lg' : 'text-[11px]', i === 0 && 'bg-q-gold/10')}>
             <span className="truncate font-bold">
-              {MEDALS[i]} {p.name}
+              {iconize(MEDALS[i])} {p.name}
             </span>
             <b className="tabular-nums text-q-gold">{p.score}</b>
           </div>

@@ -3,6 +3,7 @@
 // - each result fires one fireball per team that hit, at the other castle, with its damage;
 // - a castle's life shows on its body: cracks, then fallen tower tops, fire and smoke, then the collapse;
 // - the damage a team dealt lights its torches of glory, and the sky reddens as the battle gets closer to an end.
+import { BrandIcon } from '@/brand/BrandIcon';
 import { teamSize, type DuelState, type DuelTeam } from '@quiz/shared';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
@@ -235,7 +236,7 @@ export function CastleWorld({ s, big }: { s: DuelState; big: boolean }) {
               {taken > 0 && (
                 <div key={resultKey} className={cn('absolute inset-x-0 top-[12%] text-center font-black text-q-red drop-shadow-[0_3px_0_#000]', big ? 'text-6xl' : 'text-3xl')}>
                   <span className="duel-float-up inline-block" dir="ltr" style={{ ['--delay' as string]: '0.9s' }}>
-                    💥 −{taken}
+                    <BrandIcon name="hit" /> −{taken}
                   </span>
                 </div>
               )}
@@ -267,7 +268,7 @@ export function CastleWorld({ s, big }: { s: DuelState; big: boolean }) {
             {taken > 0 && (
               <div key={resultKey} className={cn('absolute inset-x-0 top-[6%] text-center font-black text-q-red drop-shadow-[0_3px_0_#000]', big ? 'text-6xl' : 'text-3xl')}>
                 <span className="duel-float-up inline-block" dir="ltr" style={{ ['--delay' as string]: '0.95s' }}>
-                  💥 −{taken}
+                  <BrandIcon name="hit" /> −{taken}
                 </span>
               </div>
             )}
@@ -285,7 +286,7 @@ export function CastleWorld({ s, big }: { s: DuelState; big: boolean }) {
               <div className="duel-shot inset-x-0" style={{ ['--dx' as string]: t === 'a' ? '-56%' : '56%', ['--delay' as string]: `${i * 0.12}s` }}>
                 <span className="absolute" style={{ [t === 'a' ? 'right' : 'left']: '20%', ['--arc' as string]: big ? '-160px' : '-80px', ['--delay' as string]: `${i * 0.12}s` }}>
                   <b className={cn('block', big ? 'text-6xl' : 'text-3xl')} style={{ filter: `drop-shadow(0 0 12px ${HEX[t].light})` }}>
-                    ☄️
+                    <BrandIcon name="bolt" />
                   </b>
                 </span>
               </div>
@@ -339,10 +340,10 @@ function LifeBar({ t, hp, max, big, label }: { t: DuelTeam; hp: number; max: num
     <div className={cn('absolute inset-x-[10%] rounded-2xl border border-white/15 bg-black/60 px-2 py-1 backdrop-blur', big ? '-bottom-1' : '-bottom-0.5')}>
       <div className={cn('mb-0.5 flex items-center justify-between gap-2 font-black', big ? 'text-xl' : 'text-[11px]')}>
         <span className="truncate" style={{ color: HEX[t].light }} dir="ltr">
-          🏰 {label}
+          <BrandIcon name="castle" /> {label}
         </span>
         <span className={cn('tabular-nums', low ? 'text-q-red' : 'text-white')}>
-          ❤️ {hp}
+          <BrandIcon name="heart" /> {hp}
           <span className="text-white/40">/{max}</span>
         </span>
       </div>

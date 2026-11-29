@@ -203,7 +203,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
       {/* Top: practice label, progress through the seven stages, close. */}
       {stage !== 'intro' && (
         <div className="relative z-10 mx-auto flex w-full max-w-3xl items-center gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
-          <span className="tour-badge shrink-0">🎓 تجربة تعليمية</span>
+          <span className="tour-badge shrink-0"><BrandIcon name="guide" /> تجربة تعليمية</span>
           <div className="flex flex-1 gap-1.5" aria-label={`المرحلة ${idx + 1} من ${LABELS.length}`}>
             {LABELS.map((l, i) => (
               <div key={l} className="flex-1">
@@ -213,7 +213,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
             ))}
           </div>
           <button type="button" onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-xl font-black" aria-label="إغلاق الشرح">
-            ✕
+            <BrandIcon name="close" />
           </button>
         </div>
       )}
@@ -238,7 +238,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
                 ['🤫', 'وكل سؤال: جاوب أو بادل… سرًا'],
               ].map(([i, t], k) => (
                 <div key={t} className="tour-rise flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 p-3" style={{ '--d': `${1.2 + k * 0.15}s` } as CSSProperties}>
-                  <span className="text-xl">{i}</span>
+                  <span className="text-xl">{iconize(i)}</span>
                   <b>{t}</b>
                 </div>
               ))}
@@ -268,7 +268,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
                     >
                       <span className="text-3xl sm:text-4xl">{c.icon}</span>
                       <span className="mt-1 text-[13px] font-black sm:text-sm">{c.name}</span>
-                      {on && <span className="tour-tick">✓</span>}
+                      {on && <span className="tour-tick"><BrandIcon name="check" /></span>}
                     </button>
                   );
                 })}
@@ -308,9 +308,9 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
               )}
             </div>
             <div className="mt-3 flex items-center justify-center gap-4 text-xs font-bold text-white/60">
-              <span>🟢 100 سهل</span>
-              <span>🟡 300 متوسط</span>
-              <span>🔴 500 صعب</span>
+              <span><BrandIcon name="check" /> 100 سهل</span>
+              <span>300 متوسط</span>
+              <span><BrandIcon name="live" /> 500 صعب</span>
             </div>
             {loadingQ && <div className="mt-3 text-center text-sm text-q-gold">يسحب سؤال من البنك…</div>}
           </Scene>
@@ -345,7 +345,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
                   </button>
                 </div>
                 <div className="mt-3 flex items-center justify-center gap-2 text-sm text-white/70">
-                  <span className="text-lg">{THEM.icon}</span> {THEM.name} يختارون سرًا <span className="tour-dots" aria-hidden><i /><i /><i /></span>
+                  <span className="text-lg">{iconize(THEM.icon)}</span> {THEM.name} يختارون سرًا <span className="tour-dots" aria-hidden><i /><i /><i /></span>
                 </div>
               </>
             )}
@@ -369,8 +369,8 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
                         <span className="n">{i + 1}</span>
                         <span className="flex-1 text-start">{o}</span>
                         {who === i && !revealed && <span className="text-xs font-black text-q-gold">{choice === 'answer' ? 'جوابكم' : `جواب ${THEM.name}`}</span>}
-                        {right && <span className="tour-stamp">✓</span>}
-                        {wrong && <span className="tour-stamp bad">✕</span>}
+                        {right && <span className="tour-stamp"><BrandIcon name="check" /></span>}
+                        {wrong && <span className="tour-stamp bad"><BrandIcon name="close" /></span>}
                       </button>
                     );
                   })}
@@ -384,7 +384,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
                 {revealed && outcome && (
                   <div className={cn('tour-verdict', outcome.us > 0 ? 'good' : outcome.us < 0 ? 'bad' : 'flat')}>
                     {outcome.us > 0 && <Confetti count={70} />}
-                    <div className="text-4xl font-black">{outcome.us > 0 ? (choice === 'swap' ? '🔥 دبل!' : '🎉 صح!') : outcome.us < 0 ? '💥 انقلبت عليكم' : '😅 ما ضبطت'}</div>
+                    <div className="text-4xl font-black">{iconize(outcome.us > 0 ? (choice === 'swap' ? '🔥 دبل!' : '🎉 صح!') : outcome.us < 0 ? '💥 انقلبت عليكم' : '😅 ما ضبطت')}</div>
                     <div className="mt-1 text-sm font-bold text-white/85">{outcome.line}</div>
                   </div>
                 )}
@@ -421,7 +421,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
               ))}
             </div>
             <div className="mt-3 rounded-2xl border border-q-orange/30 bg-q-orange/10 p-3 text-center text-[13px] font-bold text-white/85">
-              🔥 ثلاث أجوبة صح ورا بعض؟ الثالث يصير دبل. وإذا الفريقين بادلوا، ما أحد ياخذ نقاط.
+              <BrandIcon name="streak" /> ثلاث أجوبة صح ورا بعض؟ الثالث يصير دبل. وإذا الفريقين بادلوا، ما أحد ياخذ نقاط.
             </div>
             <Next id="next-points" className={pr('next-points')} onClick={finish}>
               نتيجة الجولة
@@ -437,11 +437,11 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
               <div className="q-display mt-2 text-4xl sm:text-5xl">{outcome.us > 0 ? `${US.name} يتقدمون!` : 'الجولة الجاية لكم!'}</div>
               <div className="mt-2 flex items-center justify-center gap-3 text-2xl font-black">
                 <span className="text-q-blue">
-                  {US.icon} <bdi dir="ltr">{outcome.us}</bdi>
+                  {iconize(US.icon)} <bdi dir="ltr">{outcome.us}</bdi>
                 </span>
                 <span className="text-white/40">—</span>
                 <span className="text-q-red">
-                  <bdi dir="ltr">{outcome.them}</bdi> {THEM.icon}
+                  <bdi dir="ltr">{outcome.them}</bdi> {iconize(THEM.icon)}
                 </span>
               </div>
               <p className="mx-auto mt-4 max-w-md text-[14px] leading-relaxed text-white/75">
@@ -455,7 +455,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
                   onPlay();
                 }}
               >
-                🚀 ابدأ اللعب الآن
+                <BrandIcon name="start" /> ابدأ اللعب الآن
               </button>
               <button type="button" className="mt-3 text-sm font-bold text-white/60 underline-offset-4 hover:underline" onClick={restart}>
                 ↺ عيد التجربة
@@ -512,7 +512,7 @@ function Next({ id, onClick, disabled, className, children }: { id: string; onCl
 function TeamCard({ t, tone, delay, note }: { t: { name: string; icon: string }; tone: 'blue' | 'red'; delay: number; note: string }) {
   return (
     <div className={cn('tour-team', tone)} style={{ '--d': `${delay}s` } as CSSProperties}>
-      <div className="text-4xl">{t.icon}</div>
+      <div className="text-4xl">{iconize(t.icon)}</div>
       <div className="mt-1 text-lg font-black">{t.name}</div>
       <div className="text-[11px] font-bold text-white/60">{note}</div>
     </div>
@@ -523,7 +523,7 @@ function Score({ t, tone, to }: { t: { name: string; icon: string }; tone: 'blue
   return (
     <div className={cn('tour-score', tone)}>
       <div className="text-sm font-black">
-        {t.icon} {t.name}
+        {iconize(t.icon)} {t.name}
       </div>
       <div className="mt-1 text-4xl font-black tabular-nums" dir="ltr">
         <CountUp to={to} ms={900} delay={350} signed={false} />

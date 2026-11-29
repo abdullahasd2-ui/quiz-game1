@@ -89,7 +89,7 @@ export function HideScreen({ view, deadline }: { view: RoomView; deadline: numbe
 
       {phase === 'hint' && q ? (
         <div className="q-card mb-3">
-          <div className="mb-1 text-center text-[11px] text-white/40">💡 سؤال التلميح</div>
+          <div className="mb-1 text-center text-[11px] text-white/40"><BrandIcon name="hint" /> سؤال التلميح</div>
           <div className="mb-3 text-center text-[15px] leading-relaxed font-black">{q.text}</div>
           <div className="grid grid-cols-2 gap-2">
             {q.options.map((opt, i) => (
@@ -106,7 +106,7 @@ export function HideScreen({ view, deadline }: { view: RoomView; deadline: numbe
                 )}
               >
                 {opt}
-                {onGuessers && count(String(i)) > 0 && <span className="ms-1.5 text-[11px] font-bold text-q-cyan">🗳️ {count(String(i))}</span>}
+                {onGuessers && count(String(i)) > 0 && <span className="ms-1.5 text-[11px] font-bold text-q-cyan"><BrandIcon name="vote" /> {count(String(i))}</span>}
               </button>
             ))}
           </div>
@@ -136,9 +136,9 @@ export function HideScreen({ view, deadline }: { view: RoomView; deadline: numbe
                     canTap && voted(String(i)) && 'ring-2 ring-q-cyan',
                   )}
                 >
-                  {out ? '✖' : <BrandIcon name={mine ? 'hide' : 'box'} full size="1.2em" />}
+                  {out ? <BrandIcon name="close" /> : <BrandIcon name={mine ? 'hide' : 'box'} full size="1.2em" />}
                   <span className="absolute start-1 top-0.5 text-[10px] text-white/50">{i + 1}</span>
-                  {n > 0 && <span className="absolute inset-x-0 bottom-0.5 text-[10px] font-bold text-q-cyan">🗳️ {n}</span>}
+                  {n > 0 && <span className="absolute inset-x-0 bottom-0.5 text-[10px] font-bold text-q-cyan"><BrandIcon name="vote" /> {n}</span>}
                 </button>
               );
             })}
@@ -157,8 +157,8 @@ export function HideScreen({ view, deadline }: { view: RoomView; deadline: numbe
                 voted('hint') && 'ring-2 ring-white',
               )}
             >
-              💡 تلميح
-              {count('hint') > 0 && <span className="ms-1.5 rounded-full bg-black/30 px-2 py-0.5 text-[11px]">🗳️ {count('hint')}</span>}
+              <BrandIcon name="hint" /> تلميح
+              {count('hint') > 0 && <span className="ms-1.5 rounded-full bg-black/30 px-2 py-0.5 text-[11px]"><BrandIcon name="vote" /> {count('hint')}</span>}
               <small className="block text-[10px] font-normal opacity-80">
                 {hide.hintUsed
                   ? hide.hintResult === 'correct'
@@ -169,7 +169,7 @@ export function HideScreen({ view, deadline }: { view: RoomView; deadline: numbe
             </button>
           )}
           {phase === 'guess' && !onGuessers && hide.hintUsed && hide.hintResult === 'correct' && (
-            <div className="mb-2 text-center text-xs text-q-cyan">💡 الخصم جاوب التلميح صح — استُبعد نص الصناديق</div>
+            <div className="mb-2 text-center text-xs text-q-cyan"><BrandIcon name="hint" /> الخصم جاوب التلميح صح — استُبعد نص الصناديق</div>
           )}
         </>
       )}
@@ -210,7 +210,7 @@ function HideResultModal({ view, guesserName, hiderName }: { view: RoomView; gue
     <Modal open animation={won ? 'motion-safe:animate-fx-win' : 'motion-safe:animate-fx-lose'} className={cn(won && 'border-q-gold/60', lost && 'border-q-red/50')}>
       {won && <Confetti />}
       <div key={String(won)} className="mb-2 text-5xl motion-safe:animate-fx-drop">
-        {o.icon}
+        {iconize(o.icon)}
       </div>
       <h2 className="mb-3 text-xl font-black">{o.title(guesserName, hiderName)}</h2>
       <div className="mb-3 rounded-lg bg-q-green/10 px-3 py-2 text-sm text-[#2ecc71]">

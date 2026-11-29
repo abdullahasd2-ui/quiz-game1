@@ -95,9 +95,9 @@ function ControlDock({ phase, counter, joined, answered, left, go }: { phase: st
         <span className="size-2 rounded-full bg-q-green motion-safe:animate-pulse" aria-hidden />
         {phase}
       </span>
-      <span className={stat}>🎯 {counter}</span>
-      <span className={stat}>👥 {joined}</span>
-      {answered !== null && <span className={cn(stat, 'text-q-cyan')}>✍️ {answered} جاوبوا</span>}
+      <span className={stat}><BrandIcon name="target" /> {counter}</span>
+      <span className={stat}><BrandIcon name="players" /> {joined}</span>
+      {answered !== null && <span className={cn(stat, 'text-q-cyan')}><BrandIcon name="write" /> {answered} جاوبوا</span>}
       {left !== null && <span className={cn(stat, 'q-display text-base tabular-nums', left <= 5 ? 'text-q-red' : 'text-q-gold')}><BrandIcon name="time" /> {left}</span>}
       {go && (
         <button
@@ -560,20 +560,20 @@ export function KickQuizPage() {
           <div className="q-card">
             {canLink && !linked && (
               <a href={`${SERVER_URL}/api/kick/login?next=quiz`} className="q-btn-gold mb-3 block text-center">
-                🔗 اربط حسابك في Kick
+                <BrandIcon name="link" /> اربط حسابك في Kick
               </a>
             )}
             {linked ? (
               <div className="mb-3 flex items-center justify-center gap-2 rounded-xl border border-q-green/40 bg-q-green/10 px-3 py-2.5" title="الحساب مربوط">
-                <span className="grid size-7 place-items-center rounded-full bg-q-green/20 text-sm">🔗</span>
+                <span className="grid size-7 place-items-center rounded-full bg-q-green/20 text-sm"><BrandIcon name="link" /></span>
                 <bdi dir="ltr" className="font-black text-white">{linked}</bdi>
-                <span className="text-q-green">✓</span>
+                <span className="text-q-green"><BrandIcon name="check" /></span>
                 <button
                   type="button"
                   onClick={unlink}
                   className="ms-2 rounded-lg border border-white/15 px-2.5 py-1 text-xs font-bold text-white/70 transition-colors hover:border-q-red/60 hover:bg-q-red/10 hover:text-q-red"
                 >
-                  🚪 تسجيل خروج
+                  <BrandIcon name="exit" /> تسجيل خروج
                 </button>
               </div>
             ) : (
@@ -584,7 +584,7 @@ export function KickQuizPage() {
             )}
             {error && <div className="mb-2 text-center text-sm text-q-red">{error}</div>}
             <button type="button" className="q-btn-gold" onClick={() => start(false)}>
-              🔴 ابدأ البث
+              <BrandIcon name="live" /> ابدأ البث
             </button>
             <button type="button" className="mt-2 w-full text-xs text-white/50 underline" onClick={() => start(true)}>
               تجربة بدون Kick (تكتب رسائل الشات بنفسك)
@@ -616,11 +616,11 @@ export function KickQuizPage() {
       <div className="mx-auto mb-2 flex max-w-5xl items-center justify-between text-xs">
         <span className="flex items-center gap-2 text-white/70">{state.phase === 'lobby' ? 'قبل بداية اللعبة' : `اللعب: ${state.used.length} من ${state.totalCells} ${state.variant === 'hide' ? 'جولة' : 'سؤال'}${state.pack ? ` · ${state.pack.name}` : ''}`} <QuizHowToButton forStreamer pack={Boolean(state.pack)} variant={state.phase === 'lobby' ? undefined : (state.variant ?? 'swap')} className="px-2.5 py-0.5 text-[11px]" /> <VideoGuideButton label="🎬 الشرح" className="px-2.5 py-0.5 text-[11px]" /> <CornerTools onHelp={() => setHelp(true)} className="[&_button]:size-7 [&_button]:text-sm" /></span>
         <span className="flex items-center gap-2">
-          {test ? '🧪 وضع التجربة' : <><span className={cn('size-2 rounded-full', dot)} />{status.state === 'live' ? 'متصل بالشات' : status.detail ?? 'جاري الاتصال...'}</>}
+          {iconize(test ? '🧪 وضع التجربة' : <><span className={cn('size-2 rounded-full', dot)} />{status.state === 'live' ? 'متصل بالشات' : status.detail ?? 'جاري الاتصال...'}</>)}
         </span>
       </div>
       <div id="st-room" className="mx-auto mb-2 max-w-5xl rounded-xl border border-q-line bg-q-panel px-3 py-2 text-xs text-white/70">
-        🖥️ شاشة البث (هذي اللي تبثها، بدون جوابك): <span className="font-black tracking-widest text-white/40">••••••••</span>
+        <BrandIcon name="tv" /> شاشة البث (هذي اللي تبثها، بدون جوابك): <span className="font-black tracking-widest text-white/40">••••••••</span>
         <button
           type="button"
           className="ms-2 rounded-lg bg-q-gold/20 px-2 py-0.5 font-black"
@@ -664,7 +664,7 @@ export function KickQuizPage() {
                   اكتبوا <b className="rounded-lg bg-q-gold px-2 text-black">دخول</b> في الشات للمشاركة في اللعبة
                 </div>
                 <div className="mt-3 flex items-center justify-center gap-3">
-                  <span className="text-sm text-white/70">👥 المشاركون</span>
+                  <span className="text-sm text-white/70"><BrandIcon name="players" /> المشاركون</span>
                   <span key={state.joined.length} className="q-display min-w-14 rounded-2xl bg-q-cyan/15 px-3 py-0.5 text-4xl text-q-cyan tabular-nums motion-safe:animate-fx-bump">
                     {state.joined.length}
                   </span>
@@ -684,7 +684,7 @@ export function KickQuizPage() {
               </div>
 
               <div>
-                <div className="mb-2 text-sm font-black">🎮 اختر الطور</div>
+                <div className="mb-2 text-sm font-black"><BrandIcon name="game" /> اختر الطور</div>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {(pack ? (['swap', 'flip', 'triple'] as const) : (['swap', 'flip', 'triple', 'hide', 'list'] as const)).map((v) => {
                     const l = streamLabels(v);
@@ -735,7 +735,7 @@ export function KickQuizPage() {
                     <span className="block text-lg font-black text-white">
                       تحدي القنوات <span className="ms-1 rounded-full bg-q-gold px-1.5 text-[10px] text-black">جديد</span>
                     </span>
-                    <span className="mt-0.5 block text-[11px] font-bold text-white/65">بثين ضد بعض، أو شاتك ينقسم فريقين · 🏰 القلعة · ⚡ الفزعة · ⛓️ السلسلة</span>
+                    <span className="mt-0.5 block text-[11px] font-bold text-white/65">بثين ضد بعض، أو شاتك ينقسم فريقين · <BrandIcon name="castle" /> القلعة · <BrandIcon name="bolt" /> الفزعة · <BrandIcon name="chain" /> السلسلة</span>
                   </span>
                   <span className="text-white/50 transition-transform group-hover:-translate-x-1">←</span>
                 </a>
@@ -744,7 +744,7 @@ export function KickQuizPage() {
               {pack ? null : variant === 'list' ? (
                 <div className="space-y-4">
                   <div>
-                    <div className="mb-2 text-sm font-black">🗂️ الفئات</div>
+                    <div className="mb-2 text-sm font-black"><BrandIcon name="cats" /> الفئات</div>
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                       {listCats.map((c) => {
                         const on = listChosen.includes(c.id);
@@ -762,7 +762,7 @@ export function KickQuizPage() {
                     </div>
                   </div>
                   <div>
-                    <div className="mb-2 text-sm font-black">🎯 مستوى الصعوبة <span className="text-[11px] font-bold text-white/50">(اختر واحد أو أكثر)</span></div>
+                    <div className="mb-2 text-sm font-black"><BrandIcon name="target" /> مستوى الصعوبة <span className="text-[11px] font-bold text-white/50">(اختر واحد أو أكثر)</span></div>
                     <div className="grid grid-cols-2 gap-2">
                       {([['easy', '🟢', 'سهل', 'أجوبة كثيرة يعرفها الكل'], ['medium', '🟡', 'متوسط', 'تحتاج معرفة أكثر']] as const).map(([id, icon, name, hint]) => {
                         const on = listLevels.includes(id);
@@ -781,7 +781,7 @@ export function KickQuizPage() {
                     </div>
                   </div>
                   <div>
-                    <div className="mb-2 text-sm font-black">🔁 عدد الأسئلة</div>
+                    <div className="mb-2 text-sm font-black"><BrandIcon name="again" /> عدد الأسئلة</div>
                     <div className="grid grid-cols-4 gap-2">
                       {[5, 10, 15, 30].map((n) => (
                         <button key={n} type="button" onClick={() => setHideRounds(n)} className={cn('rounded-xl border-2 py-2 text-sm font-black', hideRounds === n ? 'border-q-gold bg-q-gold/8' : 'border-q-line bg-q-panel')}>
@@ -793,7 +793,7 @@ export function KickQuizPage() {
                 </div>
               ) : variant === 'hide' ? (
                 <div>
-                  <div className="mb-2 text-sm font-black">🔁 عدد الجولات</div>
+                  <div className="mb-2 text-sm font-black"><BrandIcon name="again" /> عدد الجولات</div>
                   <div className="grid grid-cols-3 gap-2">
                     {[5, 10, 15].map((n) => (
                       <button
@@ -810,7 +810,7 @@ export function KickQuizPage() {
               ) : (
                 <div>
                   <div className="mb-2 flex items-center justify-between text-sm">
-                    <span className="font-black">🗂️ اختر الفئات</span>
+                    <span className="font-black"><BrandIcon name="cats" /> اختر الفئات</span>
                     <span className="text-xs text-white/50">{chosen.length}/{MAX_CATEGORIES}</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -855,7 +855,7 @@ export function KickQuizPage() {
 
           {state.phase === 'board' && state.pack && (
             <div className="py-4 text-center">
-              {state.pack.logo ? <img src={state.pack.logo} alt={state.pack.name} className="mx-auto mb-2 size-20 rounded-2xl object-cover shadow-lg" /> : <div className="mb-1 text-5xl">🎭</div>}
+              {state.pack.logo ? <img src={state.pack.logo} alt={state.pack.name} className="mx-auto mb-2 size-20 rounded-2xl object-cover shadow-lg" /> : <div className="mb-1 text-5xl"><BrandIcon name="faces" /></div>}
               <div className="mb-1 text-xl font-black">
                 {state.pack.name} — السؤال {state.used.length + 1} من {state.pack.total}
               </div>
@@ -895,7 +895,7 @@ export function KickQuizPage() {
               <div className="mb-4 text-sm text-white/60">يطلع السؤال ويبدأ الوقت على طول ({Math.round((state.answerMs ?? 30000) / 1000)} ثانية)</div>
               {!pickingLetter ? (
                 <div className="mb-2">
-                  <div className="mb-2 text-sm font-black">🗂️ اختر فئة السؤال</div>
+                  <div className="mb-2 text-sm font-black"><BrandIcon name="cats" /> اختر فئة السؤال</div>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {listCats
                       .filter((c) => listChosen.includes(c.id))
@@ -917,7 +917,7 @@ export function KickQuizPage() {
                 </div>
               ) : (
                 <div className="mb-2">
-                  <div className="mb-2 text-sm font-black">🔤 اختر حرف — يتلوّن ويطلع سؤال يبدأ فيه</div>
+                  <div className="mb-2 text-sm font-black"><BrandIcon name="write" /> اختر حرف — يتلوّن ويطلع سؤال يبدأ فيه</div>
                   <LetterGrid used={usedLetters(state.used)} counts={letterCounts ?? undefined} onPick={(l) => !busy && void dealList(l)} />
                   <button
                     type="button"
@@ -931,7 +931,7 @@ export function KickQuizPage() {
                       if (from.length) void dealList(from[Math.floor(Math.random() * from.length)]);
                     }}
                   >
-                    {busy ? 'جاري جلب السؤال...' : '🎲 حرف عشوائي'} <Kbd k="R" />
+                    {iconize(busy ? 'جاري جلب السؤال...' : '🎲 حرف عشوائي')} <Kbd k="R" />
                   </button>
                   <button type="button" data-hotkey="back" className="mt-2 w-full text-sm text-white/60 underline" onClick={() => setPickingLetter(false)}>
                     <BrandIcon name="reverse" /> رجوع للفئات <Kbd k="Esc" />
@@ -1026,7 +1026,7 @@ export function KickQuizPage() {
                 <div>اكتبوا <b className="text-q-cyan">2</b> = {L.withStreamer}</div>
                 {state.variant === 'triple' && <div>اكتبوا <b className="text-q-purple">3</b> = اعكس على الستريمر</div>}
               </div>
-              <div className="mb-2 text-xs text-white/60">🔒 اختيار الستريمر مخفي — لازم تكتبون «دخول» عشان تلعبون</div>
+              <div className="mb-2 text-xs text-white/60"><BrandIcon name="lock" /> اختيار الستريمر مخفي — لازم تكتبون «دخول» عشان تلعبون</div>
               <div className="mb-2 text-sm text-white/70"><BrandIcon name="answer" /> جاوب: {answerers} · {iconize(L.icon)} {L.verb}: {swappers}</div>
               {left !== null && <div className="mb-3 text-3xl font-black tabular-nums text-q-cyan"><BrandIcon name="time" /> {left}</div>}
               <button type="button" data-hotkey="go" className="q-btn-gold" onClick={() => act({ type: 'show' })}>اعرض الخيارات الآن <Kbd k="Enter" /></button>
@@ -1035,8 +1035,8 @@ export function KickQuizPage() {
 
           {state.phase === 'steal' && (
             <div className="text-center">
-              <div className="mb-1 text-5xl">💸</div>
-              <div className="mb-1 text-xl font-black text-q-green">🔒 ما أحد لقى المفتاح!</div>
+              <div className="mb-1 text-5xl"><BrandIcon name="steal" /></div>
+              <div className="mb-1 text-xl font-black text-q-green"><BrandIcon name="lock" /> ما أحد لقى المفتاح!</div>
               <div className="mb-4 text-sm text-white/70">اختر واحد من المشاركين وخذ كل نقاطه</div>
               <div className="flex max-h-72 flex-wrap justify-center gap-2 overflow-auto">
                 {state.joined
@@ -1112,7 +1112,7 @@ export function KickQuizPage() {
                   ) : state.variant === 'hide' ? (
                     <>اكتبوا رقم الصندوق (1-10) · خمّن {answered}</>
                   ) : (
-                    <>اكتبوا رقم {q.faces ? 'الشخص (1-8)' : 'الخيار (1-4)'} أو <b>جاوب</b> + الجواب · أجاب {answered} · {L.verb} {swappers} · 🔒 اختيار الستريمر مخفي</>
+                    <>اكتبوا رقم {q.faces ? 'الشخص (1-8)' : 'الخيار (1-4)'} أو <b>جاوب</b> + الجواب · أجاب {answered} · {L.verb} {swappers} · <BrandIcon name="lock" /> اختيار الستريمر مخفي</>
                   )}
                   <div><button type="button" data-hotkey="go" className="q-btn-gold mt-3" onClick={() => act({ type: 'finish' })}>أنهِ السؤال وأظهر الجواب <Kbd k="Enter" /></button></div>
                 </div>
@@ -1124,11 +1124,11 @@ export function KickQuizPage() {
             <div className="mt-4 text-center">
               {state.variant === 'list' ? null : state.variant === 'hide' ? (
                 <div className={cn('mb-1 text-xl font-black', result.streamerCorrect ? 'text-q-green' : 'text-q-red')}>
-                  {result.stolen
+                  {iconize(result.stolen
                     ? `💸 أخذت ${result.stolen.points} نقطة من ${state.names[result.stolen.from] ?? result.stolen.from} (+${q?.points ?? 0} لأن ما أحد لقاه)`
                     : result.streamerCorrect
                     ? `🔒 ما أحد لقى المفتاح — لك ${q?.points ?? 0} نقطة`
-                    : `🔓 لقاه ${Object.values(result.rows).filter((x) => x.outcome === 'answer-right').length} من الشات`}
+                    : `🔓 لقاه ${Object.values(result.rows).filter((x) => x.outcome === 'answer-right').length} من الشات`)}
                 </div>
               ) : state.variant === 'triple' ? (
                 <div className="mb-1 space-y-1">
@@ -1161,7 +1161,7 @@ export function KickQuizPage() {
             <div className="py-4">
               <Podium rows={rows} />
               <button type="button" className="q-btn-gold mt-6" onClick={playAgain}>
-                🔁 العب مرة ثانية
+                <BrandIcon name="again" /> العب مرة ثانية
               </button>
             </div>
           )}
@@ -1178,17 +1178,17 @@ export function KickQuizPage() {
                   return (
                     <li key={row.key}>
                       <div className="flex justify-between gap-2">
-                        <span className="truncate">{i + 1}. {row.name}{row.streamer ? ' 🎙️' : ''}{row.run > 0 && <span className="ms-1 text-[10px]" title="إجابات صح ورا بعض">{'🔥'.repeat(row.run)}</span>}</span>
+                        <span className="truncate">{i + 1}. {row.name}{iconize(row.streamer ? ' 🎙️' : '')}{row.run > 0 && <span className="ms-1 text-[10px]" title="إجابات صح ورا بعض">{'🔥'.repeat(row.run)}</span>}</span>
                         <bdi dir="ltr" className="font-black tabular-nums">{row.score}</bdi>
                       </div>
                       {o && state.variant === 'list' && (
                         <div className="text-[11px] text-q-green">
-                          ✍️ {result?.rows[row.key]?.found ?? 0} جواب{result?.rows[row.key]?.bonus ? <b className="text-q-gold"> + بونص {result.rows[row.key]!.bonus}</b> : null} <bdi dir="ltr">+{row.delta}</bdi>
+                          <BrandIcon name="write" /> {result?.rows[row.key]?.found ?? 0} جواب{result?.rows[row.key]?.bonus ? <b className="text-q-gold"> + بونص {result.rows[row.key]!.bonus}</b> : null} <bdi dir="ltr">+{row.delta}</bdi>
                         </div>
                       )}
                       {o && state.variant !== 'list' && (
                         <div className={cn('text-[11px]', o.cls)}>
-                          {iconize(o.label)}{row.streak && <b className="text-q-orange"> 🔥 دبل</b>}{row.first && <b className="text-q-gold"> ⚡ أول واحد — دبل</b>} <bdi dir="ltr">{row.delta > 0 ? `+${row.delta}` : row.delta}</bdi>
+                          {iconize(o.label)}{row.streak && <b className="text-q-orange"> <BrandIcon name="streak" /> دبل</b>}{row.first && <b className="text-q-gold"> <BrandIcon name="bolt" /> أول واحد — دبل</b>} <bdi dir="ltr">{row.delta > 0 ? `+${row.delta}` : row.delta}</bdi>
                         </div>
                       )}
                     </li>
@@ -1213,7 +1213,7 @@ export function KickQuizPage() {
             </div>
             <div id="st-players" className="q-card">
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-sm font-black text-q-cyan">👥 المشاركون</span>
+                <span className="text-sm font-black text-q-cyan"><BrandIcon name="players" /> المشاركون</span>
                 <span className="rounded-full bg-q-cyan/15 px-2 py-0.5 text-xs font-black text-q-cyan">{state.joined.length}</span>
               </div>
               {state.joined.length === 0 ? (
@@ -1236,7 +1236,7 @@ export function KickQuizPage() {
   );
 }
 
-/** ✕ beside a player's name; a second tap within 3 seconds kicks them (so a slip of the finger doesn't). */
+/** [close icon] beside a player's name; a second tap within 3 seconds kicks them (so a slip of the finger doesn't). */
 function KickButton({ onKick, name }: { onKick: () => void; name: string }) {
   const [armed, setArmed] = useState(false);
   useEffect(() => {
@@ -1251,7 +1251,7 @@ function KickButton({ onKick, name }: { onKick: () => void; name: string }) {
       className={cn('rounded-md px-1.5 leading-5 transition', armed ? 'bg-q-red text-white' : 'text-white/40 hover:bg-q-red/20 hover:text-q-red')}
       onClick={() => (armed ? onKick() : setArmed(true))}
     >
-      {armed ? 'طرد؟' : '✕'}
+      {iconize(armed ? 'طرد؟' : '✕')}
     </button>
   );
 }

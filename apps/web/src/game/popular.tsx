@@ -4,7 +4,7 @@ import { useId } from 'react';
 import { serverUrl } from '@/lib/server';
 import { cn } from '@/lib/utils';
 
-/** What players pick most (order only), for the «🔥 الأكثر لعبًا» marks. Empty until it loads or if it fails. */
+/** What players pick most (order only), for the «[streak icon] الأكثر لعبًا» marks. Empty until it loads or if it fails. */
 export function usePopular(): Popular | undefined {
   const { data } = useQuery({
     queryKey: ['popular'],

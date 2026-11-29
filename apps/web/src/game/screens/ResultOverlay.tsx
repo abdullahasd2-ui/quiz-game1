@@ -76,7 +76,7 @@ export function ResultOverlay({ view }: { view: RoomView }) {
             >
               {streak && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-linear-to-l from-q-orange to-q-gold px-2.5 py-0.5 text-[11px] font-black whitespace-nowrap text-black motion-safe:animate-streak">
-                  🔥 دبل! ٣ صح ورا بعض
+                  <BrandIcon name="streak" /> دبل! ٣ صح ورا بعض
                 </div>
               )}
               <div className="mb-1 truncate text-[11px] text-white/50">{teamName(view, t)}</div>

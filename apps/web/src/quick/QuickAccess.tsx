@@ -4,7 +4,7 @@
 //
 // Every item runs a real action handed in by the page (no links to pages that do not exist): an item that does
 // not apply right now is simply not passed in.
-import { iconize } from '@/brand/BrandIcon';
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -72,7 +72,7 @@ export function QuickAccess({
   context?: { icon: string; label: string; detail?: string };
   /** The main actions for this moment, as big tiles above the list (up to four). */
   tiles?: QaItem[];
-  /** Just the round ⚡ (during play, so it covers less of the game). */
+  /** Just the round [bolt icon] (during play, so it covers less of the game). */
   compact?: boolean;
   className?: string;
 }) {
@@ -230,14 +230,14 @@ export function QuickAccess({
         title="مركز الاختصارات (Ctrl+K)"
       >
         <span className="relative grid size-9 place-items-center rounded-full bg-black/25 text-lg">
-          <span className="absolute inset-0 rounded-full border border-white/30 border-t-transparent motion-safe:animate-orbit" aria-hidden />⚡
+          <span className="absolute inset-0 rounded-full border border-white/30 border-t-transparent motion-safe:animate-orbit" aria-hidden /><BrandIcon name="bolt" />
         </span>
         <span className={compact ? 'sr-only' : 'max-sm:sr-only'}>الاختصارات</span>
       </button>
       {tip && !open && (
         <div role="status" className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-40 w-64 rounded-2xl border border-q-gold/40 bg-q-panel/95 p-3 text-start text-xs leading-relaxed shadow-2xl backdrop-blur motion-safe:animate-pop-in">
-          <b className="mb-0.5 block text-sm text-q-gold">⚡ جديد: مركز الاختصارات</b>
-          كل أقسام {site === 'stream' ? 'البث' : 'اللعبة'} في مكان واحد: ابحث، وثبّت اللي تستخدمه بـ ⭐.
+          <b className="mb-0.5 block text-sm text-q-gold"><BrandIcon name="bolt" /> جديد: مركز الاختصارات</b>
+          كل أقسام {site === 'stream' ? 'البث' : 'اللعبة'} في مكان واحد: ابحث، وثبّت اللي تستخدمه بـ <BrandIcon name="star" />.
           <span className="pointer-coarse:hidden"> افتحه من أي مكان بـ Ctrl+K.</span>
           <button type="button" onClick={seen} className="mt-1.5 block text-[11px] font-bold text-white/60 underline-offset-4 hover:text-white hover:underline">
             فهمت
@@ -255,7 +255,7 @@ export function QuickAccess({
           >
             <div className="flex items-center gap-2 border-b border-white/8 p-3">
               <span className="text-xl" aria-hidden>
-                ⚡
+                <BrandIcon name="bolt" />
               </span>
               <div className="flex-1">
                 <div className="q-display text-xl leading-none text-q-gold">مركز التحكم</div>
@@ -268,17 +268,17 @@ export function QuickAccess({
                     </span>
                   </div>
                 ) : (
-                  <div className="text-[11px] text-white/50">ابحث أو اختر — ⭐ تضيف للمفضلة</div>
+                  <div className="text-[11px] text-white/50">ابحث أو اختر — <BrandIcon name="star" /> تضيف للمفضلة</div>
                 )}
               </div>
               <button type="button" onClick={close} className="grid size-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-xl font-black text-white hover:bg-white/20" aria-label="إغلاق">
-                ✕
+                <BrandIcon name="close" />
               </button>
             </div>
             <div className="p-3 pb-1">
               <label className="relative block">
                 <span className="pointer-events-none absolute inset-y-0 right-3 grid place-items-center text-white/40" aria-hidden>
-                  🔎
+                  <BrandIcon name="search" />
                 </span>
                 <input
                   ref={input}
@@ -339,7 +339,7 @@ export function QuickAccess({
                               <span className="block truncate text-sm font-black">{it.title}</span>
                               {it.hint && <span className="block truncate text-[11px] text-white/50">{q ? `${it.section} · ${it.hint}` : it.hint}</span>}
                             </span>
-                            {it.badge && <span className="ms-auto shrink-0 rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-white/70">{it.badge}</span>}
+                            {it.badge && <span className="ms-auto shrink-0 rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-bold text-white/70">{iconize(it.badge)}</span>}
                           </button>
                           {isFavGroup && (
                             <span className="flex shrink-0 flex-col opacity-0 group-hover/row:opacity-100 focus-within:opacity-100">
@@ -358,7 +358,7 @@ export function QuickAccess({
                             aria-label={fav ? `شيل «${it.title}» من المفضلة` : `أضف «${it.title}» للمفضلة`}
                             aria-pressed={fav}
                           >
-                            {fav ? '★' : '☆'}
+                            {iconize(fav ? '★' : '☆')}
                           </button>
                         </div>
                       );

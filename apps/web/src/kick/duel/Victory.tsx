@@ -1,6 +1,7 @@
 // The end of the challenge: a cinematic scene, not just a word. The camera flies in on the winner,
 // light rays turn behind it, fireworks go off, the heroes rise on a podium and the final score is laid out.
 // In «القلعة» the winner's castle opens its gate wide and lights up gold while the loser's falls.
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { CHAIN_MAX, duelTop, type DuelState, type DuelTeam } from '@quiz/shared';
 import { useMemo } from 'react';
 import { Confetti } from '@/game/fx/Confetti';
@@ -118,7 +119,7 @@ export function Victory({ s, big }: { s: DuelState; big: boolean }) {
           <div className={cn('mx-auto my-3 flex justify-center gap-1', big ? 'text-6xl' : 'text-3xl')}>
             {Array.from({ length: CHAIN_MAX }, (_, i) => (
               <span key={i} className="duel-pop" style={{ ['--delay' as string]: `${0.6 + i * 0.12}s`, filter: 'drop-shadow(0 0 10px #f7c948)' }}>
-                ⛓️
+                <BrandIcon name="chain" />
               </span>
             ))}
           </div>
@@ -126,7 +127,7 @@ export function Victory({ s, big }: { s: DuelState; big: boolean }) {
         {mode === 'faza' && w && (
           <div className={cn('mx-auto my-3 flex justify-center', big ? 'text-8xl' : 'text-5xl')}>
             <span className="faza-orb inline-block rounded-full" style={{ filter: `drop-shadow(0 0 24px ${color})` }}>
-              ⚡
+              <BrandIcon name="bolt" />
             </span>
           </div>
         )}
@@ -138,10 +139,10 @@ export function Victory({ s, big }: { s: DuelState; big: boolean }) {
             return (
               <div key={t} className={cn('duel-pop rounded-2xl border bg-black/40 p-3 backdrop-blur', w === t && 'ring-2 ring-q-gold')} style={{ borderColor: `${HEX[t].light}66`, ['--delay' as string]: `${1 + i * 0.15}s` }}>
                 <div className={cn('truncate font-black', big ? 'text-2xl' : 'text-xs')} style={{ color: HEX[t].light }} dir="ltr">
-                  {w === t ? '👑 ' : ''}
+                  {iconize(w === t ? '👑 ' : '')}
                   {teamLabel(s, t)}
                 </div>
-                <div className={cn('q-display tabular-nums text-white', big ? 'text-5xl' : 'text-2xl')}>{sc.big}</div>
+                <div className={cn('q-display tabular-nums text-white', big ? 'text-5xl' : 'text-2xl')}>{iconize(sc.big)}</div>
                 <div className={cn('text-white/55', big ? 'text-lg' : 'text-[10px]')}>{sc.small}</div>
               </div>
             );
@@ -167,7 +168,7 @@ export function Victory({ s, big }: { s: DuelState; big: boolean }) {
                       p ? (
                         <div key={p.name} className="flex w-1/3 flex-col items-center">
                           <div className={cn('truncate font-black', big ? 'text-xl' : 'text-[11px]')}>
-                            {MEDALS[i === 1 ? 0 : i === 0 ? 1 : 2]} {p.name}
+                            {iconize(MEDALS[i === 1 ? 0 : i === 0 ? 1 : 2])} {p.name}
                           </div>
                           <div
                             className={cn('duel-podium grid w-full place-items-center rounded-t-xl font-black tabular-nums text-black', heights[i], big ? 'text-xl' : 'text-[10px]')}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { iconize } from '@/brand/BrandIcon';
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { serverUrl } from '@/lib/server';
@@ -35,7 +35,7 @@ export async function saveVideo(src: string, name: string, title: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 30_000);
 }
 
-/** «⬇️ حفظ الفيديو»: shows its progress while the file comes down. */
+/** «[download icon] حفظ الفيديو»: shows its progress while the file comes down. */
 export function SaveVideoButton({ src, name, title, className }: { src: string; name: string; title: string; className?: string }) {
   const [busy, setBusy] = useState(false);
   return (
@@ -69,7 +69,7 @@ type Props = {
   saveAs?: string;
 };
 
-/** «🎬 شاهد الشرح»: opens a video in a window over the page (Esc or a tap outside closes it). */
+/** «[video icon] شاهد الشرح»: opens a video in a window over the page (Esc or a tap outside closes it). */
 export function VideoGuideButton({
   className,
   label = '🎬 شاهد الشرح',
@@ -94,7 +94,7 @@ export function VideoGuideButton({
         onClick={() => setOpen(true)}
         className={cn('rounded-full border-[1.5px] border-q-gold/40 bg-q-gold/10 px-4 py-1.5 text-[13px] font-bold text-q-gold transition-colors hover:border-q-gold hover:bg-q-gold/20', className)}
       >
-        {label}
+        {iconize(label)}
       </button>
       {open && createPortal(
         // On <body> (above every page layer and corner button), inside the iPhone/Android safe areas.
@@ -108,11 +108,11 @@ export function VideoGuideButton({
         >
           <div className="w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
             <div className="mb-2 flex items-center justify-between text-sm">
-              <span className="font-black text-q-gold">{title}</span>
+              <span className="font-black text-q-gold">{iconize(title)}</span>
               <span className="flex-1" />
               {saveAs && <SaveVideoButton src={src} name={saveAs} title={title} className="me-2" />}
               <button type="button" onClick={() => setOpen(false)} className="min-h-11 shrink-0 rounded-full border border-white/20 bg-white/10 px-4 font-black text-white hover:bg-white/20" aria-label="إغلاق">
-                ✕ إغلاق
+                <BrandIcon name="close" /> إغلاق
               </button>
             </div>
             <video
@@ -128,7 +128,7 @@ export function VideoGuideButton({
               متصفحك ما يعرض الفيديو.
             </video>
             <p className="mt-2 text-center text-xs text-white/60">{caption}</p>
-            {saveAs && <p className="mt-1 text-center text-[11px] text-white/45">تقدر تحفظه وتنشره في حساباتك 🙌</p>}
+            {saveAs && <p className="mt-1 text-center text-[11px] text-white/45">تقدر تحفظه وتنشره في حساباتك <BrandIcon name="players" /></p>}
           </div>
         </div>
       , document.body)}
