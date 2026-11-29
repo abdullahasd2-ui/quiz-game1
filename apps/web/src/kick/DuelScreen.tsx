@@ -1,4 +1,5 @@
 import { SYNC_CODE_RE, type DuelClientToServerEvents, type DuelServerToClientEvents, type DuelView } from '@quiz/shared';
+import { BrandIcon } from '@/brand/BrandIcon';
 import { useEffect, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { SERVER_URL } from '@/lib/server';
@@ -51,7 +52,7 @@ export function DuelScreen() {
         ) : (
           <div className="grid min-h-[80dvh] place-items-center text-center">
             <div>
-              <div className="q-display text-6xl">⚔️ تحدي القنوات</div>
+              <div className="q-display text-6xl"><BrandIcon name="challenge" full size="1.1em" /> تحدي القنوات</div>
               <div className="mt-3 text-2xl text-white/60">{error || 'ننتظر الستريمر يفتح التحدي…'}</div>
             </div>
           </div>

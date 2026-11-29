@@ -27,6 +27,7 @@ import {
   type KickStatus,
   type PublicCategory,
 } from '@quiz/shared';
+import { BrandIcon } from '@/brand/BrandIcon';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { api } from '@/lib/api';
@@ -154,7 +155,7 @@ export function DuelPage() {
             → صفحة البث
           </a>
           <h1 className="q-display text-3xl">
-            ⚔️ <span className="bg-linear-to-l from-sky-300 to-rose-300 bg-clip-text text-transparent">تحدي القنوات</span>
+            <BrandIcon name="challenge" full size="1.2em" /> <span className="bg-linear-to-l from-sky-300 to-rose-300 bg-clip-text text-transparent">تحدي القنوات</span>
           </h1>
           <span className="w-20" />
         </div>
@@ -252,7 +253,7 @@ export function DuelPage() {
             </label>
             {error && <p className="text-center text-sm font-bold text-q-red">{error}</p>}
             <button type="button" onClick={open} className="q-btn-gold w-full text-lg">
-              افتح التحدي ⚔️
+              افتح التحدي <BrandIcon name="challenge" />
             </button>
           </div>
         )}

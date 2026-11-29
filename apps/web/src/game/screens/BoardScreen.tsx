@@ -1,6 +1,7 @@
 import { canPick, cellKey, POINTS, type RoomView } from '@quiz/shared';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { BrandIcon } from '@/brand/BrandIcon';
 import { cn } from '@/lib/utils';
 import { send } from '../connection';
 import { Scorebar, teamName } from '../ui';
@@ -86,7 +87,7 @@ export function BoardScreen({ view }: { view: RoomView }) {
                           pending === key && 'animate-pulse',
                         )}
                       >
-                        {used ? '✅' : pts}
+                        {used ? <BrandIcon name="correct" /> : pts}
                         {votes > 0 && <span className="mt-0.5 block text-[10px] font-bold text-q-cyan">🗳️ {votes}</span>}
                       </button>
                     </td>
@@ -107,7 +108,7 @@ export function WaitingForPick({ view }: { view: RoomView }) {
     <div className="animate-fade-up">
       <Scorebar view={view} highlightTurn />
       <div className="px-5 py-10 text-center">
-        <div className="mb-3 text-5xl">⏳</div>
+        <div className="mb-3 text-5xl"><BrandIcon name="jim" full size="1.6em" /></div>
         <p className="text-sm leading-loose text-white/50">
           دور <span className="font-bold text-q-gold">{teamName(view, view.turn)}</span> في اختيار السؤال
           <br />

@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { BrandIcon, type BrandIconName } from '@/brand/BrandIcon';
 
-const WORDS = ['جاوب', 'بادل', '🔄', '✅', 'نقاط', 'صح', 'غلط', 'دبل'];
+const WORDS = ['جاوب', 'بادل', 'نقاط', 'صح', 'غلط', 'دبل'];
 // Each cube shows the game on its faces; gold for «جاوب», cyan for «بادل», like the title.
-const FACES = [
+// Two faces carry the game's own characters: «جيم» (جاوب) and «بيبو» (بادل).
+const FACES: readonly { text: string; tone: 'gold' | 'cyan'; icon?: BrandIconName }[] = [
   { text: 'جاوب', tone: 'gold' },
   { text: 'بادل', tone: 'cyan' },
-  { text: '✅', tone: 'gold' },
-  { text: '🔄', tone: 'cyan' },
+  { text: '', tone: 'gold', icon: 'jim' },
+  { text: '', tone: 'cyan', icon: 'bibo' },
   { text: '؟', tone: 'gold' },
   { text: 'دبل', tone: 'cyan' },
-] as const;
+];
 const FACE_TRANSFORMS = ['rotateY(0deg)', 'rotateY(180deg)', 'rotateY(90deg)', 'rotateY(-90deg)', 'rotateX(90deg)', 'rotateX(-90deg)'];
 
 /**
@@ -128,7 +130,7 @@ export function Background3D() {
                     fontSize: c.size * 0.28,
                   }}
                 >
-                  {f.text}
+                  {f.icon ? <BrandIcon name={f.icon} full size="70%" /> : f.text}
                 </span>
               ))}
             </div>

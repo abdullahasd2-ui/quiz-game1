@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Kbd } from '@/lib/hotkeys';
 import { cn } from '@/lib/utils';
 import { send } from '../connection';
+import { BrandIcon } from '@/brand/BrandIcon';
 import { actionInfo, actionLabel, Countdown, QuestionImage, Scorebar, TEAM_TINT, teamName, WaitDots } from '../ui';
 
 function useCategory(view: RoomView) {
@@ -118,7 +119,7 @@ export function QuestionScreen({ view, deadline }: { view: RoomView; deadline: n
                   voted('answer') && 'ring-2 ring-white',
                 )}
               >
-                ✅ جاوب
+                <BrandIcon name="answer" /> جاوب
                 <Kbd k="A" />
                 {count('answer') > 0 && <span className="ms-1.5 rounded-full bg-black/30 px-2 py-0.5 text-[11px]">🗳️ {count('answer')}</span>}
                 <small className="block text-[10px] opacity-80">أجاوب بنفسي</small>
@@ -133,7 +134,7 @@ export function QuestionScreen({ view, deadline }: { view: RoomView; deadline: n
                     voted('reverse') && 'ring-2 ring-white',
                   )}
                 >
-                  ↩️ اعكس
+                  <BrandIcon name="reverse" /> اعكس
                   <Kbd k="D" />
                   {count('reverse') > 0 && <span className="ms-1.5 rounded-full bg-black/30 px-2 py-0.5 text-[11px]">🗳️ {count('reverse')}</span>}
                   <small className="block text-[10px] opacity-80">صح = ينقص منك، غلط = يزيد لك</small>
@@ -239,7 +240,7 @@ export function TvQuestionScreen({ view, deadline }: { view: RoomView; deadline:
               ? ['🔒', 'قرّر — يجاوب الآن...']
               : view.decided[t]
                 ? ['🔒', 'اختار قراره — ينتظر...']
-                : ['⏳', 'في انتظار القرار...'];
+                : [<BrandIcon name="time" />, 'في انتظار القرار...'];
           return (
             <div key={t} className={cn('rounded-xl border p-3 text-center', TEAM_TINT[t])}>
               <div className="mb-1 text-sm font-bold text-white/60 sm:text-base">{teamName(view, t)}</div>

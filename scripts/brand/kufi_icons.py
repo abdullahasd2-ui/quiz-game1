@@ -20,7 +20,7 @@ from letters import d_of, simplify, INK, CREAM  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'apps', 'web', 'src', 'brand', 'icons')
 COL = {'gold': ('#F7C948', '#D99A1E'), 'cyan': ('#38BDF8', '#1C8FD0'), 'green': ('#2FD08F', '#1E9E6B'),
-       'red': ('#F25C78', '#C23A57'), 'violet': ('#A879F2', '#7B4FCB'), 'cream': (CREAM, '#E9D9AE')}
+       'red': ('#F25C78', '#C23A57'), 'violet': ('#A879F2', '#7B4FCB'), 'pink': ('#F472B6', '#C94690'), 'cream': (CREAM, '#E9D9AE')}
 
 # The letters as bar skeletons (100 x 100 box).
 JIM = [(22, 35), (22, 24), (76, 24), (30, 52), (22, 60), (22, 80), (30, 86), (80, 86)]
@@ -152,7 +152,8 @@ ICONS['swap'] = (Icon('بادل').add(*same(a1), 'gold').add(*same(a2), 'cyan')
 
 # 5 صح: a green jeem with its dot home, happy eyes, and a square-cut tick in the bowl's mouth.
 tick = bars([(66, 64), (74, 72), (90, 52)], 8)
-ICONS['correct'] = (Icon('جواب صح').add(*jim(), 'green').add(*dot(48, 66), 'green').add(*same(tick), 'cream', False)
+tick_mini = bars([(64, 62), (73, 72), (92, 50)], 12)  # the tick is the meaning: bigger in buttons
+ICONS['correct'] = (Icon('جواب صح').add(*jim(), 'green').add(*dot(48, 66), 'green').add(tick, tick_mini, 'cream', False)
                     .face(happy(34, 22), happy(48, 22)))
 
 # 6 غلط: a red jeem, crossed eyes, its dot fallen out of the bowl onto the floor.
@@ -198,6 +199,31 @@ ICONS['swapped'] = (Icon('انزرف').add(*jim(), 'gold').add(*dot(88, 40, 6, r
                     .face(spiral(34, 19.5), spiral(48, 19.5),
                           f'<rect x="49" y="59" width="14" height="14" rx="2" fill="none" stroke="{CREAM}" stroke-width="5"/>',
                           f'<rect x="49" y="59" width="14" height="14" rx="2" fill="none" stroke="{INK}" stroke-width="2.4" stroke-dasharray="3.2 2.6"/>'))
+
+def mirror(g, sx=-1, sy=1):
+    return affinity.scale(g, sx, sy, origin=(50, 50))
+
+
+# 13 اعكس: the jeem written backwards - the letter itself reversed, in the reverse colour.
+ICONS['reverse'] = (Icon('اعكس').add(*(mirror(x) for x in jim()), 'violet').add(*(mirror(x) for x in dot(*JIM_DOT)), 'violet')
+                    .face(eye(58, 19.5, (-1, 0)), eye(44, 19.5, (-1, 0))))
+
+# 14 اقلب: the baa turned upside down - its dot now on top, in the flip colour.
+ICONS['flip'] = (Icon('اقلب').add(*(mirror(x, 1, -1) for x in ba()), 'pink').add(*(mirror(x, 1, -1) for x in dot(*BA_DOT)), 'pink')
+                 .face(eye(32, 39.5, (0, 1)), eye(46, 39.5, (0, 1))))
+
+# 15 تعادل: a small jeem and a small baa side by side, an equals sign between them.
+eq = unary_union([bars([(44, 44), (54, 44)], 5), bars([(44, 56), (54, 56)], 5)])
+ICONS['draw'] = (Icon('تعادل').add(*jim(s=0.5, dx=-26), 'gold').add(*dot(*JIM_DOT, s=0.5, dx=-26), 'gold')
+                 .add(*ba(s=0.5, dx=26, dy=-6), 'cyan').add(*dot(*BA_DOT, s=0.5, dx=26, dy=-6), 'cyan').add(*same(eq), 'cream', False)
+                 .face(f'<g transform="translate(-26 0) translate(50 50) scale(0.5) translate(-50 -50)">{happy(34, 22)}{happy(48, 22)}</g>',
+                       f'<g transform="translate(26 -6) translate(50 50) scale(0.5) translate(-50 -50)">{happy(32, 55)}{happy(46, 55)}</g>'))
+
+# 16 خبّي: a box with its lid lifted; a point peeks out from inside.
+ICONS['hide'] = (Icon('خبّي').add(*dot(50, 38, 8), 'cyan').add(*same(box(18, 50, 82, 90).buffer(2, quad_segs=4)), 'gold')
+                 .add(*same(move(box(12, 30, 88, 40).buffer(2, quad_segs=4), rot=-12, origin=(18, 40))), 'gold')
+                 .face(eye(38, 62, (0, -1)), eye(54, 62, (0, -1))))
+
 
 if __name__ == '__main__':
     for f in os.listdir(OUT) if os.path.isdir(OUT) else []:

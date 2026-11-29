@@ -4,17 +4,18 @@ import { createPortal } from 'react-dom';
 import { imageSrc, serverUrl } from '@/lib/server';
 import { cn } from '@/lib/utils';
 import { play } from './fx/sound';
+import { BrandIcon } from '@/brand/BrandIcon';
 
 export function actionLabel(variant: Variant) {
   return variant === 'flip'
-    ? { icon: '🔀', short: 'اقلب', full: 'قلب', desc: 'اقلب جواب الخصم' }
-    : { icon: '🔄', short: 'بادل', full: 'مبادلة', desc: 'بادل جواب الخصم' };
+    ? { icon: <BrandIcon name="flip" />, short: 'اقلب', full: 'قلب', desc: 'اقلب جواب الخصم' }
+    : { icon: <BrandIcon name="swap" />, short: 'بادل', full: 'مبادلة', desc: 'بادل جواب الخصم' };
 }
 
 /** Icon and wording for a team's chosen action (answering, or swap/flip/reverse). */
 export function actionInfo(variant: Variant, action: Action) {
-  if (action === 'answer') return { icon: '✅', short: 'جاوب', full: 'إجابة', desc: 'أجاوب بنفسي' };
-  if (action === 'reverse') return { icon: '↩️', short: 'اعكس', full: 'عكس', desc: 'جاوب صح = ينقص منك، غلط = يزيد لك' };
+  if (action === 'answer') return { icon: <BrandIcon name="answer" />, short: 'جاوب', full: 'إجابة', desc: 'أجاوب بنفسي' };
+  if (action === 'reverse') return { icon: <BrandIcon name="reverse" />, short: 'اعكس', full: 'عكس', desc: 'جاوب صح = ينقص منك، غلط = يزيد لك' };
   return actionLabel(variant);
 }
 
@@ -32,7 +33,7 @@ export function WaitDots() {
   );
 }
 
-const BG_WORDS = ['جاوب', 'بادل', '🔄', '✅', 'نقاط', 'صح', 'غلط', 'دبل'];
+const BG_WORDS = ['جاوب', 'بادل', 'نقاط', 'صح', 'غلط', 'دبل'];
 
 /** Words drifting up behind the screens, as on the original page. */
 export function FloatingWords() {
@@ -157,7 +158,7 @@ export function Countdown({ deadline, total }: { deadline: number | null; total:
         <b className={cn('q-display relative text-xl tabular-nums', urgent ? 'text-q-red' : 'text-q-gold')}>{left}</b>
       </div>
       <div className="flex-1">
-        <div className="mb-1 text-[12px] text-white/55">{urgent ? '⚠️ الوقت يخلص!' : '⏱ الوقت المتبقي'}</div>
+        <div className="mb-1 text-[12px] text-white/55"><BrandIcon name="time" size="1.2em" /> {urgent ? 'الوقت يخلص!' : 'الوقت المتبقي'}</div>
         <div className="h-2 overflow-hidden rounded-full bg-[#1a1a30]">
           <div
             className={cn('h-full rounded-full bg-linear-to-l transition-[width] duration-1000 ease-linear', urgent ? 'from-[#c0392b] to-q-red' : 'from-q-gold to-q-green')}

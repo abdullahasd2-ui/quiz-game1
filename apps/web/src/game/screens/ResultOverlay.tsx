@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { send } from '../connection';
 import { Confetti } from '../fx/Confetti';
 import { CountUp } from '../fx/CountUp';
+import { BrandIcon } from '@/brand/BrandIcon';
 import { actionInfo, actionLabel, Modal, TEAM_TINT, teamName, WaitDots } from '../ui';
 
 export function ResultOverlay({ view }: { view: RoomView }) {
@@ -21,7 +22,14 @@ export function ResultOverlay({ view }: { view: RoomView }) {
   const q = view.question;
   const lbl = actionLabel(view.variant);
   const bothSteal = isSpecial(r.actions[0]) && isSpecial(r.actions[1]);
-  const icon = bothSteal ? lbl.icon + lbl.icon : r.deltas.some((d) => d >= 200) ? '🔥' : r.deltas.some((d) => d < 0) ? '💀' : '🎯';
+  const icon = bothSteal ? (
+    <>
+      {lbl.icon}
+      {lbl.icon}
+    </>
+  ) : (
+    <BrandIcon name={r.deltas.some((d) => d >= 200) ? 'win' : r.deltas.some((d) => d < 0) ? 'wrong' : 'correct'} full size="1.5em" />
+  );
   // Reveal/zoom questions have a second "answer" picture; blurred logos are shown sharp.
   const picture = r.revealUrl ?? (q.type === 'image' ? q.imageUrl : null);
   const mayAdvance = canAdvance(view.mode, view.you) && view.role !== 'member';
@@ -47,7 +55,7 @@ export function ResultOverlay({ view }: { view: RoomView }) {
       {picture && <img src={imageSrc(picture)} alt="" className="mx-auto mb-3.5 block max-h-56 max-w-full rounded-xl" />}
       {/* The answer lands like a stamp, then the two teams flip in one after the other and their totals roll up. */}
       <div className="mb-3 rounded-xl border border-q-green/40 bg-q-green/10 px-3 py-2.5 text-[#2ecc71] shadow-[0_0_24px_-10px_rgba(46,204,113,0.8)] motion-safe:animate-stamp" style={{ animationDelay: '0.15s' }}>
-        <div className="text-[11px] text-[#2ecc71]/80">✅ الإجابة الصحيحة</div>
+        <div className="text-[11px] text-[#2ecc71]/80"><BrandIcon name="correct" /> الإجابة الصحيحة</div>
         <b className="text-lg">{q.options[r.correctIndex]}</b>
       </div>
       <div className="mb-3.5 grid grid-cols-2 gap-2.5">
