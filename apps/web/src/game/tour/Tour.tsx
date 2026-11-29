@@ -234,7 +234,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
             <div className="mt-5 grid gap-2 text-[13px] sm:grid-cols-3">
               {[
                 ['🎯', 'اختاروا الفئات'],
-                ['🧩', 'كل فريق يختار سؤال بدوره'],
+                ['🗂️', 'كل فريق يختار سؤال بدوره'],
                 ['🤫', 'وكل سؤال: جاوب أو بادل… سرًا'],
               ].map(([i, t], k) => (
                 <div key={t} className="tour-rise flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 p-3" style={{ '--d': `${1.2 + k * 0.15}s` } as CSSProperties}>
@@ -266,7 +266,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
                       style={{ '--i': i } as CSSProperties}
                       aria-pressed={on}
                     >
-                      <span className="text-3xl sm:text-4xl">{c.icon}</span>
+                      <span className="text-3xl sm:text-4xl">{iconize(c.icon)}</span>
                       <span className="mt-1 text-[13px] font-black sm:text-sm">{c.name}</span>
                       {on && <span className="tour-tick"><BrandIcon name="check" /></span>}
                     </button>
@@ -288,7 +288,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
             <div className="tour-board grid grid-cols-3 gap-2 sm:gap-2.5">
               {picked.map((c, ci) => (
                 <div key={c.id} className="tour-colhead" style={{ '--i': ci } as CSSProperties}>
-                  <span className="text-xl">{c.icon}</span>
+                  <span className="text-xl">{iconize(c.icon)}</span>
                   <span className="truncate text-[12px] font-black sm:text-sm">{c.name}</span>
                 </div>
               ))}
@@ -321,7 +321,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
             <div className="tour-q">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="tour-pill">
-                  {cell.cat.icon} {cell.cat.name}
+                  {iconize(cell.cat.icon)} {cell.cat.name}
                 </span>
                 <span className="tour-pill gold">{q.points} نقطة</span>
               </div>

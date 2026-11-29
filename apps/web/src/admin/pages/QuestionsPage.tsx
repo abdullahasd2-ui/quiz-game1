@@ -1,4 +1,5 @@
 import { LEGACY_DRAW_PREFIX, type Question } from '@quiz/shared';
+import { iconize } from '@/brand/BrandIcon';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ChevronLeftIcon, ChevronRightIcon, ImageIcon, PlusIcon, SearchIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -71,7 +72,7 @@ export function QuestionsPage() {
           <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value={ALL}>كل الفئات</SelectItem>
-            {categories.data?.map((c) => <SelectItem key={c.id} value={String(c.id)}>{c.icon} {c.name}</SelectItem>)}
+            {categories.data?.map((c) => <SelectItem key={c.id} value={String(c.id)}>{iconize(c.icon)} {c.name}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={active} onValueChange={(v) => setParam('active', v)}>

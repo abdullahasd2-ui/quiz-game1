@@ -1,4 +1,5 @@
 import { POINTS, type Question, type QuestionStatus } from '@quiz/shared';
+import { iconize } from '@/brand/BrandIcon';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, ExternalLinkIcon, FileUpIcon, PencilIcon, RotateCcwIcon, XIcon } from 'lucide-react';
 import { useState } from 'react';
@@ -133,7 +134,7 @@ export function BankPage() {
           <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value={ALL}>كل الفئات</SelectItem>
-            {categories.data?.map((c) => <SelectItem key={c.id} value={String(c.id)}>{c.icon} {c.name}</SelectItem>)}
+            {categories.data?.map((c) => <SelectItem key={c.id} value={String(c.id)}>{iconize(c.icon)} {c.name}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={points} onValueChange={(v) => setParam('points', v)}>
@@ -237,7 +238,7 @@ function ProposalCard({ q, tab, categoryLabel, selected, onToggle, busy, onRevie
         <input type="checkbox" className="mt-1 size-4 shrink-0 accent-primary" checked={selected} onChange={onToggle} aria-label="تحديد السؤال" />
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-            <Badge variant="secondary">{categoryLabel}</Badge>
+            <Badge variant="secondary">{iconize(categoryLabel)}</Badge>
             <Badge variant="outline" className="tabular-nums">{q.points}</Badge>
             {q.source && <Badge variant="outline" className="text-muted-foreground">{q.source === 'codex' ? 'كوديكس' : q.source === 'upload' ? 'ملف مرفوع' : q.source}</Badge>}
           </div>

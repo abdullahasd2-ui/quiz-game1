@@ -176,7 +176,7 @@ function SoloBoard({ view }: { view: SoloView }) {
             <tr>
               {view.categories.map((c) => (
                 <th key={c.id} className="min-w-16 rounded-lg border border-q-line bg-linear-to-br from-[#1a1a40] to-[#2a1a50] px-1 py-2.5 text-xs font-bold text-q-gold">
-                  <div className="text-lg">{c.icon}</div>
+                  <div className="text-lg">{iconize(c.icon)}</div>
                   {c.name}
                 </th>
               ))}
@@ -371,7 +371,7 @@ function SoloQuestion({ view, deadline }: { view: SoloView; deadline: number | n
       {view.phase !== 'result' && <Countdown deadline={deadline} total={view.phase === 'answer' ? view.answerSeconds : view.actionSeconds} />}
       <div className={cn('mb-2.5 rounded-2xl border border-q-line bg-q-panel p-4', isTv && 'q-glass p-6 text-center sm:p-10')}>
         <div className="mb-1.5 text-[11px] font-bold tracking-widest text-q-gold">
-          {cat?.icon} {cat?.name}
+          {iconize(cat?.icon)} {cat?.name}
         </div>
         <div className="mb-2 inline-block rounded-lg border border-q-cyan/30 bg-q-cyan/15 px-2.5 py-0.5 text-xs font-bold text-q-cyan">{q.points} نقطة</div>
         <div className={cn('leading-relaxed font-bold', isTv ? 'text-2xl sm:text-4xl' : 'text-[17px]')}>{q.text}</div>
@@ -524,7 +524,7 @@ function SoloList({ view, deadline }: { view: SoloView; deadline: number | null 
                   }}
                   className="q-spot rounded-2xl border-2 border-q-line bg-q-panel px-2 py-4 text-center transition-all hover:-translate-y-0.5 hover:border-q-gold disabled:opacity-50"
                 >
-                  <div className="mb-1 text-3xl">{c.icon}</div>
+                  <div className="mb-1 text-3xl">{iconize(c.icon)}</div>
                   <div className="text-sm font-black">
                     {c.name}
                     <Kbd k={String(i + 1)} />
@@ -548,7 +548,7 @@ function SoloList({ view, deadline }: { view: SoloView; deadline: number | null 
       <div>
         <Countdown deadline={deadline} total={view.actionSeconds} />
         <div className="q-glass mb-3 p-5 text-center sm:p-7">
-          <div className="mb-2 inline-block rounded-full bg-q-gold/15 px-3 py-1 text-xs font-black text-q-gold">{q.category}</div>
+          <div className="mb-2 inline-block rounded-full bg-q-gold/15 px-3 py-1 text-xs font-black text-q-gold">{iconize(q.category)}</div>
           {q.letter && (
             <div className="mb-3">
               <LetterGrid active={q.letter} small />
@@ -615,7 +615,7 @@ function SoloList({ view, deadline }: { view: SoloView; deadline: number | null 
         <Scores view={view} />
         {header}
         <div className="q-glass mb-3 p-4 text-center">
-          <div className="mb-1 text-xs text-white/60">{q.category}</div>
+          <div className="mb-1 text-xs text-white/60">{iconize(q.category)}</div>
           <div className="text-lg font-black">{q.text}</div>
           <div className="mt-1 text-[11px] text-white/50">نقطة لكل جواب صح، وأكثر ثلاثة ياخذون +{LIST_BONUS.join(' / +')}</div>
         </div>

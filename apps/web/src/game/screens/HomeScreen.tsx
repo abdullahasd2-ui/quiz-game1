@@ -530,7 +530,7 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
             </div>
             {pre.length > 0 && categories && (
               <div className="mb-3 text-[11px] text-white/60">
-                <BrandIcon name="cats" /> فئات مختارة مسبقًا: {categories.filter((c) => pre.includes(c.id)).map((c) => `${c.icon} ${c.name}`).join('، ')}
+                <BrandIcon name="cats" /> فئات مختارة مسبقًا: {iconize(categories.filter((c) => pre.includes(c.id)).map((c) => `${c.icon} ${c.name}`).join('، '))}
               </div>
             )}
             {mode === 'mobile' ? (
@@ -576,7 +576,7 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
                     onClick={() => pickCategory(c.id, c.name)}
                     className={cn('q-chip px-3.5 py-1.5 text-sm', on && 'border-q-gold bg-q-gold/15 text-white')}
                   >
-                    <span className="text-base">{c.icon}</span> {c.name}
+                    <span className="text-base">{iconize(c.icon)}</span> {c.name}
                     {on && <span className="text-q-gold"><BrandIcon name="check" /></span>}
                   </button>
                 );

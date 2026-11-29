@@ -241,7 +241,7 @@ export function DuelPage() {
                       onClick={() => setPicked((p) => (on ? p.filter((x) => x !== c.id) : p.length >= MAX_CATEGORIES ? p : [...p, c.id]))}
                       className={cn('rounded-full border-2 px-3 py-1.5 text-sm font-black', on ? 'border-q-gold bg-q-gold/15' : 'border-white/10 bg-q-panel/70')}
                     >
-                      {c.icon} {c.name}
+                      {iconize(c.icon)} {c.name}
                     </button>
                   );
                 })}

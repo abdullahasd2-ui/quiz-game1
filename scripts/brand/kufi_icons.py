@@ -401,6 +401,84 @@ ICONS['clock'] = simple('الساعة', (rbox(8, 8, 92, 92, 18), 'cyan'), (bars(
 # 🤫 سري / 😅 / 👋 / 🙌 faces of جيم
 ICONS['secret'] = (Icon('سري').add(*jim(), 'gold').add(*dot(*JIM_DOT), 'gold').add(*same(bars([(60, 4), (60, 30)], 7)), 'cream', False).face(shut(35, 24), shut(49, 24)))
 
+
+# ---------- category icons: what a category is about, in the same Kufi language ----------
+import math
+def circle(cx, cy, r):
+    return Point(cx, cy).buffer(r, quad_segs=24)
+
+
+# ⚽ كورة: a ball of square patches.
+ICONS['cat-football'] = simple('كورة', (circle(50, 50, 44), 'cream'), (move(rbox(38, 38, 62, 62, 3), rot=45), 'night', False),
+                               *[(move(rbox(44, 2, 56, 14, 2), rot=a), 'night', False) for a in (0, 72, 144, 216, 288)])
+# 🌍 🗺️ جغرافيا: a globe with Kufi meridians.
+ICONS['cat-globe'] = simple('جغرافيا', (circle(50, 50, 44), 'cyan'), (poly([(28, 22), (52, 18), (58, 36), (40, 48), (30, 40)]), 'green', False),
+                            (poly([(56, 56), (78, 52), (80, 70), (62, 84), (54, 72)]), 'green', False), (bars([(8, 50), (92, 50)], 3), 'night', False))
+# 🏺 تاريخ: an amphora.
+ICONS['cat-history'] = simple('تاريخ', (poly([(38, 6), (62, 6), (60, 18), (78, 34), (74, 70), (60, 90), (40, 90), (26, 70), (22, 34), (40, 18)]), 'bronze'),
+                              (bars([(30, 38), (18, 30), (18, 50), (26, 56)], 6), 'bronze'), (bars([(70, 38), (82, 30), (82, 50), (74, 56)], 6), 'bronze'),
+                              (bars([(30, 54), (70, 54)], 5), 'night', False))
+# 🚗 سيارات
+ICONS['cat-car'] = simple('سيارات', (poly([(6, 60), (14, 40), (30, 38), (42, 22), (70, 22), (82, 38), (94, 44), (94, 70), (6, 70)]), 'red'),
+                          (rbox(46, 28, 66, 40, 2), 'cyan', False), (sq(28, 72, 10), 'night'), (sq(74, 72, 10), 'night'))
+# 🚩 أعلام دول: a flag on a pole.
+ICONS['cat-flag'] = simple('أعلام', (bars([(18, 6), (18, 94)], 8), 'cream'), (poly([(22, 10), (90, 10), (74, 30), (90, 50), (22, 50)]), 'green'), (sq(46, 30, 6), 'cream', False))
+# 🖼️ 🔍 اكتشف الصورة: a picture frame with hills and a sun dot.
+ICONS['cat-picture'] = simple('اكتشف الصورة', (ring(6, 12, 94, 88, 9), 'gold'), (rbox(15, 21, 85, 79, 2), 'cyan', False),
+                              (poly([(15, 79), (40, 46), (58, 66), (70, 54), (85, 70), (85, 79)]), 'green', False), (sq(66, 36, 6), 'gold', False))
+# 🔎 اكتشف الزوم: a lens with a plus.
+ICONS['cat-zoom'] = simple('اكتشف الزوم', (bars([(60, 60), (90, 90)], 12), 'violet'), (ring(6, 6, 70, 70, 11), 'cyan'),
+                           (bars([(26, 38), (50, 38)], 7), 'cream', False), (bars([(38, 26), (38, 50)], 7), 'cream', False))
+# 👜 براندات: a shopping bag.
+ICONS['cat-brand'] = simple('براندات', (rbox(14, 34, 86, 94, 6), 'pink'), (bars([(34, 40), (34, 22), (66, 22), (66, 40)], 7), 'cream', False), (sq(50, 64, 7), 'gold'))
+# 🧩 مسيرة لاعب: a football shirt with a square number patch.
+ICONS['cat-career'] = simple('مسيرة لاعب', (poly([(32, 8), (44, 14), (56, 14), (68, 8), (94, 26), (84, 44), (74, 38), (74, 92), (26, 92), (26, 38), (16, 44), (6, 26)]), 'blue'),
+                             (sq(50, 62, 9), 'cream', False))
+# 🕌 إسلاميات: a mosque: dome, door, minaret.
+ICONS['cat-mosque'] = simple('إسلاميات', (unary_union([poly([(26, 52), (34, 30), (50, 20), (66, 30), (74, 52)]), rbox(20, 50, 80, 92, 2)]), 'green'),
+                             (rbox(84, 24, 94, 92, 2), 'green'), (rbox(42, 66, 58, 92, 6), 'night', False), (sq(50, 12, 4), 'gold'), (sq(89, 16, 3.4), 'gold'))
+# 📜 أمثال: a scroll.
+ICONS['cat-scroll'] = simple('أمثال', (rbox(16, 18, 84, 82, 3), 'cream'), (rbox(8, 10, 92, 24, 7), 'bronze'), (rbox(8, 76, 92, 90, 7), 'bronze'),
+                             *[(bars([(28, y), (72, y)], 4), 'bronze', False) for y in (38, 50, 62)])
+# 🔤 حروف: the letters ا ب in Kufi bars.
+ICONS['cat-letters'] = simple('حروف', (bars([(76, 14), (76, 80)], 12), 'gold'), (bars([(58, 52), (58, 80), (12, 80), (12, 60)], 12), 'cyan'), (sq(36, 94, 5), 'cyan'))
+# 🔬 علوم: an atom of square orbits.
+ICONS['cat-science'] = simple('علوم', (move(ring(4, 30, 96, 70, 7), rot=30), 'cyan'), (move(ring(4, 30, 96, 70, 7), rot=-30), 'violet'), (sq(50, 50, 9), 'gold'))
+# 🪐 فضاء: a planet with a ring.
+ICONS['cat-space'] = simple('فضاء', (circle(50, 50, 30), 'violet'), (move(ring(0, 40, 100, 60, 6), rot=-18), 'gold'), (sq(84, 12, 4), 'cream'), (sq(14, 86, 3), 'cream'))
+# 🍔 أكل: a burger in square layers.
+ICONS['cat-food'] = simple('أكل', (rbox(10, 14, 90, 40, 14), 'bronze'), (rbox(6, 42, 94, 52, 4), 'green'), (rbox(10, 54, 90, 66, 4), 'red'), (rbox(10, 68, 90, 86, 8), 'bronze'))
+# 🐪 حيوانات: a camel.
+ICONS['cat-camel'] = simple('حيوانات', (poly([(8, 30), (20, 24), (28, 36), (36, 40), (44, 22), (56, 22), (62, 38), (70, 26), (82, 30), (88, 54), (80, 60), (80, 90), (72, 90), (70, 64),
+                                                (40, 64), (38, 90), (30, 90), (28, 56), (18, 46), (14, 36)]), 'bronze'), (sq(14, 28, 2.6), 'night', False))
+# 🎵 أغاني: a note.
+ICONS['cat-music'] = simple('أغاني', (bars([(36, 74), (36, 16), (82, 8), (82, 64)], 8), 'violet'), (rbox(14, 62, 40, 88, 8), 'violet'), (rbox(60, 52, 86, 78, 8), 'violet'))
+# 📚 كتب
+ICONS['cat-books'] = simple('كتب', (rbox(8, 20, 30, 92, 3), 'red'), (rbox(32, 10, 54, 92, 3), 'gold'), (move(rbox(58, 18, 80, 94, 3), rot=-12, origin=(80, 94)), 'cyan'))
+# 🌴 السعودية والخليج: a palm tree.
+ICONS['cat-palm'] = simple('نخلة', (bars([(54, 40), (50, 92)], 9), 'bronze'), (poly([(52, 38), (10, 30), (30, 16)]), 'green'), (poly([(52, 38), (90, 30), (70, 14)]), 'green'),
+                           (poly([(52, 38), (30, 62), (22, 44)]), 'green'), (poly([(52, 38), (76, 62), (82, 44)]), 'green'), (sq(46, 44, 4), 'gold'), (sq(58, 46, 4), 'gold'))
+# 🔢 رياضيات: plus, minus, times, equals in squares.
+ICONS['cat-math'] = simple('رياضيات', (rbox(4, 4, 96, 96, 14), 'cyan'), (bars([(18, 30), (40, 30)], 6), 'night', False), (bars([(29, 19), (29, 41)], 6), 'night', False),
+                           (bars([(60, 30), (82, 30)], 6), 'night', False), (bars([(20, 62), (38, 80)], 6), 'night', False), (bars([(38, 62), (20, 80)], 6), 'night', False),
+                           (bars([(60, 64), (82, 64)], 6), 'night', False), (bars([(60, 78), (82, 78)], 6), 'night', False))
+# 🎨 فن: a palette with paint squares.
+ICONS['cat-art'] = simple('فن', (poly([(50, 6), (86, 18), (96, 52), (78, 86), (44, 94), (14, 78), (6, 44), (24, 14)]).difference(sq(66, 70, 8)), 'cream'),
+                          (sq(30, 36, 7), 'red'), (sq(52, 24, 7), 'gold'), (sq(74, 40, 7), 'cyan'), (sq(30, 64, 7), 'green'))
+# 💻 تقنية: a laptop.
+ICONS['cat-tech'] = simple('تقنية', (ring(14, 14, 86, 66, 7), 'violet'), (rbox(21, 21, 79, 59, 2), 'night', False), (rbox(4, 70, 96, 84, 5), 'violet'), (sq(50, 40, 6), 'cyan'))
+# ⚕️ صحة: a square cross.
+ICONS['cat-health'] = simple('صحة', (unary_union([rbox(34, 6, 66, 94, 6), rbox(6, 34, 94, 66, 6)]), 'red'), (sq(50, 50, 6), 'cream', False))
+# 🐾 / 🦅 طيور وحيوانات: a falcon head (the Gulf's bird).
+ICONS['cat-falcon'] = simple('صقر', (poly([(10, 60), (30, 24), (60, 12), (86, 22), (94, 40), (74, 44), (80, 56), (60, 60), (52, 90), (30, 90)]), 'bronze'),
+                             (poly([(86, 22), (94, 40), (82, 40)]), 'gold'), (sq(64, 30, 4), 'night', False))
+# ⭐ مشاهير: a figure under a star.
+ICONS['cat-people'] = simple('مشاهير', *person(50, 34, 'gold'), (star(50, 18, 16, 7), 'cyan'))
+# 🏀 رياضة: a basketball of square seams.
+ICONS['cat-sport'] = simple('رياضة', (circle(50, 50, 44), 'orange'), (bars([(6, 50), (94, 50)], 5), 'night', False), (bars([(50, 6), (50, 94)], 5), 'night', False),
+                            (bars([(22, 16), (32, 50), (22, 84)], 5), 'night', False), (bars([(78, 16), (68, 50), (78, 84)], 5), 'night', False))
+# 🎬 أفلام ومسلسلات is the existing «video»; 🎮 ألعاب فيديو is «game»; 💡 عامة is «hint».
+
 if __name__ == '__main__':
     for f in os.listdir(OUT) if os.path.isdir(OUT) else []:
         if f.endswith('.svg'):

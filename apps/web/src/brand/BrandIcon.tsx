@@ -50,7 +50,7 @@ const EMOJI: [RegExp, BrandIconName | ((after: string) => BrandIconName)][] = [
   [/👥|🙌/, 'players'],
   [/🙋|👋/, 'solo'],
   [/🎙️|🎙/, 'mic'],
-  [/✍️|🔤/, 'write'],
+  [/✍️/, 'write'],
   [/📖|🎓/, 'guide'],
   [/🎯/, 'target'],
   [/🔒/, 'lock'],
@@ -61,7 +61,7 @@ const EMOJI: [RegExp, BrandIconName | ((after: string) => BrandIconName)][] = [
   [/⛓️|⛓/, 'chain'],
   [/📺|🖥️/, 'tv'],
   [/📱/, 'phone'],
-  [/🗂️|📋|🧩/, 'cats'],
+  [/🗂️|📋/, 'cats'],
   [/💡/, 'hint'],
   [/🗳️/, 'vote'],
   [/🎬/, 'video'],
@@ -80,7 +80,7 @@ const EMOJI: [RegExp, BrandIconName | ((after: string) => BrandIconName)][] = [
   [/💥|💣/, 'hit'],
   [/❤️/, 'heart'],
   [/🏰/, 'castle'],
-  [/🔎|🔍|👀/, 'search'],
+  [/👀/, 'search'],
   [/🧪/, 'test'],
   [/🚪/, 'exit'],
   [/🔊/, 'sound'],
@@ -104,11 +104,41 @@ const EMOJI: [RegExp, BrandIconName | ((after: string) => BrandIconName)][] = [
   [/🟡/, 'target'],
   [/✕|✖️|✖/, 'close'],
   [/🤫|😅/, 'secret'],
+  // Category icons: what admins typed for each category, drawn in the game's style.
+  [/⚽/, 'cat-football'],
+  [/🌍|🌎|🌏|🗺️|🧭/, 'cat-globe'],
+  [/🏺|🏛️/, 'cat-history'],
+  [/🚗|🚙|🏎️|🚘/, 'cat-car'],
+  [/🚩|🏳️|🎌/, 'cat-flag'],
+  [/🖼️|🔍|📸/, 'cat-picture'],
+  [/🔎/, 'cat-zoom'],
+  [/👜|🛍️/, 'cat-brand'],
+  [/🧩|👕/, 'cat-career'],
+  [/🕌|☪️|📿/, 'cat-mosque'],
+  [/📜/, 'cat-scroll'],
+  [/🔤|🔠|🅰️/, 'cat-letters'],
+  [/🔬|🧬|⚗️|⚛️/, 'cat-science'],
+  [/🪐|🌌|🌙|🛰️/, 'cat-space'],
+  [/🍔|🍕|🍽️|🍲|🍛|🥘|🍳/, 'cat-food'],
+  [/🐪|🐫|🐾|🐎|🐶|🐱/, 'cat-camel'],
+  [/🎵|🎶|🎤|🎧/, 'cat-music'],
+  [/📚|📕|📗|📘/, 'cat-books'],
+  [/🌴|🌵/, 'cat-palm'],
+  [/🔢|➕|🧮|📐/, 'cat-math'],
+  [/🎨|🖌️/, 'cat-art'],
+  [/💻|⌨️|🤖/, 'cat-tech'],
+  [/⚕️|🏥|💊|🩺|🫀/, 'cat-health'],
+  [/🦅|🦜|🐦/, 'cat-falcon'],
+  [/🌟|🤩/, 'cat-people'],
+  [/🏀|🏐|🎾|🏈|⛹️|🏟️/, 'cat-sport'],
+  [/🎥|📽️|🎞️/, 'video'],
 ];
-const ANY = new RegExp(EMOJI.map(([r]) => r.source).join('|'), 'gu');
+const TOKEN = 'k:[a-z][a-z0-9-]*';
+const ANY = new RegExp([TOKEN, ...EMOJI.map(([r]) => r.source)].join('|'), 'gu');
 
 /** The icon for one of the old emoji, or null. */
 export function iconFor(emoji: string, after = ''): BrandIconName | null {
+  if (emoji.startsWith('k:')) return emoji.slice(2) in ICON_TITLES ? (emoji.slice(2) as BrandIconName) : null;
   const hit = EMOJI.find(([r]) => new RegExp(`^(?:${r.source})$`, 'u').test(emoji));
   return hit ? (typeof hit[1] === 'function' ? hit[1](after) : hit[1]) : null;
 }
@@ -126,10 +156,15 @@ export function iconize(text: ReactNode, size?: string): ReactNode {
     const i = m.index ?? 0;
     if (i > last) out.push(text.slice(last, i));
     const after = text.slice(i + m[0].length);
-    const name = iconFor(m[0], after)!;
-    out.push(<BrandIcon key={i} name={name} size={size} />);
+    const name = iconFor(m[0], after);
+    out.push(name ? <BrandIcon key={i} name={name} size={size} /> : m[0]);
     last = i + m[0].length;
   }
   if (last < text.length) out.push(text.slice(last));
   return <Fragment>{out}</Fragment>;
 }
+
+/** Icons an admin can give a category (stored as «k:<name>», which fits the 16-character icon column). */
+export const CATEGORY_ICONS = (Object.keys(ICON_TITLES) as BrandIconName[]).filter((n) => n.startsWith('cat-')).concat(
+  ['hint', 'game', 'video', 'question', 'star', 'crown', 'castle', 'heart', 'phone', 'tv', 'stats', 'target', 'guide', 'faces', 'time', 'win', 'jim', 'bibo'],
+);

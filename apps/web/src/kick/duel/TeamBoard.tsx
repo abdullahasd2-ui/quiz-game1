@@ -46,7 +46,7 @@ export function TeamBoard({ s, t, big }: { s: DuelState; t: DuelTeam; big: boole
       <div className={cn('mb-1 truncate text-center font-black', big ? 'text-2xl' : 'text-sm')} style={{ color }} dir="ltr">
         <BrandIcon name="stats" /> {teamLabel(s, t)}
       </div>
-      <Stat icon="🧩" label={mode.label} value={mode.value} big={big} hot />
+      <Stat icon="🎯" label={mode.label} value={mode.value} big={big} hot />
       <Stat icon="👥" label="اللاعبين" value={size} big={big} />
       {asking && <Stat icon="✍️" label="جاوبوا الحين" value={`${answeredNow}/${size}`} big={big} hot />}
       <Stat icon="🎯" label="دقة الفريق" value={`${acc}٪`} big={big} />

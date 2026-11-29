@@ -242,7 +242,7 @@ export function KickQuizScreen() {
 
           {state.phase === 'streamer' && q && state.variant === 'hide' && (
             <div className="py-6 text-center">
-              <div className="mb-2 inline-block rounded-full bg-q-gold/15 px-3 py-1 font-black text-q-gold">{q.points} نقطة · {q.categoryName}</div>
+              <div className="mb-2 inline-block rounded-full bg-q-gold/15 px-3 py-1 font-black text-q-gold">{q.points} نقطة · {iconize(q.categoryName)}</div>
               <div className="mb-5 text-3xl font-black"><BrandIcon name="hide" /> الستريمر يحط المفتاح… ركّزوا!</div>
               <HideBoxes big />
             </div>
@@ -250,7 +250,7 @@ export function KickQuizScreen() {
 
           {state.phase === 'shuffle' && q && r?.shuffle && (
             <div className="py-2 text-center">
-              <div className="mb-2 inline-block rounded-full bg-q-gold/15 px-3 py-1 font-black text-q-gold">{q.points} نقطة · {q.categoryName}</div>
+              <div className="mb-2 inline-block rounded-full bg-q-gold/15 px-3 py-1 font-black text-q-gold">{q.points} نقطة · {iconize(q.categoryName)}</div>
               <div className="mb-4 text-3xl font-black"><BrandIcon name="search" /> تابعوا المفتاح!</div>
               <ShuffleBoxes shuffle={r.shuffle} startAt={r.shuffleAt ?? 0} hostNow={hostNow} big />
             </div>
@@ -258,7 +258,7 @@ export function KickQuizScreen() {
 
           {state.phase === 'streamer' && q && state.variant !== 'hide' && (
             <div className="py-10 text-center">
-              <div className="mb-2 text-sm text-q-gold">{q.points} نقطة{q.categoryName ? ` · ${q.categoryName}` : ''}</div>
+              <div className="mb-2 text-sm text-q-gold">{q.points} نقطة{iconize(q.categoryName ? ` · ${q.categoryName}` : '')}</div>
               <div className="mb-2 text-5xl motion-safe:animate-bounce"><BrandIcon name="mic" /></div>
               <div className="kq-q flex items-center justify-center gap-3 text-3xl font-black 2xl:text-5xl">الستريمر يختار جوابه <span className="kq-dots text-q-gold"><i /><i /><i /></span></div>
               <div className="mt-2 text-white/60">جهزوا أنفسكم، السؤال جاي لكم</div>
@@ -268,7 +268,7 @@ export function KickQuizScreen() {
           {state.phase === 'choose' && q && (
             <div className="py-2 text-center">
               <div className="mb-3 flex items-center justify-between gap-3">
-                <span className="kq-tag">{q.points} نقطة{q.categoryName ? ` · ${q.categoryName}` : ''}</span>
+                <span className="kq-tag">{q.points} نقطة{iconize(q.categoryName ? ` · ${q.categoryName}` : '')}</span>
                 {left !== null && <TimerRing left={left} total={Math.round(STREAM_CHOOSE_MS / 1000)} />}
               </div>
               <QuestionImage url={q.imageUrl} type={q.type ?? 'text'} large />
@@ -304,7 +304,7 @@ export function KickQuizScreen() {
           {(state.phase === 'answer' || state.phase === 'result' || state.phase === 'steal') && q && r && (
             <div>
               <div className="mb-3 flex items-center justify-between text-sm">
-                <span className="kq-tag">{state.variant === 'list' ? 'كل جواب صح نقطة' : `${q.points} نقطة`}{q.categoryName ? ` · ${q.categoryName}` : ''}</span>
+                <span className="kq-tag">{state.variant === 'list' ? 'كل جواب صح نقطة' : `${q.points} نقطة`}{iconize(q.categoryName ? ` · ${q.categoryName}` : '')}</span>
                 {state.phase === 'answer' && left !== null && <TimerRing left={left} total={Math.round((state.answerMs ?? STREAM_ANSWER_MS) / 1000)} big={state.variant === 'list'} />}
               </div>
               {state.variant === 'list' ? (

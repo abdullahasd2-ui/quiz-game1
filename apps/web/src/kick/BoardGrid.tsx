@@ -1,4 +1,5 @@
 import { POINTS } from '@quiz/shared';
+import { iconize } from '@/brand/BrandIcon';
 import { cn } from '@/lib/utils';
 
 /** The category × points board. Clickable on the broadcast page; the control page shows it read-only. */
@@ -19,7 +20,7 @@ export function BoardGrid({
     <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${board.length}, minmax(0, 1fr))` }}>
       {board.map((c) => (
         <div key={c.id} className={cn('truncate rounded-lg bg-q-panel px-1 py-2 text-center font-black', big ? 'text-sm' : 'text-xs')}>
-          <div className={big ? 'text-2xl' : 'text-lg'}>{c.icon}</div>
+          <div className={big ? 'text-2xl' : 'text-lg'}>{iconize(c.icon)}</div>
           {c.name}
         </div>
       ))}

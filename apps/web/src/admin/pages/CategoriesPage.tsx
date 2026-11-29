@@ -1,4 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { BrandIcon, CATEGORY_ICONS, iconize } from '@/brand/BrandIcon';
+import { ICON_TITLES } from '@/brand/names';
 import { categoryInput, POINTS, type Category, type CategoryInput } from '@quiz/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react';
@@ -15,6 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -71,7 +74,7 @@ export function CategoriesPage() {
               const playable = POINTS.every((p) => (counts[p] ?? 0) > 0);
               return (
                 <TableRow key={c.id}>
-                  <TableCell className="text-xl">{c.icon}</TableCell>
+                  <TableCell className="text-xl">{iconize(c.icon)}</TableCell>
                   <TableCell className="font-medium">{c.name}</TableCell>
                   <TableCell dir="ltr" className="text-end font-mono text-xs text-muted-foreground">{c.slug}</TableCell>
                   <TableCell className="text-center">
@@ -127,7 +130,7 @@ type FormValues = z.input<typeof categoryInput>;
 function CategoryDialog({ category, nextSortOrder, onClose, onSaved }: {
   category: Category | null; nextSortOrder: number; onClose: () => void; onSaved: () => Promise<unknown>;
 }) {
-  const { register, control, handleSubmit, formState: { errors } } = useForm<FormValues, unknown, CategoryInput>({
+  const { register, control, handleSubmit, setValue, watch, formState: { errors } } = useForm<FormValues, unknown, CategoryInput>({
     resolver: zodResolver(categoryInput),
     defaultValues: category
       ? { slug: category.slug, name: category.name, icon: category.icon, sortOrder: category.sortOrder, active: category.active }
@@ -154,9 +157,32 @@ function CategoryDialog({ category, nextSortOrder, onClose, onSaved }: {
               <Field data-invalid={!!errors.icon}>
                 <FieldLabel htmlFor="icon">الأيقونة</FieldLabel>
                 <Input id="icon" className="text-center text-lg" placeholder="⚽" aria-invalid={!!errors.icon} {...register('icon')} />
+                <div className="grid h-9 place-items-center text-2xl" aria-hidden>{iconize(watch('icon') ?? '', '1.3em')}</div>
                 <FieldError errors={[errors.icon]} />
               </Field>
             </div>
+            <Field>
+              <FieldLabel>اختر رمز الفئة من رموز اللعبة</FieldLabel>
+              <div className="grid grid-cols-8 gap-1.5 sm:grid-cols-11" role="radiogroup" aria-label="رموز الفئات">
+                {CATEGORY_ICONS.map((n) => {
+                  const on = watch('icon') === `k:${n}`;
+                  return (
+                    <button
+                      key={n}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      title={ICON_TITLES[n]}
+                      onClick={() => setValue('icon', `k:${n}`, { shouldValidate: true, shouldDirty: true })}
+                      className={cn('grid aspect-square place-items-center rounded-lg border p-1 transition-colors', on ? 'border-primary bg-primary/15' : 'border-border hover:bg-muted')}
+                    >
+                      <BrandIcon name={n} full size="100%" label={ICON_TITLES[n]} />
+                    </button>
+                  );
+                })}
+              </div>
+              <FieldDescription>الرمز يظهر في اللعبة والبث بدل الإيموجي. وتقدر تكتب إيموجي في خانة الأيقونة إذا ما لقيت رمز مناسب.</FieldDescription>
+            </Field>
             <Field data-invalid={!!errors.slug}>
               <FieldLabel htmlFor="slug">المعرّف</FieldLabel>
               <Input id="slug" dir="ltr" placeholder="football" aria-invalid={!!errors.slug} {...register('slug')} />

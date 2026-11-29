@@ -80,7 +80,7 @@ export function ListGameScreen({ view, deadline }: { view: RoomView; deadline: n
                   onClick={() => void pick(c.id)}
                   className="q-spot rounded-2xl border-2 border-q-line bg-q-panel px-2 py-4 text-center transition-all hover:-translate-y-0.5 hover:border-q-gold disabled:opacity-50"
                 >
-                  <div className="mb-1 text-3xl">{c.icon}</div>
+                  <div className="mb-1 text-3xl">{iconize(c.icon)}</div>
                   <div className="text-sm font-black">
                     {c.name}
                     <Kbd k={String(i + 1)} />
@@ -106,7 +106,7 @@ export function ListGameScreen({ view, deadline }: { view: RoomView; deadline: n
         <Scorebar view={view} />
         <Countdown deadline={deadline} total={list.seconds} />
         <div className="q-glass mb-3 p-5 text-center sm:p-7">
-          <div className="mb-2 inline-block rounded-full bg-q-gold/15 px-3 py-1 text-xs font-black text-q-gold">{q.category}</div>
+          <div className="mb-2 inline-block rounded-full bg-q-gold/15 px-3 py-1 text-xs font-black text-q-gold">{iconize(q.category)}</div>
           {q.letter && (
             <div className="mb-3">
               <LetterGrid active={q.letter} small />
@@ -173,7 +173,7 @@ export function ListGameScreen({ view, deadline }: { view: RoomView; deadline: n
         <Scorebar view={view} />
         {header}
         <div className="q-glass mb-3 p-5 text-center">
-          <div className="mb-1 text-xs text-white/60">{q.category}</div>
+          <div className="mb-1 text-xs text-white/60">{iconize(q.category)}</div>
           <div className="mb-3 text-lg font-black">{q.text}</div>
           <div className="grid grid-cols-2 gap-2.5">
             {([0, 1] as const).map((t) => (

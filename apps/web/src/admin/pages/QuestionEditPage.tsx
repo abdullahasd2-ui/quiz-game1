@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { iconize } from '@/brand/BrandIcon';
 import { POINTS, questionInput, questionTypes, type Question, type QuestionInput, type QuestionStatus } from '@quiz/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRightIcon, CheckIcon, Trash2Icon } from 'lucide-react';
@@ -143,7 +144,7 @@ function QuestionForm({ questionId, initial, status }: { questionId: number | nu
                     <Select value={field.value ? String(field.value) : ''} onValueChange={(v) => v && field.onChange(Number(v))}>
                       <SelectTrigger aria-invalid={!!errors.categoryId}><SelectValue placeholder="اختر الفئة" /></SelectTrigger>
                       <SelectContent>
-                        {categories.data?.map((c) => <SelectItem key={c.id} value={String(c.id)}>{c.icon} {c.name}</SelectItem>)}
+                        {categories.data?.map((c) => <SelectItem key={c.id} value={String(c.id)}>{iconize(c.icon)} {c.name}</SelectItem>)}
                       </SelectContent>
                     </Select>
                   )} />
