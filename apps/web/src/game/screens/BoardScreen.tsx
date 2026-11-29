@@ -1,7 +1,7 @@
 import { canPick, cellKey, POINTS, type RoomView } from '@quiz/shared';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { BrandIcon } from '@/brand/BrandIcon';
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { cn } from '@/lib/utils';
 import { send } from '../connection';
 import { Scorebar, teamName } from '../ui';
@@ -54,7 +54,7 @@ export function BoardScreen({ view }: { view: RoomView }) {
             <tr>
               {view.categories.map((c) => (
                 <th key={c.id} className="min-w-16 rounded-lg border border-q-line bg-linear-to-br from-[#1a1a40] to-[#2a1a50] px-1 py-2.5 text-xs font-bold text-q-gold">
-                  <div className="text-lg">{c.icon}</div>
+                  <div className="text-lg">{iconize(c.icon)}</div>
                   {c.name}
                 </th>
               ))}

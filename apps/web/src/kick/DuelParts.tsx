@@ -127,7 +127,7 @@ function QuestionCard({ s, now, big }: { s: DuelState; now: number; big: boolean
     <div key={`${s.session}:${s.rounds}:${s.phase === 'result'}`} className={cn('rounded-3xl border-2 p-4 backdrop-blur motion-safe:animate-fx-zoom', FRAME[s.settings.mode], big && 'p-6')}>
       <div className="mb-2 flex items-center justify-between gap-2">
         <span className={cn('rounded-full bg-white/10 px-3 py-1 font-black', big ? 'text-xl' : 'text-xs')}>
-          {q.categoryName ?? 'سؤال'} · <b className="text-q-gold">{q.points}</b>
+          {iconize(q.categoryName ?? 'سؤال')} · <b className="text-q-gold">{q.points}</b>
         </span>
         {asking && (
           <span className={cn('rounded-full px-3 py-1 font-black', TEAM[asking].chip, big ? 'text-xl' : 'text-xs')}>

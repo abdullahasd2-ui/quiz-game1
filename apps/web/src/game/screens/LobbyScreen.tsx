@@ -209,7 +209,7 @@ export function CategoryPicker({ tv, variant }: { tv: boolean; variant: Variant 
               )}
             >
               {hotCats.includes(c.id) && c.playable && <HotBadge small />}
-              <div className="mb-1 text-2xl">{c.icon}</div>
+              <div className="mb-1 text-2xl">{iconize(c.icon)}</div>
               <div className="text-[11px] font-bold">{c.name}</div>
               {!c.playable && <div className="mt-0.5 text-[9px] text-white/50">غير مكتملة</div>}
             </button>
@@ -286,7 +286,7 @@ export function ListPicker({ tv, solo = false }: { tv: boolean; solo?: boolean }
               onClick={() => setSelected((cur) => (on ? cur.filter((x) => x !== c.id) : [...cur, c.id]))}
               className={cn('q-spot rounded-xl border-2 px-1.5 py-3 text-center transition-all hover:-translate-y-0.5', on ? 'border-q-gold bg-q-gold/8' : 'border-q-line bg-q-panel hover:border-q-gold/50')}
             >
-              <div className="mb-1 text-2xl">{c.icon}</div>
+              <div className="mb-1 text-2xl">{iconize(c.icon)}</div>
               <div className="text-[12px] font-bold">{c.name}</div>
             </button>
           );

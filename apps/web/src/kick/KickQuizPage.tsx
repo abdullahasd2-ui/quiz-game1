@@ -755,7 +755,7 @@ export function KickQuizPage() {
                             onClick={() => setListChosen((cur) => (on ? cur.filter((x) => x !== c.id) : [...cur, c.id]))}
                             className={cn('rounded-xl border-2 px-2 py-2 text-sm font-black transition-all', on ? 'border-q-gold bg-q-gold/8 shadow-[0_0_18px_-6px_rgba(247,201,72,0.6)]' : 'border-q-line bg-q-panel')}
                           >
-                            {c.icon} {c.name}
+                            {iconize(c.icon)} {c.name}
                           </button>
                         );
                       })}
@@ -823,7 +823,7 @@ export function KickQuizPage() {
                           onClick={() => setChosen((cur) => (on ? cur.filter((x) => x !== c.id) : cur.length < MAX_CATEGORIES ? [...cur, c.id] : cur))}
                           className={cn('rounded-xl border-2 px-2 py-2 text-sm font-black transition-all', on ? 'border-q-gold bg-q-gold/8 shadow-[0_0_18px_-6px_rgba(247,201,72,0.6)]' : 'border-q-line bg-q-panel')}
                         >
-                          {c.icon} {c.name}
+                          {iconize(c.icon)} {c.name}
                         </button>
                       );
                     })}
@@ -908,7 +908,7 @@ export function KickQuizPage() {
                           onClick={() => (c.id === 'letters' ? setPickingLetter(true) : void dealList(undefined, c.id))}
                           className="rounded-xl border-2 border-q-line bg-q-panel px-2 py-3 text-base font-black transition-all hover:border-q-gold hover:bg-q-gold/8 disabled:opacity-50"
                         >
-                          {c.icon} {c.name}
+                          {iconize(c.icon)} {c.name}
                           <Kbd k={String(i + 1)} />
                         </button>
                       ))}
@@ -972,7 +972,7 @@ export function KickQuizPage() {
           {state.phase === 'streamer' && q && state.variant !== 'hide' && (
             <div>
               <div className="mb-3 flex items-center justify-between text-sm">
-                <span className="rounded-full bg-q-gold/15 px-3 py-1 font-black text-q-gold">{state.variant === 'list' ? 'كل جواب نقطة' : `${q.points} نقطة`}{q.categoryName ? ` · ${q.categoryName}` : ''}</span>
+                <span className="rounded-full bg-q-gold/15 px-3 py-1 font-black text-q-gold">{state.variant === 'list' ? 'كل جواب نقطة' : `${q.points} نقطة`}{iconize(q.categoryName ? ` · ${q.categoryName}` : '')}</span>
                 <span className="text-xs text-white/60">دورك أول — اختيارك يبقى مخفي عن الشات</span>
               </div>
               <QuestionImage url={q.imageUrl} type={q.type ?? 'text'} large />
@@ -1018,7 +1018,7 @@ export function KickQuizPage() {
 
           {state.phase === 'choose' && q && (
             <div className="py-2 text-center">
-              <div className="mb-1 text-sm text-q-gold">{q.points} نقطة{q.categoryName ? ` · ${q.categoryName}` : ''}</div>
+              <div className="mb-1 text-sm text-q-gold">{q.points} نقطة{iconize(q.categoryName ? ` · ${q.categoryName}` : '')}</div>
               <QuestionImage url={q.imageUrl} type={q.type ?? 'text'} large />
               <div key={q.text} className="kq-host-q mb-3 text-2xl font-black leading-snug">{iconize(q.text)}</div>
               <div className="mx-auto mb-2 max-w-sm space-y-1 rounded-xl bg-q-panel p-3 text-lg">
@@ -1059,7 +1059,7 @@ export function KickQuizPage() {
           {(state.phase === 'answer' || state.phase === 'result') && q && r && (
             <div>
               <div className="mb-3 flex items-center justify-between text-sm">
-                <span className="rounded-full bg-q-gold/15 px-3 py-1 font-black text-q-gold">{state.variant === 'list' ? 'كل جواب صح نقطة' : `${q.points} نقطة`}{q.categoryName ? ` · ${q.categoryName}` : ''}</span>
+                <span className="rounded-full bg-q-gold/15 px-3 py-1 font-black text-q-gold">{state.variant === 'list' ? 'كل جواب صح نقطة' : `${q.points} نقطة`}{iconize(q.categoryName ? ` · ${q.categoryName}` : '')}</span>
                 {state.phase === 'answer' && left !== null && <span className="font-black tabular-nums text-q-cyan"><BrandIcon name="time" /> {left}</span>}
               </div>
               {state.variant === 'list' ? (

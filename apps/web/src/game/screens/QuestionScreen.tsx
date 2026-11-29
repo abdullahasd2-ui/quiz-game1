@@ -73,7 +73,7 @@ export function QuestionScreen({ view, deadline }: { view: RoomView; deadline: n
 
       <div className="mb-2.5 rounded-2xl border border-q-line bg-q-panel p-4">
         <div className="mb-1.5 text-[11px] font-bold tracking-widest text-q-gold">
-          {cat?.icon} {cat?.name}
+          {iconize(cat?.icon)} {cat?.name}
         </div>
         <div className="mb-2 inline-block rounded-lg border border-q-cyan/30 bg-q-cyan/15 px-2.5 py-0.5 text-xs font-bold text-q-cyan">{q.points} نقطة</div>
         <div className="text-[17px] leading-relaxed font-bold">{q.text}</div>
@@ -216,7 +216,7 @@ export function TvQuestionScreen({ view, deadline }: { view: RoomView; deadline:
       <div className="q-glass mb-4 p-6 text-center sm:p-10">
         <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
           <span className="rounded-full bg-q-gold/15 px-4 py-1 text-base font-black text-q-gold sm:text-lg">
-            {cat?.icon} {cat?.name}
+            {iconize(cat?.icon)} {cat?.name}
           </span>
           <span className="rounded-full bg-q-cyan/15 px-4 py-1 text-base font-black text-q-cyan sm:text-lg">{q.points} نقطة</span>
         </div>

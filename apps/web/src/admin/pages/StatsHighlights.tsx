@@ -1,4 +1,5 @@
 import type { RoomMode, UsageDay, UsageStats, Variant } from '@quiz/shared';
+import { iconize } from '@/brand/BrandIcon';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
@@ -275,7 +276,7 @@ export function Records({ days }: { days: UsageDay[] }) {
     <div className="mb-4 grid gap-4 lg:grid-cols-4">
       {tiles.map((t) => (
         <Card key={t.label} className={cn('relative overflow-hidden bg-gradient-to-br to-transparent p-4', t.tone)}>
-          <div className="text-2xl">{t.icon}</div>
+          <div className="text-2xl">{iconize(t.icon)}</div>
           <div className="mt-1 text-xs text-muted-foreground">{t.label}</div>
           <div className="text-xl font-black tabular-nums">{t.value}</div>
           <div className="text-[11px] text-muted-foreground">{t.note}</div>
