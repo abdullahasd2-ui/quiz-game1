@@ -185,7 +185,6 @@ export function KickQuizPage() {
   const [answerSec, setAnswerSec] = useState<number>(30);
   const [hideRounds, setHideRounds] = useState(10);
   // A team's private pack (by code): its questions stay here on the control page, in the order of play.
-  const [packCode, setPackCode] = useState('');
   const [pack, setPack] = useState<QuestionPack | null>(null);
   /** «عدّها»: its categories (from the server) and the ones picked. */
   const [listCats, setListCats] = useState<{ id: string; name: string; icon: string; count: number }[]>([]);
@@ -402,21 +401,6 @@ export function KickQuizPage() {
     ref.current = null;
     setState(null);
     setError('');
-  }
-
-  async function loadPack() {
-    if (!packCode.trim()) return;
-    try {
-      const res = await fetch(`${SERVER_URL}/api/kick/pack/${encodeURIComponent(packCode.trim())}`);
-      if (!res.ok) throw new Error();
-      const p = (await res.json()) as QuestionPack;
-      setPack(p);
-      if (variant === 'hide' || variant === 'list') setVariant('swap');
-      setError('');
-    } catch {
-      setPack(null);
-      setError('كود الحزمة غير صحيح');
-    }
   }
 
   function dealPack() {
@@ -695,33 +679,6 @@ export function KickQuizPage() {
                   </div>
                 ) : (
                   <div className="mt-2 text-xs text-white/50">بانتظار أول مشارك...</div>
-                )}
-              </div>
-
-              <div id="st-pack" className="rounded-xl border border-q-line bg-q-panel p-3">
-                <div className="mb-2 text-sm font-black">🎭 حزمة فريق خاصة (اختياري)</div>
-                {pack ? (
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex -space-x-2 rtl:space-x-reverse">
-                      {pack.members.map((m) => (
-                        <img key={m.id} src={m.image} alt={m.name} title={m.name} className="size-9 rounded-full border-2 border-q-bg object-cover" />
-                      ))}
-                    </div>
-                    <div className="flex items-center gap-2 text-sm">
-                      {pack.logo && <img src={pack.logo} alt="" className="size-9 rounded-lg object-cover" />}
-                      <b className="text-q-gold">{pack.name}</b> · {pack.questions.length} سؤال
-                    </div>
-                    <button type="button" className="ms-auto text-xs text-white/50 underline" onClick={() => setPack(null)}>
-                      إلغاء
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex gap-2">
-                    <input id="st-pack-code" className="q-input flex-1" dir="ltr" value={packCode} onChange={(e) => setPackCode(e.target.value)} placeholder="CODE-XXXX" />
-                    <button type="button" className="rounded-xl border-2 border-q-line px-3 text-sm font-black" onClick={() => void loadPack()}>
-                      تحميل
-                    </button>
-                  </div>
                 )}
               </div>
 

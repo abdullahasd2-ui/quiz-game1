@@ -424,7 +424,7 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#53fc18]/15 text-xl">⏱️</span>
           <span className="flex-1">
             <span className="block text-sm font-black">أطوار البث مع شات Kick</span>
-            <span className="block text-[11px] text-white/60">في صفحة الستريمر: الشات يلعب معك، ومنها «عدّها» و«خبّي أو اكشف» والحزم الخاصة</span>
+            <span className="block text-[11px] text-white/60">في صفحة الستريمر: الشات يلعب معك، ومنها «عدّها» و«خبّي أو اكشف»</span>
           </span>
           <span className="text-white/40" aria-hidden>
             ←

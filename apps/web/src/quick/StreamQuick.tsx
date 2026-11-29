@@ -123,7 +123,6 @@ export function StreamQuick(p: StreamQuickProps) {
       id: 'setup',
       title: '🛠️ التجهيز',
       items: [
-        { id: 'pack', icon: '🎭', title: 'الحزم الخاصة', hint: p.hasPack ? 'فيه حزمة محمّلة' : 'حمّل حزمة فريق بالكود', run: () => spotlight('st-pack', '#st-pack-code') },
         { id: 'joined', icon: '👥', title: 'المشاركون', hint: `${s!.joined.length} كتبوا «دخول»`, run: () => spotlight('st-joined') },
         { id: 'begin', icon: '▶️', title: 'ابدأ اللعبة', badge: 'Enter', run: p.beginGame },
       ],
