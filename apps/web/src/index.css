@@ -547,67 +547,170 @@
   outline-offset: 2px;
 }
 
-/* «✨ الأكثر إبداعًا» on «جاوب أو بادل أو اعكس»: gold → pink → violet, a sheen sweeping across, two twinkling sparks. */
-.q-creative {
-  position: absolute;
-  overflow: visible;
-  isolation: isolate;
+/* The game's honours (game/popular.tsx): a struck medal tucked over a swallow-tail ribbon with a gold edge. */
+.q-honour {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  border-radius: 999px;
-  padding: 0.28rem 0.85rem;
-  font-size: 0.75rem;
-  font-weight: 900;
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-  background: linear-gradient(100deg, #f7c948, #ff7ab6 45%, #a855f7);
-  box-shadow:
-    0 0 0 2px rgba(255, 255, 255, 0.55),
-    0 6px 22px -4px rgba(236, 72, 153, 0.85),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
 }
-.q-creative::after {
+.q-honour .q-medal-coin {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  filter: drop-shadow(0 0 8px var(--glow));
+  animation: q-medal-breathe 2.6s ease-in-out infinite;
+}
+@keyframes q-medal-breathe {
+  50% {
+    transform: scale(1.07) rotate(-4deg);
+  }
+}
+.q-medal-flame {
+  transform-origin: 20px 32px;
+  animation: q-flame 0.9s ease-in-out infinite alternate;
+}
+@keyframes q-flame {
+  to {
+    transform: scale(1.04, 1.08) skewX(-2deg);
+  }
+}
+.q-medal-star {
+  transform-origin: 20px 20px;
+  animation: q-star-turn 7s linear infinite;
+}
+@keyframes q-star-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* The ribbon: a gold edge (outer) around the coloured cloth (inner), both cut as a swallow-tail. */
+.q-honour-ribbon {
+  position: relative;
+  margin-inline-start: -0.85rem;
+  padding: 1.5px;
+  background: linear-gradient(90deg, #fff1b8, #d99a2b 45%, #fff1b8);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.55rem) 50%, 100% 100%, 0 100%);
+}
+[dir='rtl'] .q-honour-ribbon {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.55rem 50%);
+}
+.q-honour-in {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: 0.28rem 1.1rem 0.28rem 1.1rem;
+  padding-inline-start: 1.15rem;
+  font-size: 0.78rem;
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  background: var(--cloth);
+  clip-path: inherit;
+}
+[dir='rtl'] .q-honour-in {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.5rem 50%);
+}
+.q-honour-in::after {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.75) 48%, transparent 62%);
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.55) 48%, transparent 62%);
   background-size: 260% 100%;
-  mix-blend-mode: overlay;
-  animation: q-creative-sheen 2.8s ease-in-out infinite;
+  animation: q-honour-sheen 3s ease-in-out infinite;
 }
-@keyframes q-creative-sheen {
+@keyframes q-honour-sheen {
   0%,
-  35% {
+  40% {
     background-position: 130% 0;
   }
   100% {
     background-position: -130% 0;
   }
 }
-.q-creative-spark {
+.q-honour-hot {
+  --glow: rgba(255, 140, 30, 0.9);
+  --cloth: linear-gradient(180deg, #ff7a1a, #c2410c 55%, #7c1d06);
+}
+.q-honour-creative {
+  --glow: rgba(192, 132, 252, 0.95);
+  --cloth: linear-gradient(180deg, #c026d3, #7c3aed 55%, #3b0f7a);
+}
+.q-honour-sm .q-honour-ribbon {
+  margin-inline-start: -0.55rem;
+}
+.q-honour-sm .q-honour-in {
+  padding: 0.1rem 0.55rem;
+  padding-inline-start: 0.7rem;
+  font-size: 0.6rem;
+}
+/* Embers rising off the gold medal, sparks round the violet one. */
+.q-ember,
+.q-spark {
   position: absolute;
+  inset-inline-start: 0.9rem;
+  top: 0.2rem;
+  pointer-events: none;
+}
+.q-ember {
+  width: 0.22rem;
+  height: 0.22rem;
+  border-radius: 999px;
+  background: #ffd27a;
+  box-shadow: 0 0 6px #ff9f1c;
+  animation: q-ember 1.8s ease-out infinite;
+}
+.q-ember.e2 {
+  inset-inline-start: 0.5rem;
+  animation-delay: 0.6s;
+}
+.q-ember.e3 {
+  inset-inline-start: 1.4rem;
+  animation-delay: 1.2s;
+}
+@keyframes q-ember {
+  from {
+    transform: translateY(0.6rem) scale(1);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(0.3rem, -1.1rem) scale(0.3);
+    opacity: 0;
+  }
+}
+.q-spark {
   width: 0.5rem;
   height: 0.5rem;
   background: #fff;
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  filter: drop-shadow(0 0 4px #fff);
-  animation: q-creative-twinkle 1.8s ease-in-out infinite;
+  filter: drop-shadow(0 0 4px #e9d5ff);
+  animation: q-spark 2s ease-in-out infinite;
 }
-.q-creative-spark.s1 {
-  top: -0.3rem;
-  inset-inline-start: -0.15rem;
+.q-spark.k1 {
+  top: -0.35rem;
+  inset-inline-start: -0.2rem;
 }
-.q-creative-spark.s2 {
-  bottom: -0.25rem;
-  inset-inline-end: 0.3rem;
-  width: 0.38rem;
-  height: 0.38rem;
-  animation-delay: 0.9s;
+.q-spark.k2 {
+  top: auto;
+  bottom: -0.3rem;
+  inset-inline-start: 1.6rem;
+  width: 0.36rem;
+  height: 0.36rem;
+  animation-delay: 0.7s;
 }
-@keyframes q-creative-twinkle {
+.q-spark.k3 {
+  inset-inline-start: auto;
+  inset-inline-end: -0.3rem;
+  top: -0.25rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  animation-delay: 1.3s;
+}
+@keyframes q-spark {
   0%,
   100% {
     transform: scale(0.3) rotate(0deg);
@@ -619,8 +722,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .q-creative::after,
-  .q-creative-spark {
-    animation: none;
+  .q-honour *,
+  .q-honour *::after {
+    animation: none !important;
   }
 }
