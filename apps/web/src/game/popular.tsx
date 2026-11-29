@@ -32,3 +32,14 @@ export function HotBadge({ small = false, className }: { small?: boolean; classN
     </span>
   );
 }
+
+/** «✨ الأكثر إبداعًا»: a fixed honour for «جاوب أو بادل أو اعكس» — a jewel-like pill with a moving sheen and sparkles. */
+export function CreativeBadge({ className }: { className?: string }) {
+  return (
+    <span className={cn('q-creative pointer-events-none absolute z-10 inset-x-0 mx-auto w-fit', className)}>
+      <i className="q-creative-spark s1" aria-hidden />
+      <i className="q-creative-spark s2" aria-hidden />
+      ✨ الأكثر إبداعًا
+    </span>
+  );
+}

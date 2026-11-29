@@ -56,7 +56,7 @@ import { QuizHowToButton, QuizHowToModal } from './QuizHowTo';
 import { ModeHowPill } from '@/game/screens/HomeScreen';
 import { VideoGuideButton } from './VideoGuide';
 import { findChatroom } from './useKickChat';
-import { HotBadge, usePopular } from '@/game/popular';
+import { CreativeBadge, HotBadge, usePopular } from '@/game/popular';
 import { StreamQuick } from '@/quick/StreamQuick';
 import { useCardSpotlight } from '@/lib/spotlight';
 import { CornerTools, HotkeysHelp, Kbd, useHotkeys, useWakeLock, type HotkeyRow } from '@/lib/hotkeys';
@@ -700,7 +700,8 @@ export function KickQuizPage() {
                         )}
                       >
                         {hotStream === v && <HotBadge className="top-1.5 inset-x-0 mx-auto w-fit px-2.5 py-0.5 text-[11px] ring-2 ring-white/50 motion-safe:animate-none" />}
-                        <div className={cn('text-3xl', hotStream === v && 'mt-5', variant === v && 'motion-safe:animate-float-y')}>{l.icon}</div>
+                        {v === 'triple' && <CreativeBadge className={hotStream === v ? 'top-9' : 'top-1.5'} />}
+                        <div className={cn('text-3xl', (hotStream === v || v === 'triple') && 'mt-5', hotStream === v && v === 'triple' && 'mt-12', variant === v && 'motion-safe:animate-float-y')}>{l.icon}</div>
                         <div className="q-display text-xl text-white">{l.title}</div>
                         {variant === v && (
                           <div className="my-1.5 flex justify-center">
