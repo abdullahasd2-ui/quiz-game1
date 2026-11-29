@@ -699,9 +699,9 @@ export function KickQuizPage() {
                           variant === v ? 'scale-[1.02] ring-2 ring-q-gold ring-offset-2 ring-offset-q-bg' : 'opacity-75 ring-1 ring-white/10 hover:-translate-y-0.5 hover:opacity-100',
                         )}
                       >
-                        {hotStream === v && <HotBadge className="top-1.5 inset-x-0 mx-auto w-fit px-2.5 py-0.5 text-[11px] ring-2 ring-white/50 motion-safe:animate-none" />}
-                        {v === 'triple' && <CreativeBadge className={hotStream === v ? 'top-9' : 'top-1.5'} />}
-                        <div className={cn('text-3xl', (hotStream === v || v === 'triple') && 'mt-5', hotStream === v && v === 'triple' && 'mt-12', variant === v && 'motion-safe:animate-float-y')}>{l.icon}</div>
+                        {hotStream === v && <HotBadge className="top-1.5" />}
+                        {v === 'triple' && <CreativeBadge className={hotStream === v ? 'top-11' : 'top-1.5'} />}
+                        <div className={cn('text-3xl', (hotStream === v || v === 'triple') && 'mt-8', hotStream === v && v === 'triple' && 'mt-18', variant === v && 'motion-safe:animate-float-y')}>{l.icon}</div>
                         <div className="q-display text-xl text-white">{l.title}</div>
                         {variant === v && (
                           <div className="my-1.5 flex justify-center">
