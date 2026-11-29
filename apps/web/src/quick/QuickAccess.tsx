@@ -4,6 +4,7 @@
 //
 // Every item runs a real action handed in by the page (no links to pages that do not exist): an item that does
 // not apply right now is simply not passed in.
+import { iconize } from '@/brand/BrandIcon';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -262,7 +263,7 @@ export function QuickAccess({
                   <div className="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/8 px-2 py-0.5 text-[11px] font-bold text-white/80">
                     <span className="size-1.5 shrink-0 rounded-full bg-q-green motion-safe:animate-pulse" aria-hidden />
                     <span className="truncate">
-                      {context.icon} {context.label}
+                      {iconize(context.icon)} {context.label}
                       {context.detail && <span className="text-white/50"> · {context.detail}</span>}
                     </span>
                   </div>
@@ -302,7 +303,7 @@ export function QuickAccess({
                       className="q-spot flex flex-col items-center gap-1 rounded-2xl border border-white/10 bg-white/5 px-1 py-2.5 text-center transition-all hover:-translate-y-0.5 hover:border-q-gold/50 hover:bg-q-gold/10"
                     >
                       <span className="text-2xl" aria-hidden>
-                        {it.icon}
+                        {iconize(it.icon)}
                       </span>
                       <span className="text-[11px] leading-tight font-black">{it.title}</span>
                     </button>
@@ -312,7 +313,7 @@ export function QuickAccess({
               {header && !q && <div>{header}</div>}
               {shown.map((g) => (
                 <div key={g.title}>
-                  <div className="mb-1 px-1 text-[11px] font-black tracking-wide text-white/45">{g.title}</div>
+                  <div className="mb-1 px-1 text-[11px] font-black tracking-wide text-white/45">{iconize(g.title)}</div>
                   <div className="space-y-1">
                     {g.items.map((it) => {
                       index += 1;
@@ -333,7 +334,7 @@ export function QuickAccess({
                           )}
                         >
                           <button type="button" onClick={() => run(it)} className="flex min-w-0 flex-1 items-center gap-2.5 text-start" tabIndex={-1}>
-                            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/6 text-lg">{it.icon}</span>
+                            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/6 text-lg">{iconize(it.icon)}</span>
                             <span className="min-w-0">
                               <span className="block truncate text-sm font-black">{it.title}</span>
                               {it.hint && <span className="block truncate text-[11px] text-white/50">{q ? `${it.section} · ${it.hint}` : it.hint}</span>}

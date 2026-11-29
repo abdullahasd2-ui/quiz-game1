@@ -12,7 +12,7 @@ import { LetterGrid } from '@/kick/ListParts';
 import { send } from '../connection';
 import { Confetti } from '../fx/Confetti';
 import { play } from '../fx/sound';
-import { BrandIcon, type BrandIconName } from '@/brand/BrandIcon';
+import { BrandIcon, type BrandIconName, iconize } from '@/brand/BrandIcon';
 import { actionInfo, actionLabel, Countdown, QuestionImage, Steps, WaitDots } from '../ui';
 import { CategoryPicker, ListPicker } from './LobbyScreen';
 
@@ -129,7 +129,7 @@ function SoloLobby({ view }: { view: SoloView }) {
           <CategoryPicker tv={isTv} variant={view.variant} />
         )
       ) : (
-        <div className="p-4 text-center text-sm text-white/50">{!ready ? '⏳ في انتظار لاعب ثاني على الأقل...' : '⏳ في انتظار المضيف لبدء اللعبة...'}</div>
+        <div className="p-4 text-center text-sm text-white/50">{iconize(!ready ? '⏳ في انتظار لاعب ثاني على الأقل...' : '⏳ في انتظار المضيف لبدء اللعبة...')}</div>
       )}
     </div>
   );
@@ -309,7 +309,7 @@ function NextButton({ view, last }: { view: SoloView; last: boolean }) {
         setBusy(false);
       }}
     >
-      {last ? 'النتيجة النهائية 🏆' : 'السؤال التالي ←'}
+      {iconize(last ? 'النتيجة النهائية 🏆' : 'السؤال التالي ←')}
       <Kbd k="Enter" />
     </button>
   );
@@ -481,7 +481,7 @@ function SoloList({ view, deadline }: { view: SoloView; deadline: number | null 
   const mayPick = view.turn === view.you || isTv || (view.host && turnAway);
   const header = (
     <div className="mb-3 flex items-center justify-center gap-2 text-xs font-bold text-white/60">
-      <span className="rounded-full bg-q-pink/15 px-3 py-1 font-black text-q-pink">⏱️ عدّها</span>
+      <span className="rounded-full bg-q-pink/15 px-3 py-1 font-black text-q-pink"><BrandIcon name="time" /> عدّها</span>
       السؤال {list.round} من {list.totalRounds}
     </div>
   );
@@ -585,7 +585,7 @@ function SoloList({ view, deadline }: { view: SoloView; deadline: number | null 
                 إرسال
               </button>
             </form>
-            {flash.length > 0 && <div className="mb-2 text-center text-sm font-black text-q-green motion-safe:animate-pop-in">✅ {flash.join('، ')}</div>}
+            {flash.length > 0 && <div className="mb-2 text-center text-sm font-black text-q-green motion-safe:animate-pop-in"><BrandIcon name="correct" /> {flash.join('، ')}</div>}
             <div className="q-card">
               <div className="mb-2 text-xs font-black text-white/70">✍️ أجوبتك ({list.mine.length})</div>
               {list.mine.length ? (

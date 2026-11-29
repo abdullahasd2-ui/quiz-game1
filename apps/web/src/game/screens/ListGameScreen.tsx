@@ -1,5 +1,6 @@
 // «عدّها» in the main game: the team in turn picks a category, then both teams type as many answers as they can.
 // Captains and members alike type (each device sends its own answers); the server counts each answer once per team.
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { canAdvance, canPick, LIST_MAX_TEXT, LIST_TEAM_BONUS, type RoomView, type TeamIndex } from '@quiz/shared';
 import { useRef, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
@@ -54,7 +55,7 @@ export function ListGameScreen({ view, deadline }: { view: RoomView; deadline: n
 
   const header = (
     <div className="mb-3 flex items-center justify-center gap-2 text-xs font-bold text-white/60">
-      <span className="rounded-full bg-q-pink/15 px-3 py-1 font-black text-q-pink">⏱️ عدّها</span>
+      <span className="rounded-full bg-q-pink/15 px-3 py-1 font-black text-q-pink"><BrandIcon name="time" /> عدّها</span>
       الجولة {list.round} من {list.totalRounds}
     </div>
   );
@@ -141,7 +142,7 @@ export function ListGameScreen({ view, deadline }: { view: RoomView; deadline: n
                 إرسال
               </button>
             </form>
-            {flash.length > 0 && <div className="mb-2 text-center text-sm font-black text-q-green motion-safe:animate-pop-in">✅ {flash.join('، ')}</div>}
+            {flash.length > 0 && <div className="mb-2 text-center text-sm font-black text-q-green motion-safe:animate-pop-in"><BrandIcon name="correct" /> {flash.join('، ')}</div>}
             <div className="q-card">
               <div className="mb-2 text-xs font-black text-white/70">✍️ أجوبة فريقك ({list.mine.length})</div>
               {list.mine.length ? (
@@ -212,7 +213,7 @@ export function ListGameScreen({ view, deadline }: { view: RoomView; deadline: n
         </div>
         {mayAdvance ? (
           <button type="button" data-hotkey="go" className="q-btn-gold" onClick={next} disabled={busy}>
-            {list.round >= list.totalRounds ? 'النتيجة النهائية 🏆' : 'الجولة التالية ←'}
+            {iconize(list.round >= list.totalRounds ? 'النتيجة النهائية 🏆' : 'الجولة التالية ←')}
             <Kbd k="Enter" />
           </button>
         ) : (

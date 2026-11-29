@@ -1,4 +1,5 @@
 import type { StreamRow } from '@quiz/shared';
+import { BrandIcon } from '@/brand/BrandIcon';
 import { cn } from '@/lib/utils';
 
 const PLACES = [
@@ -13,7 +14,7 @@ export function Podium({ rows, big = false }: { rows: StreamRow[]; big?: boolean
   const order = [1, 0, 2].filter((i) => top[i]);
   return (
     <div className="text-center">
-      <div className={cn('mb-1 animate-trophy', big ? 'text-6xl' : 'text-5xl')}>🏆</div>
+      <div className={cn('mb-1 animate-trophy', big ? 'text-6xl' : 'text-5xl')}><BrandIcon name="win" /></div>
       <div className={cn('mb-6 font-black text-q-gold', big ? 'text-4xl' : 'text-2xl')}>الفائز: {top[0]?.name}</div>
       <div dir="ltr" className="mx-auto flex max-w-lg items-end justify-center gap-3">
         {order.map((i) => {

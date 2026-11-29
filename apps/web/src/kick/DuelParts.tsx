@@ -1,4 +1,5 @@
 import { DUEL_MODES, DUEL_TEAMS, teamSize, type DuelState, type DuelTeam, type QuestionType } from '@quiz/shared';
+import { BrandIcon } from '@/brand/BrandIcon';
 import { QuestionImage } from '@/game/ui';
 import { cn } from '@/lib/utils';
 import { CastleWorld } from './duel/CastleWorld';
@@ -133,7 +134,7 @@ function QuestionCard({ s, now, big }: { s: DuelState; now: number; big: boolean
             🎯 السؤال لشات <span dir="ltr">{s.channels[asking]}</span> بس
           </span>
         )}
-        {!res && <span className={cn('font-black tabular-nums', left <= 5 ? 'text-q-red' : 'text-white', big ? 'text-4xl' : 'text-xl')}>⏱️ {left}</span>}
+        {!res && <span className={cn('font-black tabular-nums', left <= 5 ? 'text-q-red' : 'text-white', big ? 'text-4xl' : 'text-xl')}><BrandIcon name="time" /> {left}</span>}
       </div>
       {!res && (
         <div className="mb-3 h-2 overflow-hidden rounded-full bg-white/10">
@@ -155,7 +156,7 @@ function QuestionCard({ s, now, big }: { s: DuelState; now: number; big: boolean
           >
             <span className={cn('grid shrink-0 place-items-center rounded-xl bg-linear-to-br from-q-orange to-q-gold text-black', big ? 'size-12' : 'size-7 text-sm')}>{i + 1}</span>
             <span className={big ? 'truncate' : 'min-w-0 leading-snug'}>{o}</span>
-            {res && i === q.correctIndex && <span className="ms-auto">✅</span>}
+            {res && i === q.correctIndex && <span className="ms-auto"><BrandIcon name="correct" /></span>}
           </div>
         ))}
       </div>

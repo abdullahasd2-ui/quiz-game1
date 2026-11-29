@@ -1,4 +1,5 @@
 import { STREAM_HIDE_BOXES, STREAM_HIDE_SHOW_MS, type HideShuffle } from '@quiz/shared';
+import { BrandIcon } from '@/brand/BrandIcon';
 import { useEffect, useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
 
@@ -87,7 +88,7 @@ export function ShuffleBoxes({ shuffle, startAt, hostNow, reveal = false, big = 
                   open && reveal ? 'border-q-green bg-q-green/20 shadow-[0_0_30px_-6px_rgba(46,204,113,0.9)]' : open ? 'border-q-gold bg-q-gold/15' : reveal ? 'border-q-line bg-white/5 opacity-50' : 'border-q-line bg-q-panel',
                 )}
               >
-                <span className={big ? 'text-5xl' : 'text-4xl'}>{open ? '🔑' : reveal ? '📭' : '📦'}</span>
+                <span className={big ? 'text-5xl' : 'text-4xl'}><BrandIcon name={open ? 'hide' : reveal ? 'box-open' : 'box'} full size="1.2em" /></span>
               </div>
             </div>
           );

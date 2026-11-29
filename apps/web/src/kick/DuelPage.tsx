@@ -27,7 +27,7 @@ import {
   type KickStatus,
   type PublicCategory,
 } from '@quiz/shared';
-import { BrandIcon } from '@/brand/BrandIcon';
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { api } from '@/lib/api';
@@ -324,7 +324,7 @@ export function DuelPage() {
 function Choice<T extends number>({ label, value, options, unit, onPick }: { label: string; value: number; options: readonly T[]; unit?: string; onPick: (v: T) => void }) {
   return (
     <div>
-      <div className="mb-1 text-xs font-black text-white/70">{label}</div>
+      <div className="mb-1 text-xs font-black text-white/70">{iconize(label)}</div>
       <div className="flex flex-wrap gap-1.5">
         {options.map((o) => (
           <button key={o} type="button" onClick={() => onPick(o)} className={cn('rounded-xl border-2 px-3 py-1 text-sm font-black', value === o ? 'border-q-gold bg-q-gold/15' : 'border-white/10')}>
@@ -344,7 +344,7 @@ function ChatStatus({ t, name, st }: { t: DuelTeam; name: string; st: KickStatus
       <span className={cn('font-black', TEAM[t].text)} dir="ltr">
         {name}
       </span>{' '}
-      {live ? <span className="text-q-green">🟢 متصل بالشات</span> : st?.state === 'error' ? <span className="text-q-red">🔴 {st.detail ?? 'تعذّر الاتصال'}</span> : <span className="text-white/60">⏳ {st?.detail ?? 'جاري الاتصال...'}</span>}
+      {live ? <span className="text-q-green">🟢 متصل بالشات</span> : st?.state === 'error' ? <span className="text-q-red">🔴 {st.detail ?? 'تعذّر الاتصال'}</span> : <span className="text-white/60"><BrandIcon name="time" /> {st?.detail ?? 'جاري الاتصال...'}</span>}
     </div>
   );
 }

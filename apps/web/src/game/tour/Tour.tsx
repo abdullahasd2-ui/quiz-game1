@@ -5,6 +5,7 @@
 // the round's result and «ابدأ اللعب الآن».
 // `auto` plays the tour by itself with the same handlers a finger would use (each press is shown first): for the
 // App Store preview recording (?tour=auto). Everything is sized for phone, tablet and desktop.
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { POINTS, type PublicCategory, type TourQuestion } from '@quiz/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -333,12 +334,12 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
               <>
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   <button type="button" onClick={() => decide('answer')} disabled={!!choice} className={cn('tour-choice green', choice === 'answer' && 'chosen', pr('choice-answer'))}>
-                    <span className="text-3xl">✅</span>
+                    <span className="text-3xl"><BrandIcon name="answer" /></span>
                     <b className="text-xl">جاوب</b>
                     <span className="text-[11px] font-bold text-white/80">جوابكم صح = +{q.points}</span>
                   </button>
                   <button type="button" onClick={() => decide('swap')} disabled={!!choice} className={cn('tour-choice red', choice === 'swap' && 'chosen', pr('choice-swap'))}>
-                    <span className="text-3xl">🔄</span>
+                    <span className="text-3xl"><BrandIcon name="swap" /></span>
                     <b className="text-xl">بادل</b>
                     <span className="text-[11px] font-bold text-white/80">جواب الخصم صح = دبل +{q.points * 2}</span>
                   </button>
@@ -377,7 +378,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
                 {!revealed && choice === 'answer' && mine === null && <AnswerTimer seconds={ANSWER_SECONDS} onEnd={() => setMine(-1)} />}
                 {!revealed && choice === 'swap' && (
                   <div className="mt-3 text-center text-sm text-white/70">
-                    🔄 بادلتوا: جواب {THEM.name} هو جوابكم <span className="tour-dots" aria-hidden><i /><i /><i /></span>
+                    <BrandIcon name="swap" /> بادلتوا: جواب {THEM.name} هو جوابكم <span className="tour-dots" aria-hidden><i /><i /><i /></span>
                   </div>
                 )}
                 {revealed && outcome && (
@@ -411,7 +412,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
                 ['🔄 بادل', 'جواب الخصم غلط', `−${q.points}`, 'bad'],
               ].map(([a, w, pts, tone], i) => (
                 <div key={i} className={cn('tour-rule', tone, i === outcome.row && 'hit')} style={{ '--i': i } as CSSProperties}>
-                  <b className="w-16 shrink-0">{a}</b>
+                  <b className="w-16 shrink-0">{iconize(a ?? "")}</b>
                   <span className="flex-1 text-white/80">{w}</span>
                   <b className="tabular-nums" dir="ltr">
                     {pts}
@@ -432,7 +433,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
           <Scene key="final">
             <div className="tour-final text-center">
               <div className="tour-rays" aria-hidden />
-              <div className="tour-trophy">{outcome.us > 0 ? '🏆' : '💪'}</div>
+              <div className="tour-trophy"><BrandIcon name={outcome.us > 0 ? 'win' : 'jim'} full size="1em" /></div>
               <div className="q-display mt-2 text-4xl sm:text-5xl">{outcome.us > 0 ? `${US.name} يتقدمون!` : 'الجولة الجاية لكم!'}</div>
               <div className="mt-2 flex items-center justify-center gap-3 text-2xl font-black">
                 <span className="text-q-blue">

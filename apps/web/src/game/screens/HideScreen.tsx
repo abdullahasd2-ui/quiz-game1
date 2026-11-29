@@ -1,4 +1,5 @@
 import { ANSWER_SECONDS, canAdvance, GUESS_SECONDS, HIDE_SECONDS, type HideOutcome, type RoomView, type TeamIndex } from '@quiz/shared';
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { haptic } from '@/lib/native';
@@ -58,7 +59,7 @@ export function HideScreen({ view, deadline }: { view: RoomView; deadline: numbe
       ? onHiders
         ? isMember
           ? 'صوّت على الصندوق اللي نخبّي فيه المفتاح — الرئيس يقرر'
-          : 'اختار الصندوق اللي تخبّي فيه المفتاح 🔑'
+          : 'اختار الصندوق اللي تخبّي فيه المفتاح'
         : `${hiderName} يخبّون المفتاح...`
       : phase === 'guess'
         ? onGuessers
@@ -135,7 +136,7 @@ export function HideScreen({ view, deadline }: { view: RoomView; deadline: numbe
                     canTap && voted(String(i)) && 'ring-2 ring-q-cyan',
                   )}
                 >
-                  {out ? '✖' : mine ? '🔑' : '📦'}
+                  {out ? '✖' : <BrandIcon name={mine ? 'hide' : 'box'} full size="1.2em" />}
                   <span className="absolute start-1 top-0.5 text-[10px] text-white/50">{i + 1}</span>
                   {n > 0 && <span className="absolute inset-x-0 bottom-0.5 text-[10px] font-bold text-q-cyan">🗳️ {n}</span>}
                 </button>
@@ -213,7 +214,7 @@ function HideResultModal({ view, guesserName, hiderName }: { view: RoomView; gue
       </div>
       <h2 className="mb-3 text-xl font-black">{o.title(guesserName, hiderName)}</h2>
       <div className="mb-3 rounded-lg bg-q-green/10 px-3 py-2 text-sm text-[#2ecc71]">
-        🔑 كان المفتاح في الصندوق رقم <b>{r.hidden + 1}</b>
+        <BrandIcon name="hide" /> كان المفتاح في الصندوق رقم <b>{r.hidden + 1}</b>
         {r.guess !== null && r.guess !== r.hidden && <span className="text-white/60"> · فتحوا الصندوق {r.guess + 1}</span>}
       </div>
       <div className="mb-3.5 grid grid-cols-2 gap-2.5">
@@ -231,7 +232,7 @@ function HideResultModal({ view, guesserName, hiderName }: { view: RoomView; gue
       </div>
       {mayAdvance ? (
         <button type="button" data-hotkey="go" className="q-btn-gold" onClick={next} disabled={busy}>
-          {lastRound ? 'النتيجة النهائية 🏆' : 'التالي ←'}
+          {iconize(lastRound ? 'النتيجة النهائية 🏆' : 'التالي ←')}
           <Kbd k="Enter" />
         </button>
       ) : (
