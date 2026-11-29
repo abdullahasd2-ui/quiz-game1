@@ -1,5 +1,5 @@
 import type { StreamVariant } from '@quiz/shared';
-import { iconize } from '@/brand/BrandIcon';
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { useState } from 'react';
 import { Modal } from '@/game/ui';
 import { cn } from '@/lib/utils';
@@ -154,7 +154,7 @@ export const COMMON_RULES: string[] = [
 ];
 
 /** The rules; with `variant` (a game running) only that game's section, otherwise both. */
-/** Only for a team pack («🎭 حزمة فريق»), never in the general rules. */
+/** Only for a team pack («[faces icon] حزمة فريق»), never in the general rules. */
 const PACK_RULE = '🎭 «مين فينا؟»: تطلع صور أعضاء الفريق، واكتب رقم الشخص اللي هو الجواب. كل ما جاوبت أسرع تاخذ نقاط أكثر، لأن الصور الغلط تختفي ونقاط السؤال تنقص مع الوقت.';
 
 export function QuizHowTo({ forStreamer = false, variant, pack = false, className }: { forStreamer?: boolean; variant?: StreamVariant; pack?: boolean; className?: string }) {
@@ -197,10 +197,10 @@ export function QuizHowTo({ forStreamer = false, variant, pack = false, classNam
           </div>
         ))}
         {!variant && (
-          <p className="rounded-xl border border-white/10 bg-white/5 p-2.5 text-center text-xs text-white/70">💡 قواعد كل طور ونقاطه: اختر الطور واضغط «📖 طريقة اللعب» اللي يطلع في بطاقته.</p>
+          <p className="rounded-xl border border-white/10 bg-white/5 p-2.5 text-center text-xs text-white/70"><BrandIcon name="hint" /> قواعد كل طور ونقاطه: اختر الطور واضغط «<BrandIcon name="guide" /> طريقة اللعب» اللي يطلع في بطاقته.</p>
         )}
         <div className="rounded-xl border border-q-orange/35 bg-q-orange/10 p-3">
-          <div className="mb-1.5 text-sm font-black text-q-orange">⭐ في كل الأطوار</div>
+          <div className="mb-1.5 text-sm font-black text-q-orange"><BrandIcon name="star" /> في كل الأطوار</div>
           <ul className="list-disc space-y-1 ps-5 text-xs leading-relaxed text-white/80">
             {(pack ? [...COMMON_RULES, PACK_RULE] : COMMON_RULES).map((t) => (
               <li key={t}>{iconize(t)}</li>
@@ -212,7 +212,7 @@ export function QuizHowTo({ forStreamer = false, variant, pack = false, classNam
   );
 }
 
-/** Small «📖 طريقة اللعب» button that opens the rules in a modal, like the main game's home screen. */
+/** Small «[guide icon] طريقة اللعب» button that opens the rules in a modal, like the main game's home screen. */
 /** `fancy`: the big eye-catching version (start screen), same look as the home page's «طريقة اللعب». */
 export function QuizHowToButton({ forStreamer = false, variant, pack = false, className, fancy = false, label, title }: { forStreamer?: boolean; variant?: StreamVariant; pack?: boolean; className?: string; fancy?: boolean; label?: string; title?: string }) {
   const [open, setOpen] = useState(false);
@@ -222,7 +222,7 @@ export function QuizHowToButton({ forStreamer = false, variant, pack = false, cl
         <button type="button" data-qa="howto" onClick={() => setOpen(true)} className={cn('q-how', className)} aria-label="طريقة اللعب — افهم اللعبة في دقيقة">
           <span className="q-how-in">
             <span className="q-how-icon" aria-hidden>
-              📖
+              <BrandIcon name="guide" />
             </span>
             <span className="text-start leading-tight">
               <span className="block text-[16px] font-black text-white">طريقة اللعب</span>
@@ -240,7 +240,7 @@ export function QuizHowToButton({ forStreamer = false, variant, pack = false, cl
           onClick={() => setOpen(true)}
           className={cn('rounded-full border-[1.5px] border-white/20 px-4 py-1 text-[13px] text-white/60 transition-colors hover:border-q-purple hover:text-q-purple', className)}
         >
-          {label ?? '📖 طريقة اللعب'}
+          {iconize(label ?? '📖 طريقة اللعب')}
         </button>
       )}
       <QuizHowToModal open={open} onClose={() => setOpen(false)} forStreamer={forStreamer} variant={variant} pack={pack} title={title} />
@@ -253,9 +253,9 @@ export function QuizHowToModal({ open, onClose, forStreamer = false, variant, pa
   return (
     <Modal open={open} onClose={onClose}>
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-[17px] font-black text-q-purple">{title ?? '📖 طريقة اللعب'}</h2>
+        <h2 className="text-[17px] font-black text-q-purple">{iconize(title ?? '📖 طريقة اللعب')}</h2>
         <button type="button" onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-xl font-black text-white" aria-label="إغلاق">
-          ✕
+          <BrandIcon name="close" />
         </button>
       </div>
       <div>

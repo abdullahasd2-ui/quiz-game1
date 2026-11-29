@@ -115,7 +115,7 @@ export function ModeHowPill({ onOpen }: { onOpen: () => void }) {
   const open = (e: { stopPropagation: () => void; preventDefault: () => void }) => (e.stopPropagation(), e.preventDefault(), onOpen());
   return (
     <span role="button" tabIndex={0} className="q-mode-how" onClick={open} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && open(e)}>
-      📖 طريقة اللعب
+      <BrandIcon name="guide" /> طريقة اللعب
     </span>
   );
 }
@@ -141,7 +141,7 @@ function ModeCard({ id, title, desc, selected, hot, onClick, onHow }: { id: Vari
       <div className="flex items-start justify-between gap-2">
         <span className={cn('rounded-full bg-black/25 px-2.5 py-0.5 text-[10px] font-black', look.text)}>{look.tag}</span>
         <span className={cn('grid size-6 place-items-center rounded-full border text-xs transition-all', selected ? 'border-transparent bg-white text-black' : 'border-white/30 text-transparent')} aria-hidden>
-          ✓
+          <BrandIcon name="check" />
         </span>
       </div>
       <div className={cn('my-2 flex justify-center', id === 'triple' && hot && 'mt-12')}>{look.emblem}</div>
@@ -149,7 +149,7 @@ function ModeCard({ id, title, desc, selected, hot, onClick, onHow }: { id: Vari
         <div className="q-display text-2xl leading-tight text-white">{title}</div>
         {selected && <ModeHowPill onOpen={onHow} />}
       </div>
-      <div className="mt-1 text-[12px] leading-relaxed text-white/70">{desc}</div>
+      <div className="mt-1 text-[12px] leading-relaxed text-white/70">{iconize(desc)}</div>
     </button>
   );
 }
@@ -267,7 +267,7 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
               joinTeam === t ? (t === 0 ? 'border-q-blue bg-q-blue/15 shadow-[0_0_24px_-8px_#3498db]' : 'border-q-red bg-q-red/15 shadow-[0_0_24px_-8px_#e74c3c]') : 'border-q-line bg-q-panel/60 hover:border-white/25',
             )}
           >
-            <span className="block text-2xl">{t === 0 ? '🦁' : '🐯'}</span>
+            <span className="block text-2xl">{iconize(t === 0 ? '🦁' : '🐯')}</span>
             {t === 0 ? 'الفريق الأول' : 'الفريق الثاني'}
           </button>
         ))}
@@ -296,7 +296,7 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
         )}
       </div>
       <button className="q-btn-gold" disabled={busy !== null}>
-        {busy === 'join' ? 'جاري الانضمام...' : '🔗 انضمام'}
+        {iconize(busy === 'join' ? 'جاري الانضمام...' : '🔗 انضمام')}
       </button>
     </form>
   );
@@ -323,12 +323,12 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
         </p>
         <div className="relative mx-auto mt-5 flex max-w-sm flex-col gap-2.5 sm:max-w-md sm:flex-row">
           <button type="button" onClick={goPlay} className="q-btn-gold q-shine text-base">
-            🚀 ابدأ اللعب
+            <BrandIcon name="start" /> ابدأ اللعب
           </button>
           <button type="button" onClick={() => (setHowMode(undefined), setHowOpen(true))} className="q-how w-full sm:w-auto" aria-label="طريقة اللعب — افهم اللعبة في دقيقة">
             <span className="q-how-in">
               <span className="q-how-icon" aria-hidden>
-                📖
+                <BrandIcon name="guide" />
               </span>
               <span className="text-start leading-tight">
                 <span className="block text-[16px] font-black text-white">طريقة اللعب</span>
@@ -343,7 +343,7 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
         <button type="button" onClick={() => setTour('on')} className="q-tour-btn relative mx-auto mt-3 flex w-full max-w-sm sm:max-w-md" aria-label="اكتشف طريقة اللعب: تجربة تفاعلية لجولة كاملة">
           <span className="q-tour-btn-glow" aria-hidden />
           <span className="q-tour-btn-icon" aria-hidden>
-            ✨
+            <BrandIcon name="sparkle" />
           </span>
           <span className="flex-1 text-start leading-tight">
             <span className="block text-[17px] font-black text-white">اكتشف طريقة اللعب</span>
@@ -372,15 +372,15 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
             saveAs="jawab-badel-90s.mp4"
           />
           <button type="button" className="q-chip" onClick={() => (setTab('join'), document.getElementById('play-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))}>
-            🔗 عندي كود
+            <BrandIcon name="link" /> عندي كود
           </button>
           <button type="button" className="q-chip" onClick={() => (setMode('tv'), setTab('create'), document.getElementById('play-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))}>
-            📺 العب على التلفاز
+            <BrandIcon name="tv" /> العب على التلفاز
           </button>
           {/* The iPhone/Android app has nothing of Kick: the stream mode lives on the website only. */}
           {!isNative() && (
             <a className="q-chip" {...streamLink()}>
-              🟢 العب مع شات Kick
+              <BrandIcon name="check" /> العب مع شات Kick
             </a>
           )}
         </div>
@@ -407,7 +407,7 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
             aria-expanded={extra}
             className="q-chip"
           >
-            {extra ? '▲ إخفاء الأطوار الإضافية' : '🎁 أطوار إضافية'}
+            {iconize(extra ? '▲ إخفاء الأطوار الإضافية' : '🎁 أطوار إضافية')}
           </button>
         </div>
         <div className="mb-3 flex justify-center">
@@ -454,7 +454,7 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
               onClick={() => setTab(id)}
               className={cn('rounded-xl py-2.5 text-sm font-black transition-all', tab === id ? 'bg-linear-to-l from-q-orange to-q-gold text-black shadow' : 'text-white/60 hover:text-white')}
             >
-              {label}
+              {iconize(label)}
             </button>
           ))}
         </div>
@@ -478,10 +478,10 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
                   solo === id ? (id ? 'border-q-cyan bg-q-cyan/10' : 'border-q-gold bg-q-gold/8') : 'border-q-line bg-q-panel/50 hover:border-white/25',
                 )}
               >
-                <span className="text-2xl">{icon}</span>
+                <span className="text-2xl">{iconize(icon)}</span>
                 <span>
                   <span className="block text-sm font-black">{title}</span>
-                  <span className="block text-[10.5px] leading-snug text-white/55">{desc}</span>
+                  <span className="block text-[10.5px] leading-snug text-white/55">{iconize(desc)}</span>
                 </span>
               </button>
             ))}
@@ -508,10 +508,10 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
                   mode === id ? (id === 'tv' ? 'border-q-purple bg-q-purple/12' : 'border-q-gold bg-q-gold/8') : 'border-q-line bg-q-panel/50 hover:border-white/25',
                 )}
               >
-                <span className="text-2xl">{icon}</span>
+                <span className="text-2xl">{iconize(icon)}</span>
                 <span>
                   <span className="block text-sm font-black">{title}</span>
-                  <span className="block text-[10.5px] leading-snug text-white/55">{desc}</span>
+                  <span className="block text-[10.5px] leading-snug text-white/55">{iconize(desc)}</span>
                 </span>
               </button>
             ))}
@@ -530,7 +530,7 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
             </div>
             {pre.length > 0 && categories && (
               <div className="mb-3 text-[11px] text-white/60">
-                🗂️ فئات مختارة مسبقًا: {categories.filter((c) => pre.includes(c.id)).map((c) => `${c.icon} ${c.name}`).join('، ')}
+                <BrandIcon name="cats" /> فئات مختارة مسبقًا: {categories.filter((c) => pre.includes(c.id)).map((c) => `${c.icon} ${c.name}`).join('، ')}
               </div>
             )}
             {mode === 'mobile' ? (
@@ -544,9 +544,9 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
               </form>
             ) : (
               <div>
-                <p className="mb-3 text-xs leading-relaxed text-white/60">📺 افتح هذا على التلفاز — يتحكم باللعبة ويعرض الأسئلة، والفريقين يدخلون بالكود من جوالاتهم.</p>
+                <p className="mb-3 text-xs leading-relaxed text-white/60"><BrandIcon name="tv" /> افتح هذا على التلفاز — يتحكم باللعبة ويعرض الأسئلة، والفريقين يدخلون بالكود من جوالاتهم.</p>
                 <button type="button" className="q-btn-tv q-shine" disabled={busy !== null} onClick={() => create()}>
-                  {busy === 'create' ? 'جاري الإنشاء...' : 'إنشاء غرفة للتلفاز 📺'}
+                  {iconize(busy === 'create' ? 'جاري الإنشاء...' : 'إنشاء غرفة للتلفاز 📺')}
                 </button>
               </div>
             )}
@@ -577,7 +577,7 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
                     className={cn('q-chip px-3.5 py-1.5 text-sm', on && 'border-q-gold bg-q-gold/15 text-white')}
                   >
                     <span className="text-base">{c.icon}</span> {c.name}
-                    {on && <span className="text-q-gold">✓</span>}
+                    {on && <span className="text-q-gold"><BrandIcon name="check" /></span>}
                   </button>
                 );
               })}
@@ -608,7 +608,7 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
         </ol>
         <div className="mt-3 text-center">
           <button type="button" onClick={() => (setHowMode(undefined), setHowOpen(true))} className="q-chip">
-            📖 طريقة اللعب
+            <BrandIcon name="guide" /> طريقة اللعب
           </button>
         </div>
       </section>
@@ -697,7 +697,7 @@ const MODE_HOW: Record<Variant, ReactNode> = {
         </HowSection>
         <HowSection tone="border-q-orange/35 bg-q-orange/10 [&>div:first-child]:text-q-orange" title="🔥 سلسلة الإجابات (دبل)">
           <div>• إذا جاوب فريقك صح 3 مرات ورا بعض، تاخذون دبل نقاط السؤال الثالث.</div>
-          <div>• كل جواب صح يضيف 🔥 تحت نقاط فريقك، ولما تصير 🔥🔥 فالجواب الصح الجاي دبل.</div>
+          <div>• كل جواب صح يضيف <BrandIcon name="streak" /> تحت نقاط فريقك، ولما تصير <BrandIcon name="streak" /><BrandIcon name="streak" /> فالجواب الصح الجاي دبل.</div>
           <div>• إذا جاوبتوا غلط ترجع السلسلة من الصفر. واختيار «بادل» أو «اقلب» أو «اعكس» ما يأثر عليها.</div>
         </HowSection>
       </>
@@ -719,7 +719,7 @@ const MODE_HOW: Record<Variant, ReactNode> = {
         </HowSection>
         <HowSection tone="border-q-orange/35 bg-q-orange/10 [&>div:first-child]:text-q-orange" title="🔥 سلسلة الإجابات (دبل)">
           <div>• إذا جاوب فريقك صح 3 مرات ورا بعض، تاخذون دبل نقاط السؤال الثالث.</div>
-          <div>• كل جواب صح يضيف 🔥 تحت نقاط فريقك، ولما تصير 🔥🔥 فالجواب الصح الجاي دبل.</div>
+          <div>• كل جواب صح يضيف <BrandIcon name="streak" /> تحت نقاط فريقك، ولما تصير <BrandIcon name="streak" /><BrandIcon name="streak" /> فالجواب الصح الجاي دبل.</div>
           <div>• إذا جاوبتوا غلط ترجع السلسلة من الصفر. واختيار «بادل» أو «اقلب» أو «اعكس» ما يأثر عليها.</div>
         </HowSection>
       </>
@@ -731,7 +731,7 @@ const MODE_HOW: Record<Variant, ReactNode> = {
           <div><BrandIcon name="answer" /> <b>جاوب:</b> تجاوب بنفسك. إذا جوابك صح تاخذ نقاط السؤال، وإذا جوابك غلط ما تاخذ شي.</div>
           <div><BrandIcon name="swap" /> <b>بادل:</b> تاخذ جواب الفريق الخصم بدال جوابك. إذا جواب الخصم صح تاخذ دبل النقاط والخصم ما ياخذ شي، وإذا جواب الخصم غلط تنقص من نقاطك.</div>
           <div><BrandIcon name="reverse" /> <b>اعكس على الخصم:</b> أنت ما تجاوب، ونتيجتك عكس نتيجة الخصم. إذا جواب الخصم صح تنقص من نقاطك، وإذا جواب الخصم غلط تزيد نقاطك. والخصم ما ياخذ نقاط السؤال.</div>
-          <div>🚫 في الجولة الوحدة فريق واحد بس يقدر يختار بادل أو اعكس. إذا اختارها فريق، الفريق الثاني لازم يجاوب.</div>
+          <div><BrandIcon name="none" /> في الجولة الوحدة فريق واحد بس يقدر يختار بادل أو اعكس. إذا اختارها فريق، الفريق الثاني لازم يجاوب.</div>
           <Scenarios
             rows={[
               ['🔄 بادل', 'جواب الخصم صح', [['أنت', '+400', 'gold'], ['الخصم', '0', 'dim']]],
@@ -743,7 +743,7 @@ const MODE_HOW: Record<Variant, ReactNode> = {
         </HowSection>
         <HowSection tone="border-q-orange/35 bg-q-orange/10 [&>div:first-child]:text-q-orange" title="🔥 سلسلة الإجابات (دبل)">
           <div>• إذا جاوب فريقك صح 3 مرات ورا بعض، تاخذون دبل نقاط السؤال الثالث.</div>
-          <div>• كل جواب صح يضيف 🔥 تحت نقاط فريقك، ولما تصير 🔥🔥 فالجواب الصح الجاي دبل.</div>
+          <div>• كل جواب صح يضيف <BrandIcon name="streak" /> تحت نقاط فريقك، ولما تصير <BrandIcon name="streak" /><BrandIcon name="streak" /> فالجواب الصح الجاي دبل.</div>
           <div>• إذا جاوبتوا غلط ترجع السلسلة من الصفر. واختيار «بادل» أو «اقلب» أو «اعكس» ما يأثر عليها.</div>
         </HowSection>
       </>
@@ -764,7 +764,7 @@ const MODE_HOW: Record<Variant, ReactNode> = {
         <HowSection tone="border-q-green/30 bg-q-green/10 [&>div:first-child]:text-q-green" title="📦 خبّي أو اكشف">
           <div>• فيه 10 صناديق. الفريق اللي دوره يخبّي المفتاح <BrandIcon name="hide" /> في صندوق، والفريق الثاني ما يشوف وين خبّاه.</div>
           <div>• الفريق الثاني يخمّن رقم الصندوق. إذا لقى المفتاح ياخذ النقاط، وإذا ما لقاه تروح النقاط للفريق اللي خبّى.</div>
-          <div>• زر 💡 التلميح (مرة وحدة بالجولة): يطلع سؤال متوسط. إذا جاوبته صح ينشال نص الصناديق، وإذا جاوبته غلط تروح النقاط للخصم على طول.</div>
+          <div>• زر <BrandIcon name="hint" /> التلميح (مرة وحدة بالجولة): يطلع سؤال متوسط. إذا جاوبته صح ينشال نص الصناديق، وإذا جاوبته غلط تروح النقاط للخصم على طول.</div>
           <div>• الأدوار تتبادل، وكل فريق يخبّي 5 مرات.</div>
         </HowSection>
       </>
@@ -777,9 +777,9 @@ function HowToPlay({ open, onClose, variant }: { open: boolean; onClose: () => v
   return (
     <Modal open={open} onClose={onClose}>
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-[17px] font-black text-q-purple">📖 {mode ? `طريقة لعب «${mode.title}»` : 'طريقة اللعب'}</h2>
+        <h2 className="text-[17px] font-black text-q-purple"><BrandIcon name="guide" /> {mode ? `طريقة لعب «${mode.title}»` : 'طريقة اللعب'}</h2>
         <button type="button" onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-xl font-black text-white" aria-label="إغلاق">
-          ✕
+          <BrandIcon name="close" />
         </button>
       </div>
       <div className="grid gap-2.5 text-start text-[13px] leading-loose text-white/80">
@@ -812,12 +812,12 @@ function HowToPlay({ open, onClose, variant }: { open: boolean; onClose: () => v
           <div>• إذا اللاعب اللي اخترته ما جاوب بنفسه، لأنه هو بعد اختار بادل أو اقلب أو اعكس، فما تاخذ شي. وإذا اثنين اختاروا بعض فالاثنين ياخذون صفر.</div>
           <div>• كل الأطوار موجودة في اللعب الفردي ما عدا «خبّي أو اكشف» لأنه يحتاج فريقين. وفي «عدّها» كل لاعب يكتب أجوبته لحاله، وأكثر ثلاثة لاعبين ياخذون 5 و3 و2 نقاط زيادة.</div>
         </HowSection>
-            <p className="rounded-xl border border-white/10 bg-white/5 p-2.5 text-center text-xs text-white/70">💡 قواعد كل طور ونقاطه: اختر الطور واضغط «📖 طريقة اللعب» اللي يطلع في بطاقته.</p>
+            <p className="rounded-xl border border-white/10 bg-white/5 p-2.5 text-center text-xs text-white/70"><BrandIcon name="hint" /> قواعد كل طور ونقاطه: اختر الطور واضغط «<BrandIcon name="guide" /> طريقة اللعب» اللي يطلع في بطاقته.</p>
           </>
         )}
       </div>
       <button type="button" onClick={onClose} className="q-btn-tv mt-3.5">
-        فهمت! 🚀
+        فهمت! <BrandIcon name="start" />
       </button>
     </Modal>
   );

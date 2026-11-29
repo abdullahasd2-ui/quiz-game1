@@ -1,5 +1,6 @@
 // «السلسلة»: each team's chain is made of real interlocking links. A right answer drops a new link in with a swing,
 // the multiplier medallion grows, a full chain (×5) glows gold, and a wrong answer blows the links apart.
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { CHAIN_MAX, type DuelState, type DuelTeam } from '@quiz/shared';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -70,9 +71,9 @@ export function ChainWorld({ s, big }: { s: DuelState; big: boolean }) {
             <div className="min-w-0 flex-1">
               <div className={cn('mb-1 flex items-center justify-between gap-2 font-black', big ? 'text-2xl' : 'text-sm')}>
                 <span className="truncate" style={{ color }} dir="ltr">
-                  ⛓️ {teamLabel(s, t)}
+                  <BrandIcon name="chain" /> {teamLabel(s, t)}
                 </span>
-                <span className="text-white/70">{turn ? '🎯 دورهم يجاوبون' : gold ? '👑 سلسلة كاملة!' : n === 1 ? 'حلقة وحدة' : n === 2 ? 'حلقتين ورا بعض' : n ? `${n} حلقات ورا بعض` : 'السلسلة فاضية'}</span>
+                <span className="text-white/70">{iconize(turn ? '🎯 دورهم يجاوبون' : gold ? '👑 سلسلة كاملة!' : n === 1 ? 'حلقة وحدة' : n === 2 ? 'حلقتين ورا بعض' : n ? `${n} حلقات ورا بعض` : 'السلسلة فاضية')}</span>
               </div>
               <div className="relative">
                 <svg viewBox={`-4 0 ${width} 60`} className={cn('w-full', big ? 'h-24' : 'h-14')} aria-hidden>
@@ -105,7 +106,7 @@ export function ChainWorld({ s, big }: { s: DuelState; big: boolean }) {
 
             {res && last === t && (
               <div key={key} className={cn('pointer-events-none absolute inset-0 grid place-items-center text-center font-black drop-shadow-[0_3px_0_#000]', big ? 'text-5xl' : 'text-2xl', res.gained ? 'text-q-green' : 'text-q-red')}>
-                <span className="duel-float-up inline-block">{res.gained ? `+${res.gained}` : res.broke ? '💥 انكسرت السلسلة!' : '✕ ما ضبطت'}</span>
+                <span className="duel-float-up inline-block">{iconize(res.gained ? `+${res.gained}` : res.broke ? '💥 انكسرت السلسلة!' : '✕ ما ضبطت')}</span>
               </div>
             )}
           </div>

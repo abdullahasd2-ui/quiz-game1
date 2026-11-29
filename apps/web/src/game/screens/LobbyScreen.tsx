@@ -39,7 +39,7 @@ function Slot({
 }) {
   return (
     <div className={cn('rounded-xl border-2 bg-q-panel p-3.5 text-center transition-colors', connected ? 'border-q-green' : tone)}>
-      <div className="mb-1 text-3xl">{avatar}</div>
+      <div className="mb-1 text-3xl">{iconize(avatar)}</div>
       <div className="truncate text-[13px] font-bold">{name ?? 'في انتظار...'}</div>
       {role && <div className="mt-0.5 text-[10px] font-bold text-q-purple">{role}</div>}
       <div className="mt-1 flex items-center justify-center gap-1 text-[11px] text-white/50">
@@ -55,7 +55,7 @@ function Slot({
             {members.map((m) => (
               <li key={m.id} className={cn('flex items-center justify-between gap-1', !m.connected && 'opacity-40')}>
                 <span className="truncate">
-                  {m.captain ? '👑 ' : '• '}
+                  {iconize(m.captain ? '👑 ' : '• ')}
                   {m.name}
                 </span>
                 {onKick && canKick?.(m) && (
@@ -97,7 +97,7 @@ export function LobbyScreen({ view }: { view: RoomView }) {
       {/* Code and QR side by side, so the QR is on screen without scrolling. */}
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 pt-4 pb-2.5 text-center">
         <div>
-          {isTv && <div className="mb-1.5 text-[13px] font-bold text-q-purple">📺 وضع التلفاز</div>}
+          {isTv && <div className="mb-1.5 text-[13px] font-bold text-q-purple"><BrandIcon name="tv" /> وضع التلفاز</div>}
           <div className="mb-1.5 text-xs text-white/50">كود الغرفة — شاركه مع {isTv ? 'الفريقين' : 'صديقك'}</div>
           <div
             className="my-1.5 inline-block rounded-2xl bg-linear-to-l from-q-orange to-q-gold px-6 py-3 text-[32px] font-black tracking-[0.3em] text-black"
@@ -108,7 +108,7 @@ export function LobbyScreen({ view }: { view: RoomView }) {
           </div>
           <div>
             <button type="button" onClick={copyLink} className="text-xs text-white/50 underline-offset-4 hover:text-q-gold hover:underline">
-              🔗 نسخ رابط الدعوة
+              <BrandIcon name="link" /> نسخ رابط الدعوة
             </button>
           </div>
         </div>
@@ -238,7 +238,7 @@ export function CategoryPicker({ tv, variant }: { tv: boolean; variant: Variant 
         </div>
       )}
       <button type="button" data-hotkey="go" className={cn('mt-3', tv ? 'q-btn-tv' : 'q-btn-gold')} onClick={start} disabled={starting}>
-        {starting ? 'جاري البدء...' : '🚀 ابدأ اللعبة!'}
+        {iconize(starting ? 'جاري البدء...' : '🚀 ابدأ اللعبة!')}
         <Kbd k="Enter" />
       </button>
     </div>
@@ -311,7 +311,7 @@ export function ListPicker({ tv, solo = false }: { tv: boolean; solo?: boolean }
         </div>
       </div>
       <button type="button" data-hotkey="go" className={cn('mt-3', tv ? 'q-btn-tv' : 'q-btn-gold')} onClick={start} disabled={starting}>
-        {starting ? 'جاري البدء...' : '🚀 ابدأ اللعبة!'}
+        {iconize(starting ? 'جاري البدء...' : '🚀 ابدأ اللعبة!')}
         <Kbd k="Enter" />
       </button>
     </div>

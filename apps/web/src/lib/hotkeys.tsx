@@ -3,6 +3,7 @@
 // The shortcuts press the page's own buttons: a button carries `data-hotkey="<name>"` and the key clicks the
 // visible, enabled button with that name. So a shortcut does exactly what the button does, and only when the
 // button is there (no shortcut for an action that is not offered right now).
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { useEffect, useState, type ReactNode } from 'react';
 import { cn } from './utils';
 
@@ -118,7 +119,7 @@ export function HotkeysHelp({ open, onClose, rows, title = 'اختصارات ل�
         <div className="mb-1 flex items-center justify-between">
           <div className="text-lg font-black text-q-gold">⌨️ {title}</div>
           <button type="button" className="rounded-lg px-2 text-white/60 hover:text-white" onClick={onClose} aria-label="إغلاق">
-            ✕
+            <BrandIcon name="close" />
           </button>
         </div>
         <p className="mb-3 text-xs leading-relaxed text-white/60">الاختصار يضغط الزر نفسه، فيشتغل بس إذا الزر ظاهر في الشاشة الحين. الحروف الإنجليزية تشتغل حتى لو لوحة المفاتيح على العربي.</p>
@@ -161,7 +162,7 @@ export function CornerTools({ onHelp, className, children, fullscreen = true }: 
       )}
       {fullscreen && canFull && (
         <button type="button" className={btn} onClick={() => void toggleFullscreen()} title={full ? 'الخروج من ملء الشاشة (F)' : 'ملء الشاشة (F)'} aria-label={full ? 'الخروج من ملء الشاشة' : 'ملء الشاشة'}>
-          {full ? '🗗' : '⛶'}
+          {iconize(full ? '🗗' : '⛶')}
         </button>
       )}
     </div>

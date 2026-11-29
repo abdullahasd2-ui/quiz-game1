@@ -1,4 +1,5 @@
 import type { MemberView, RoomView, SoloView, TeamIndex } from '@quiz/shared';
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -28,7 +29,7 @@ export function PlayersList({ view }: { view: RoomView }) {
           {(view.teams[t]?.members ?? []).map((m) => (
             <div key={m.id} className="flex items-center justify-between gap-2 py-1 text-sm">
               <span className={cn('truncate', !m.connected && 'opacity-40')}>
-                {m.captain ? '👑 ' : '• '}
+                {iconize(m.captain ? '👑 ' : '• ')}
                 {m.name}
               </span>
               {view.canKick && !isSelf(view, t, m) && (
@@ -56,20 +57,20 @@ export function SoloPlayersButton({ view }: { view: SoloView }) {
         onClick={() => setOpen(true)}
         className="fixed top-[calc(env(safe-area-inset-top)+0.625rem)] left-[8.5rem] z-40 rounded-full border border-q-line bg-q-panel px-3.5 py-1.5 text-xs text-white/70"
       >
-        👥 اللاعبون
+        <BrandIcon name="players" /> اللاعبون
       </button>
       <Modal open={open} onClose={() => setOpen(false)}>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-[17px] font-black text-q-gold">👥 اللاعبون</h2>
+          <h2 className="text-[17px] font-black text-q-gold"><BrandIcon name="players" /> اللاعبون</h2>
           <button type="button" onClick={() => setOpen(false)} className="grid size-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-xl font-black text-white" aria-label="إغلاق">
-            ✕
+            <BrandIcon name="close" />
           </button>
         </div>
         <div className="grid gap-2 text-start">
           {view.players.map((p) => (
             <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-q-line bg-q-bg/60 px-3 py-2 text-sm">
               <span className={cn('truncate font-bold', !p.connected && 'opacity-40')}>
-                {p.host ? '👑 ' : '🙋 '}
+                {iconize(p.host ? '👑 ' : '🙋 ')}
                 {p.name}
               </span>
               <div className="flex items-center gap-2">
@@ -106,13 +107,13 @@ export function PlayersButton({ view }: { view: RoomView }) {
         onClick={() => setOpen(true)}
         className="fixed top-[calc(env(safe-area-inset-top)+0.625rem)] left-[8.5rem] z-40 rounded-full border border-q-line bg-q-panel px-3.5 py-1.5 text-xs text-white/70"
       >
-        👥 اللاعبون
+        <BrandIcon name="players" /> اللاعبون
       </button>
       <Modal open={open} onClose={() => setOpen(false)}>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-[17px] font-black text-q-gold">👥 اللاعبون</h2>
+          <h2 className="text-[17px] font-black text-q-gold"><BrandIcon name="players" /> اللاعبون</h2>
           <button type="button" onClick={() => setOpen(false)} className="grid size-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-xl font-black text-white" aria-label="إغلاق">
-            ✕
+            <BrandIcon name="close" />
           </button>
         </div>
         <PlayersList view={view} />

@@ -88,7 +88,7 @@ export function BoardScreen({ view }: { view: RoomView }) {
                         )}
                       >
                         {used ? <BrandIcon name="correct" /> : pts}
-                        {votes > 0 && <span className="mt-0.5 block text-[10px] font-bold text-q-cyan">🗳️ {votes}</span>}
+                        {votes > 0 && <span className="mt-0.5 block text-[10px] font-bold text-q-cyan"><BrandIcon name="vote" /> {votes}</span>}
                       </button>
                     </td>
                   );

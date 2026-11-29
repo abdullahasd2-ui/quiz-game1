@@ -144,7 +144,7 @@ export function ListGameScreen({ view, deadline }: { view: RoomView; deadline: n
             </form>
             {flash.length > 0 && <div className="mb-2 text-center text-sm font-black text-q-green motion-safe:animate-pop-in"><BrandIcon name="correct" /> {flash.join('، ')}</div>}
             <div className="q-card">
-              <div className="mb-2 text-xs font-black text-white/70">✍️ أجوبة فريقك ({list.mine.length})</div>
+              <div className="mb-2 text-xs font-black text-white/70"><BrandIcon name="write" /> أجوبة فريقك ({list.mine.length})</div>
               {list.mine.length ? (
                 <div className="flex flex-wrap gap-1.5">
                   {list.mine.map((a) => (

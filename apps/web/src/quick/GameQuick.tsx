@@ -1,5 +1,5 @@
 // The shortcuts center of the main game: what it offers depends on where the player is (home, lobby, game).
-import { iconize } from '@/brand/BrandIcon';
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { useQuery } from '@tanstack/react-query';
 import type { RoomView, Variant } from '@quiz/shared';
 import { toast } from 'sonner';
@@ -26,7 +26,7 @@ function StatsCard() {
   if (!s.games) {
     return (
       <div className="rounded-2xl border border-white/8 bg-white/4 p-3 text-center text-xs leading-relaxed text-white/60">
-        📊 إحصائياتك تظهر هنا بعد أول لعبة تكملها — محفوظة في جهازك بس.
+        <BrandIcon name="stats" /> إحصائياتك تظهر هنا بعد أول لعبة تكملها — محفوظة في جهازك بس.
       </div>
     );
   }

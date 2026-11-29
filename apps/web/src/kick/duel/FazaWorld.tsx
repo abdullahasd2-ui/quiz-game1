@@ -24,7 +24,7 @@ export function FazaWorld({ s, big }: { s: DuelState; big: boolean }) {
   return (
     <div className={cn('duel-stage border border-yellow-300/15 bg-[#0b0a1f] p-3', big && 'p-6')}>
       <div className="faza-grid" />
-      <div className={cn('mb-2 text-center font-black text-yellow-200/90', big ? 'text-2xl' : 'text-xs')}>⚡ كل جواب صح فزعة تدفع شحنة فريقك للهدف</div>
+      <div className={cn('mb-2 text-center font-black text-yellow-200/90', big ? 'text-2xl' : 'text-xs')}><BrandIcon name="bolt" /> كل جواب صح فزعة تدفع شحنة فريقك للهدف</div>
       <div className="grid gap-3">
         {(['a', 'b'] as const).map((t) => {
           const goal = r?.goal?.[t] ?? 1;
@@ -36,7 +36,7 @@ export function FazaWorld({ s, big }: { s: DuelState; big: boolean }) {
             <div key={t} className="relative">
               <div className={cn('mb-1 flex items-center justify-between gap-2 font-black', big ? 'text-2xl' : 'text-sm')}>
                 <span className="truncate" style={{ color }} dir="ltr">
-                  ⚡ {teamLabel(s, t)}
+                  <BrandIcon name="bolt" /> {teamLabel(s, t)}
                 </span>
                 {/* Rounds won */}
                 <span className="flex gap-1" aria-label={`فاز ${s.wins[t]} جولات`}>
@@ -46,7 +46,7 @@ export function FazaWorld({ s, big }: { s: DuelState; big: boolean }) {
                       className={cn('grid place-items-center rounded-md border transition-all', big ? 'size-9 text-lg' : 'size-5 text-[10px]', i < s.wins[t] ? 'duel-pop border-transparent text-black' : 'border-white/15 text-white/20')}
                       style={i < s.wins[t] ? { background: `linear-gradient(135deg, #fde047, ${color})` } : undefined}
                     >
-                      ⚡
+                      <BrandIcon name="bolt" />
                     </span>
                   ))}
                 </span>
@@ -58,12 +58,12 @@ export function FazaWorld({ s, big }: { s: DuelState; big: boolean }) {
                   style={{ width: `${pct}%`, backgroundImage: `repeating-linear-gradient(110deg, ${color}cc 0 14px, ${HEX[t].dark}cc 14px 28px)`, boxShadow: `0 0 24px -4px ${color}` }}
                 />
                 {/* Goal */}
-                <div className={cn('absolute inset-y-0 end-1 grid place-items-center', big ? 'text-4xl' : 'text-xl')}>🏁</div>
+                <div className={cn('absolute inset-y-0 end-1 grid place-items-center', big ? 'text-4xl' : 'text-xl')}><BrandIcon name="finish" /></div>
                 {/* The orb */}
                 {r && (
                   <div className="faza-runner absolute top-1/2" style={{ insetInlineStart: `clamp(0px, calc(${pct}% - ${big ? 32 : 18}px), calc(100% - ${big ? 64 : 36}px))`, transform: 'translateY(-50%)' }}>
                     <div className={cn('faza-orb grid place-items-center rounded-full', big ? 'size-16 text-3xl' : 'size-9 text-lg')} style={{ background: `radial-gradient(circle at 35% 30%, #fff, #fde047 35%, ${color})`, boxShadow: `0 0 30px ${color}` }}>
-                      ⚡
+                      <BrandIcon name="bolt" />
                     </div>
                     {boost[t] > 0 && s.phase === 'question' && (
                       <div key={boost[t]} className="pointer-events-none absolute inset-0">

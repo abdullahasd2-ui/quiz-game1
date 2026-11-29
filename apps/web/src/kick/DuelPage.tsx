@@ -178,8 +178,8 @@ export function DuelPage() {
                   aria-pressed={single === id}
                   className={cn('rounded-2xl px-3 py-2.5 text-start transition', single === id ? 'bg-q-gold/15 ring-2 ring-q-gold' : 'hover:bg-white/5')}
                 >
-                  <div className="font-black">{title}</div>
-                  <div className="text-xs leading-relaxed text-white/65">{desc}</div>
+                  <div className="font-black">{iconize(title)}</div>
+                  <div className="text-xs leading-relaxed text-white/65">{iconize(desc)}</div>
                 </button>
               ))}
             </section>
@@ -187,7 +187,7 @@ export function DuelPage() {
             <section className={cn('grid gap-3', !single && 'sm:grid-cols-2')}>
               {(single ? (['a'] as const) : (['a', 'b'] as const)).map((t) => (
                 <label key={t} className={cn('block rounded-3xl border-2 bg-linear-to-b p-4', TEAM[t].ring, TEAM[t].bg)}>
-                  <div className={cn('mb-2 font-black', TEAM[t].text)}>{t === 'a' ? (single ? '📡 قناتك' : '🔵 قناتك (المضيف)') : '🔴 قناة الخصم'}</div>
+                  <div className={cn('mb-2 font-black', TEAM[t].text)}>{iconize(t === 'a' ? (single ? '📡 قناتك' : '🦁 قناتك (المضيف)') : '🐯 قناة الخصم')}</div>
                   <input
                     dir="ltr"
                     value={t === 'a' ? channelA : channelB}
@@ -209,7 +209,7 @@ export function DuelPage() {
                     onClick={() => set('mode', m.id)}
                     className={cn('rounded-3xl border-2 p-4 text-start transition', settings.mode === m.id ? 'border-q-gold bg-q-gold/10 shadow-[0_0_40px_-12px_rgba(247,201,72,0.8)]' : 'border-white/10 bg-q-panel/70 hover:border-white/30')}
                   >
-                    <div className="text-4xl">{m.emoji}</div>
+                    <div className="text-4xl">{iconize(m.emoji)}</div>
                     <div className="q-display mt-1 text-2xl">{m.title}</div>
                     <div className="mt-1 text-xs leading-relaxed text-white/70">{m.short}</div>
                   </button>
@@ -249,7 +249,7 @@ export function DuelPage() {
             </section>
 
             <label className="flex items-center gap-2 text-sm text-white/70">
-              <input type="checkbox" checked={test} onChange={(e) => setTest(e.target.checked)} /> 🧪 تجربة بدون Kick (تكتب رسائل الشات بنفسك)
+              <input type="checkbox" checked={test} onChange={(e) => setTest(e.target.checked)} /> <BrandIcon name="test" /> تجربة بدون Kick (تكتب رسائل الشات بنفسك)
             </label>
             {error && <p className="text-center text-sm font-bold text-q-red">{error}</p>}
             <button type="button" onClick={open} className="q-btn-gold w-full text-lg">
@@ -261,7 +261,7 @@ export function DuelPage() {
         {state && (
           <div className="space-y-4">
             <div className="rounded-3xl border border-q-cyan/30 bg-q-cyan/5 p-3">
-              <div className="mb-1 text-sm font-black text-q-cyan">📺 رابط شاشة البث — حطه في OBS{state.single ? '' : '، وأرسله للستريمر الثاني يحطه عنده'}</div>
+              <div className="mb-1 text-sm font-black text-q-cyan"><BrandIcon name="tv" /> رابط شاشة البث — حطه في OBS{state.single ? '' : '، وأرسله للستريمر الثاني يحطه عنده'}</div>
               <div className="flex gap-2">
                 <input readOnly dir="ltr" value={screenUrl} className="min-w-0 flex-1 rounded-xl border border-white/15 bg-q-bg/70 px-3 py-2 text-xs" onFocus={(e) => e.target.select()} />
                 <button
@@ -269,7 +269,7 @@ export function DuelPage() {
                   className="rounded-xl bg-q-cyan/20 px-3 text-sm font-black"
                   onClick={() => void navigator.clipboard.writeText(screenUrl).then(() => (setCopied(true), setTimeout(() => setCopied(false), 1500)))}
                 >
-                  {copied ? '✓ نُسخ' : 'نسخ الرابط'}
+                  {iconize(copied ? '✓ نُسخ' : 'نسخ الرابط')}
                 </button>
               </div>
               {!state.test && (
@@ -310,7 +310,7 @@ export function DuelPage() {
               )}
               {(state.phase === 'over' || state.phase === 'lobby') && (
                 <button type="button" onClick={() => setState(null)} className="rounded-2xl border-2 border-white/20 px-5 py-2 text-sm font-black">
-                  {state.phase === 'over' ? 'تحدي جديد 🔁' : 'رجوع للإعدادات'}
+                  {iconize(state.phase === 'over' ? 'تحدي جديد 🔁' : 'رجوع للإعدادات')}
                 </button>
               )}
             </div>
@@ -344,7 +344,7 @@ function ChatStatus({ t, name, st }: { t: DuelTeam; name: string; st: KickStatus
       <span className={cn('font-black', TEAM[t].text)} dir="ltr">
         {name}
       </span>{' '}
-      {live ? <span className="text-q-green">🟢 متصل بالشات</span> : st?.state === 'error' ? <span className="text-q-red">🔴 {st.detail ?? 'تعذّر الاتصال'}</span> : <span className="text-white/60"><BrandIcon name="time" /> {st?.detail ?? 'جاري الاتصال...'}</span>}
+      {live ? <span className="text-q-green"><BrandIcon name="check" /> متصل بالشات</span> : st?.state === 'error' ? <span className="text-q-red"><BrandIcon name="live" /> {st.detail ?? 'تعذّر الاتصال'}</span> : <span className="text-white/60"><BrandIcon name="time" /> {st?.detail ?? 'جاري الاتصال...'}</span>}
     </div>
   );
 }
@@ -354,7 +354,7 @@ function CaptainPicker({ s, onPick }: { s: DuelState; onPick: (user: string) => 
   const players = Object.values(s.players).sort((x, y) => x.name.localeCompare(y.name));
   return (
     <div className="rounded-3xl border-2 border-rose-400/40 bg-rose-500/5 p-3">
-      <div className="mb-1 font-black text-rose-200">👑 اختر رئيس الفريق الأحمر من الشات</div>
+      <div className="mb-1 font-black text-rose-200"><BrandIcon name="crown" /> اختر رئيس الفريق الأحمر من الشات</div>
       <p className="mb-2 text-xs leading-relaxed text-white/65">
         اللي يكتب «أزرق» يلعب معك، واللي يكتب «أحمر» يلعب مع الرئيس. اضغط على اسم أي واحد دخل عشان يصير رئيس الأحمر، والفريق الأحمر ياخذ اسمه.
         {s.captain ? '' : ' لازم تختار رئيس قبل ما تبدأ.'}
@@ -372,7 +372,7 @@ function CaptainPicker({ s, onPick }: { s: DuelState; onPick: (user: string) => 
                 onClick={() => onPick(p.name)}
                 className={cn('rounded-full border-2 px-3 py-1 text-sm font-black transition', chief ? 'border-q-gold bg-q-gold/20' : p.team === 'a' ? 'border-sky-400/40 text-sky-200' : 'border-rose-400/40 text-rose-200')}
               >
-                {chief ? '👑 ' : p.team === 'a' ? '🔵 ' : '🔴 '}
+                {iconize(chief ? '👑 ' : p.team === 'a' ? '🦁 ' : '🐯 ')}
                 {p.name}
               </button>
             );
@@ -396,7 +396,7 @@ function TestChat({ onLine }: { onLine: (t: DuelTeam, user: string, text: string
   return (
     <div className="flex gap-2 rounded-2xl border border-dashed border-white/20 p-2">
       <button type="button" onClick={() => setTeam((t) => (t === 'a' ? 'b' : 'a'))} className={cn('rounded-xl px-3 text-sm font-black', TEAM[team].chip)}>
-        {team === 'a' ? '🔵 شات قناتك' : '🔴 شات الخصم'}
+        {iconize(team === 'a' ? '🦁 شات قناتك' : '🐯 شات الخصم')}
       </button>
       <input
         value={line}

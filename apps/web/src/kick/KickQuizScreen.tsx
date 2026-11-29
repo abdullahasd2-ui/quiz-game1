@@ -81,7 +81,7 @@ export function KickQuizScreen() {
       <div className="grid min-h-dvh place-items-center bg-q-bg p-6 text-center font-sans text-white relative isolate" dir="rtl">
         <Background3D />
         <div>
-          <div className="mb-2 text-4xl">🎮</div>
+          <div className="mb-2 text-4xl"><BrandIcon name="game" /></div>
           <div className="text-xl font-black text-q-gold">جاوب أو بادل</div>
           <QuizHowToButton className="mt-3" />
           <div className="mt-2 text-sm text-white/60">{error || (hosted ? 'بانتظار الستريمر يبدأ اللعبة...' : 'ما فيه صفحة تحكم بهذا الكود — انسخ الرابط من جديد من صفحة التحكم')}</div>
@@ -140,7 +140,7 @@ export function KickQuizScreen() {
           </div>
         </div>
         <span className="flex shrink-0 items-center gap-1 rounded-full bg-q-cyan/15 px-3 py-1 text-sm font-black text-q-cyan">
-          👥 <span key={state.joined.length} className="kq-count tabular-nums">{state.joined.length}</span>
+          <BrandIcon name="players" /> <span key={state.joined.length} className="kq-count tabular-nums">{state.joined.length}</span>
         </span>
         <QuizHowToButton pack={Boolean(state.pack)} variant={state.phase === 'lobby' ? undefined : (state.variant ?? 'swap')} />
       </div>
@@ -179,7 +179,7 @@ export function KickQuizScreen() {
 
           {state.phase === 'board' && state.pack && (
             <div className="py-8 text-center">
-              {state.pack.logo ? <img src={state.pack.logo} alt={state.pack.name} className="mx-auto mb-3 size-36 rounded-3xl object-cover shadow-[0_0_40px_rgba(255,20,50,0.45)]" /> : <div className="mb-2 text-6xl">🎭</div>}
+              {state.pack.logo ? <img src={state.pack.logo} alt={state.pack.name} className="mx-auto mb-3 size-36 rounded-3xl object-cover shadow-[0_0_40px_rgba(255,20,50,0.45)]" /> : <div className="mb-2 text-6xl"><BrandIcon name="faces" /></div>}
               <div className="text-3xl font-black text-q-gold">{state.pack.name}</div>
               <div className="mt-2 text-xl">
                 السؤال {state.used.length + 1} من {state.pack.total} — جهّزوا أنفسكم!
@@ -193,7 +193,7 @@ export function KickQuizScreen() {
           {state.phase === 'board' && state.variant !== 'hide' && state.variant !== 'list' && !state.pack && (
             <div>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-                <span className="font-black">{picking ? 'جاري فتح السؤال...' : '🎯 اختر سؤال من اللوحة'}</span>
+                <span className="font-black">{iconize(picking ? 'جاري فتح السؤال...' : '🎯 اختر سؤال من اللوحة')}</span>
                 <span className="text-white/60">
                   اكتبوا <b className="text-q-gold">دخول</b> للمشاركة · المشاركون {state.joined.length} · الأسئلة {state.used.length}/{state.totalCells}
                 </span>
@@ -217,7 +217,7 @@ export function KickQuizScreen() {
 
           {state.phase === 'lobby' && (
             <div className="py-10 text-center">
-              <div className="mb-2 text-5xl motion-safe:animate-pop-in">🎮</div>
+              <div className="mb-2 text-5xl motion-safe:animate-pop-in"><BrandIcon name="game" /></div>
               <div className="kq-q text-3xl font-black text-q-gold 2xl:text-5xl">{L.title}</div>
               <div className="mt-5 kq-join text-xl 2xl:text-3xl">اكتبوا <b className="text-[#53fc18]">دخول</b> في الشات عشان تلعبون</div>
               <div className="mt-4 text-white/60">
@@ -251,7 +251,7 @@ export function KickQuizScreen() {
           {state.phase === 'shuffle' && q && r?.shuffle && (
             <div className="py-2 text-center">
               <div className="mb-2 inline-block rounded-full bg-q-gold/15 px-3 py-1 font-black text-q-gold">{q.points} نقطة · {q.categoryName}</div>
-              <div className="mb-4 text-3xl font-black">👀 تابعوا المفتاح!</div>
+              <div className="mb-4 text-3xl font-black"><BrandIcon name="search" /> تابعوا المفتاح!</div>
               <ShuffleBoxes shuffle={r.shuffle} startAt={r.shuffleAt ?? 0} hostNow={hostNow} big />
             </div>
           )}
@@ -259,7 +259,7 @@ export function KickQuizScreen() {
           {state.phase === 'streamer' && q && state.variant !== 'hide' && (
             <div className="py-10 text-center">
               <div className="mb-2 text-sm text-q-gold">{q.points} نقطة{q.categoryName ? ` · ${q.categoryName}` : ''}</div>
-              <div className="mb-2 text-5xl motion-safe:animate-bounce">🎙️</div>
+              <div className="mb-2 text-5xl motion-safe:animate-bounce"><BrandIcon name="mic" /></div>
               <div className="kq-q flex items-center justify-center gap-3 text-3xl font-black 2xl:text-5xl">الستريمر يختار جوابه <span className="kq-dots text-q-gold"><i /><i /><i /></span></div>
               <div className="mt-2 text-white/60">جهزوا أنفسكم، السؤال جاي لكم</div>
             </div>
@@ -274,7 +274,7 @@ export function KickQuizScreen() {
               <QuestionImage url={q.imageUrl} type={q.type ?? 'text'} large />
               <AboutBadge q={q} big />
               <div key={q.text} className="kq-q mb-5 text-3xl font-black leading-snug 2xl:text-5xl">{iconize(q.text)}</div>
-              {q.faces && <div className="mb-3 text-lg font-black text-q-cyan">🎭 الجواب واحد من الفريق — الصور تطلع بعد الاختيار</div>}
+              {q.faces && <div className="mb-3 text-lg font-black text-q-cyan"><BrandIcon name="faces" /> الجواب واحد من الفريق — الصور تطلع بعد الاختيار</div>}
               <div className={cn('mx-auto mb-3 grid max-w-3xl gap-3', state.variant === 'triple' ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
                 {[
                   { k: '1', label: 'جاوب', c: '#f7c948', n: answerers },
@@ -350,15 +350,15 @@ export function KickQuizScreen() {
                 </>
               )}
               {state.phase === 'steal' && (
-                <div className="mt-4 text-center text-2xl font-black text-q-red motion-safe:animate-streak">💸 ما أحد لقاه… الستريمر بيختار واحد ياخذ كل نقاطه!</div>
+                <div className="mt-4 text-center text-2xl font-black text-q-red motion-safe:animate-streak"><BrandIcon name="steal" /> ما أحد لقاه… الستريمر بيختار واحد ياخذ كل نقاطه!</div>
               )}
               {result && state.phase === 'result' && state.variant === 'hide' && (
                 <div className={cn('mt-4 text-center text-2xl font-black', result.streamerCorrect ? 'text-q-red' : 'text-q-green')}>
-                  {result.stolen
+                  {iconize(result.stolen
                     ? `💸 الستريمر أخذ ${result.stolen.points} نقطة من ${displayName(state, result.stolen.from)}!`
                     : result.streamerCorrect
                     ? '🔒 ما أحد لقاه — النقاط للستريمر'
-                    : `🔓 لقاه ${Object.values(result.rows).filter((x) => x.outcome === 'answer-right').length} من الشات!`}
+                    : `🔓 لقاه ${Object.values(result.rows).filter((x) => x.outcome === 'answer-right').length} من الشات!`)}
                 </div>
               )}
               {result && state.variant === 'triple' && (
@@ -402,16 +402,16 @@ export function KickQuizScreen() {
                 return (
                   <li key={row.key} style={{ '--i': i } as React.CSSProperties} className={cn('kq-row', i < 3 && `r${i + 1}`, state.phase === 'result' && row.delta > 0 && 'up')}>
                     <span className="rank">{i + 1}</span>
-                    <span className="truncate font-bold">{row.name}{row.streamer ? ' 🎙️' : ''}{row.run > 0 && <span className="ms-1 text-[10px]" title="إجابات صح ورا بعض">{'🔥'.repeat(row.run)}</span>}</span>
+                    <span className="truncate font-bold">{row.name}{iconize(row.streamer ? ' 🎙️' : '')}{row.run > 0 && <span className="ms-1 text-[10px]" title="إجابات صح ورا بعض">{'🔥'.repeat(row.run)}</span>}</span>
                     <bdi dir="ltr" key={row.score} className="kq-count font-black tabular-nums text-q-gold">{row.score}</bdi>
                     {o && state.variant === 'list' && (
                       <div className="kq-delta col-span-3 col-start-2 text-xs text-q-green">
-                        ✍️ {state.result?.rows[row.key]?.found ?? 0} جواب{state.result?.rows[row.key]?.bonus ? <b className="text-q-gold"> + بونص {state.result.rows[row.key]!.bonus}</b> : null} <bdi dir="ltr">+{row.delta}</bdi>
+                        <BrandIcon name="write" /> {state.result?.rows[row.key]?.found ?? 0} جواب{state.result?.rows[row.key]?.bonus ? <b className="text-q-gold"> + بونص {state.result.rows[row.key]!.bonus}</b> : null} <bdi dir="ltr">+{row.delta}</bdi>
                       </div>
                     )}
                     {o && state.variant !== 'list' && (
                       <div className={cn('kq-delta col-span-2 col-start-2 text-xs', o.cls)}>
-                        {iconize(o.label)}{row.streak && <b className="text-q-orange"> 🔥 دبل</b>}{row.first && <b className="text-q-gold"> ⚡ أول واحد — دبل</b>} <bdi dir="ltr">{row.delta > 0 ? `+${row.delta}` : row.delta}</bdi>
+                        {iconize(o.label)}{row.streak && <b className="text-q-orange"> <BrandIcon name="streak" /> دبل</b>}{row.first && <b className="text-q-gold"> <BrandIcon name="bolt" /> أول واحد — دبل</b>} <bdi dir="ltr">{row.delta > 0 ? `+${row.delta}` : row.delta}</bdi>
                       </div>
                     )}
                   </li>
@@ -421,7 +421,7 @@ export function KickQuizScreen() {
           </div>
           <div className="kq-side">
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-lg font-black text-q-cyan">👥 المشاركون</span>
+              <span className="text-lg font-black text-q-cyan"><BrandIcon name="players" /> المشاركون</span>
               <span className="rounded-full bg-q-cyan/15 px-2 py-0.5 text-xs font-black text-q-cyan">{state.joined.length}</span>
             </div>
             {state.joined.length === 0 ? (
@@ -451,12 +451,12 @@ function ScoreCard({ state, who }: { state: StreamState; who: string }) {
   return (
     <div className="pointer-events-none fixed bottom-6 left-1/2 z-30 -translate-x-1/2 motion-safe:animate-toast-in">
       <div className="flex items-center gap-4 rounded-2xl border-2 border-q-cyan/60 bg-q-bg/90 px-7 py-4 shadow-[0_0_40px_-8px_rgba(56,189,248,0.85)]">
-        <span className="text-4xl">📊</span>
+        <span className="text-4xl"><BrandIcon name="stats" /></span>
         <div>
           <div className="text-2xl font-black">{me.name}</div>
           <div className="text-xl text-white/75">
             <bdi dir="ltr" className="text-2xl font-black text-q-gold">{me.score}</bdi> نقطة · المركز <b className="text-2xl text-q-cyan">{rank}</b> من {all.length}
-            {me.run > 0 && <span className="ms-2">{'🔥'.repeat(me.run)}</span>}
+            {me.run > 0 && <span className="ms-2">{iconize('🔥'.repeat(me.run))}</span>}
           </div>
         </div>
       </div>
@@ -469,7 +469,7 @@ function AppQr() {
   return (
     <div className="pointer-events-none fixed bottom-4 left-4 z-20 hidden flex-col lg:flex items-center gap-1.5 rounded-2xl border border-white/15 bg-q-bg/85 p-3.5 shadow-lg backdrop-blur">
       <img src={serverUrl('/app-qr.svg')} alt="" className="size-42 rounded-lg bg-white p-2" />
-      <div className="text-base font-black text-white/85">📱 حمّل اللعبة</div>
+      <div className="text-base font-black text-white/85"><BrandIcon name="phone" /> حمّل اللعبة</div>
       <div className="text-sm font-bold text-white/50">App Store</div>
     </div>
   );

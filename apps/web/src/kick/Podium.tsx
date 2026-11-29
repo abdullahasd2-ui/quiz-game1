@@ -1,5 +1,5 @@
 import type { StreamRow } from '@quiz/shared';
-import { BrandIcon } from '@/brand/BrandIcon';
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { cn } from '@/lib/utils';
 
 const PLACES = [
@@ -22,10 +22,10 @@ export function Podium({ rows, big = false }: { rows: StreamRow[]; big?: boolean
           const p = PLACES[i]!;
           return (
             <div key={r.key} className="flex w-1/3 flex-col items-center animate-fx-drop" style={{ animationDelay: `${(2 - i) * 0.25}s` }}>
-              <div className={cn(big ? 'text-5xl' : 'text-4xl')}>{p.medal}</div>
+              <div className={cn(big ? 'text-5xl' : 'text-4xl')}>{iconize(p.medal)}</div>
               <div dir="rtl" className={cn('mt-1 w-full truncate font-black', big ? 'text-xl' : 'text-base')}>
                 {r.name}
-                {r.streamer ? ' 🎙️' : ''}
+                {iconize(r.streamer ? ' 🎙️' : '')}
               </div>
               <div dir="rtl" className={cn('mb-2 font-black tabular-nums', p.text, big ? 'text-lg' : 'text-sm')}>{r.score} نقطة</div>
               <div className={cn('grid w-full place-items-center rounded-t-xl border border-b-0 bg-linear-to-b', p.height, p.tone)}>

@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { ICON_TITLES, type BrandIconName } from './names';
 
 /**
  * The game's own icons («ج و ب», Kufi letters ج and ب and their square dots), drawn by scripts/brand/kufi_icons.py.
@@ -9,14 +10,8 @@ import { cn } from '@/lib/utils';
 const files = import.meta.glob('./icons/*.svg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const url = (n: string) => files[`./icons/${n}.svg`];
 
-export type BrandIconName =
-  | 'jim' | 'bibo' | 'answer' | 'swap' | 'reverse' | 'flip' | 'correct' | 'wrong' | 'swapped'
-  | 'win' | 'loss' | 'draw' | 'challenge' | 'time' | 'points' | 'hide' | 'box' | 'box-open';
-
-const TITLES: Record<BrandIconName, string> = {
-  jim: 'جيم', bibo: 'بيبو', answer: 'جاوب', swap: 'بادل', reverse: 'اعكس', flip: 'اقلب', correct: 'صح', wrong: 'غلط',
-  swapped: 'انزرف', win: 'فوز', loss: 'خسارة', draw: 'تعادل', challenge: 'تحدي', time: 'الوقت', points: 'النقاط', hide: 'خبّي', box: 'صندوق', 'box-open': 'صندوق فاضي',
-};
+export type { BrandIconName };
+const TITLES = ICON_TITLES;
 
 export function BrandIcon({ name, full, size = '1.3em', label, className }: { name: BrandIconName; full?: boolean; size?: string | number; label?: string; className?: string }) {
   return (
@@ -41,6 +36,7 @@ const EMOJI: [RegExp, BrandIconName | ((after: string) => BrandIconName)][] = [
   [/🔀/, 'flip'],
   [/↩️/, 'reverse'],
   [/⏱️|⏱|⏳|⌛/, 'time'],
+  [/🕘/, 'clock'],
   [/🏆/, 'win'],
   [/💀/, 'loss'],
   [/🤝/, 'draw'],
@@ -49,15 +45,80 @@ const EMOJI: [RegExp, BrandIconName | ((after: string) => BrandIconName)][] = [
   [/📦/, 'box'],
   [/📭/, 'box-open'],
   [/🔑/, 'hide'],
+  [/🔥/, 'streak'],
+  [/⚡|☄️/, 'bolt'],
+  [/👥|🙌/, 'players'],
+  [/🙋|👋/, 'solo'],
+  [/🎙️|🎙/, 'mic'],
+  [/✍️|🔤/, 'write'],
+  [/📖|🎓/, 'guide'],
+  [/🎯/, 'target'],
+  [/🔒/, 'lock'],
+  [/🔓/, 'unlock'],
+  [/👑/, 'crown'],
+  [/🎮|🎲/, 'game'],
+  [/🔗/, 'link'],
+  [/⛓️|⛓/, 'chain'],
+  [/📺|🖥️/, 'tv'],
+  [/📱/, 'phone'],
+  [/🗂️|📋|🧩/, 'cats'],
+  [/💡/, 'hint'],
+  [/🗳️/, 'vote'],
+  [/🎬/, 'video'],
+  [/🔁/, 'again'],
+  [/⭐|★|☆/, 'star'],
+  [/✨/, 'sparkle'],
+  [/🚀/, 'start'],
+  [/🏁/, 'finish'],
+  [/📊|📈/, 'stats'],
+  [/🥇|🏅/, 'first'],
+  [/🥈/, 'second'],
+  [/🥉/, 'third'],
+  [/📡|🔴/, 'live'],
+  [/🟢/, 'check'],
+  [/🚫|📵/, 'none'],
+  [/💥|💣/, 'hit'],
+  [/❤️/, 'heart'],
+  [/🏰/, 'castle'],
+  [/🔎|🔍|👀/, 'search'],
+  [/🧪/, 'test'],
+  [/🚪/, 'exit'],
+  [/🔊/, 'sound'],
+  [/🔇/, 'mute'],
+  [/🏠|🛋️/, 'home'],
+  [/⬇️/, 'download'],
+  [/💬|📨/, 'chat'],
+  [/📷/, 'camera'],
+  [/🏷️/, 'tag'],
+  [/⛶|🗗/, 'fullscreen'],
+  [/❓|🤔/, 'question'],
+  [/⚠️/, 'warning'],
+  [/🛠️|🧰|⚙️/, 'settings'],
+  [/🎁/, 'gift'],
+  [/🎉/, 'party'],
+  [/💸/, 'steal'],
+  [/🎭/, 'faces'],
+  [/🦁/, 'team-blue'],
+  [/🐯/, 'team-red'],
+  [/✓/, 'check'],
+  [/🟡/, 'target'],
+  [/✕|✖️|✖/, 'close'],
+  [/🤫|😅/, 'secret'],
 ];
 const ANY = new RegExp(EMOJI.map(([r]) => r.source).join('|'), 'gu');
+
+/** The icon for one of the old emoji, or null. */
+export function iconFor(emoji: string, after = ''): BrandIconName | null {
+  const hit = EMOJI.find(([r]) => new RegExp(`^(?:${r.source})$`, 'u').test(emoji));
+  return hit ? (typeof hit[1] === 'function' ? hit[1](after) : hit[1]) : null;
+}
 
 /**
  * Text with the game's icons in place of those emoji: for wording that is built as strings (result lines,
  * how-to tables, outcome labels). Plain text without any of them comes back unchanged.
  */
-export function iconize(text: string, size?: string): ReactNode {
-  if (!ANY.test(text)) return text;
+export function iconize(text: ReactNode, size?: string): ReactNode {
+  if (typeof text !== 'string' || !ANY.test(text)) return text;
   ANY.lastIndex = 0;
   const out: ReactNode[] = [];
   let last = 0;
@@ -65,8 +126,7 @@ export function iconize(text: string, size?: string): ReactNode {
     const i = m.index ?? 0;
     if (i > last) out.push(text.slice(last, i));
     const after = text.slice(i + m[0].length);
-    const hit = EMOJI.find(([r]) => new RegExp(`^(?:${r.source})$`, 'u').test(m[0]))!;
-    const name = typeof hit[1] === 'function' ? hit[1](after) : hit[1];
+    const name = iconFor(m[0], after)!;
     out.push(<BrandIcon key={i} name={name} size={size} />);
     last = i + m[0].length;
   }

@@ -1,4 +1,5 @@
 import QR from 'qrcode';
+import { iconize } from '@/brand/BrandIcon';
 import { useEffect, useState } from 'react';
 import { cn } from './utils';
 
@@ -18,7 +19,7 @@ export function QrCode({ text, className, label }: { text: string; className?: s
   return (
     <figure className={cn('inline-flex flex-col items-center gap-1.5', className)}>
       <div role="img" aria-label={label ?? 'رمز QR للدخول'} className="w-full overflow-hidden rounded-xl bg-white p-1.5 shadow-lg [&_svg]:block [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
-      {label && <figcaption className="text-center text-xs font-bold text-white/70">{label}</figcaption>}
+      {label && <figcaption className="text-center text-xs font-bold text-white/70">{iconize(label)}</figcaption>}
     </figure>
   );
 }

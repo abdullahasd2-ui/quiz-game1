@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { BrandIcon } from '@/brand/BrandIcon';
 import { useSearchParams } from 'react-router';
 import { play, resumeAudioIfNeeded, unlockAudio } from './fx/sound';
 import { SoundToggle } from './fx/SoundToggle';
@@ -123,7 +124,7 @@ export function GamePage() {
           onClick={leave}
           className="fixed top-[calc(env(safe-area-inset-top)+0.625rem)] left-2.5 z-40 rounded-full border border-q-red/40 bg-q-red/15 px-3.5 py-1.5 text-xs text-q-red"
         >
-          🚪 خروج من الغرفة
+          <BrandIcon name="exit" /> خروج من الغرفة
         </button>
       )}
       {view?.status === 'playing' && <PlayersButton view={view} />}

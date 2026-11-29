@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { imageSrc, serverUrl } from '@/lib/server';
 import { cn } from '@/lib/utils';
 import { play } from './fx/sound';
-import { BrandIcon } from '@/brand/BrandIcon';
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 
 export function actionLabel(variant: Variant) {
   return variant === 'flip'
@@ -65,7 +65,7 @@ const TEAM_LOOK = [
   { avatar: '🐯', glow: 'shadow-[0_0_30px_-10px_#e74c3c]', bg: 'from-q-red/25 to-q-red/5', edge: 'border-q-red/40', bar: 'bg-q-red' },
 ] as const;
 
-/** The two teams face to face: avatar, name, big score (bumps when it changes), whose turn it is and the 🔥 streak. */
+/** The two teams face to face: avatar, name, big score (bumps when it changes), whose turn it is and the [streak icon] streak. */
 export function Scorebar({ view, highlightTurn = false }: { view: RoomView; highlightTurn?: boolean }) {
   const a = Math.max(0, view.teams[0]?.score ?? 0);
   const b = Math.max(0, view.teams[1]?.score ?? 0);
@@ -87,22 +87,22 @@ export function Scorebar({ view, highlightTurn = false }: { view: RoomView; high
                 t === 1 && 'order-3',
               )}
             >
-              {turn && <div className="absolute inset-x-0 top-0 bg-q-gold py-px text-[10px] font-black text-black">🎯 دوره يختار</div>}
+              {turn && <div className="absolute inset-x-0 top-0 bg-q-gold py-px text-[10px] font-black text-black"><BrandIcon name="target" /> دوره يختار</div>}
               <div className={cn('flex items-center justify-center gap-1.5 truncate text-[12px] font-bold text-white/75', turn && 'mt-3')}>
                 <span className="text-base" aria-hidden>
-                  {look.avatar}
+                  {iconize(look.avatar)}
                 </span>
-                {view.teams[t] && !view.teams[t].connected && <span title="غير متصل">📵</span>}
+                {view.teams[t] && !view.teams[t].connected && <span title="غير متصل"><BrandIcon name="none" /></span>}
                 <span className="truncate">{teamName(view, t)}</span>
               </div>
               {/* Keyed by the score so a change replays the bump. */}
               <div key={view.teams[t]?.score ?? 0} className={cn('q-display text-4xl leading-tight tabular-nums motion-safe:animate-fx-bump', TEAM_TEXT[t])}>
                 {view.teams[t]?.score ?? 0}
               </div>
-              {/* Streak: one 🔥 per right answer in a row; at two the next right answer is doubled. */}
+              {/* Streak: one <BrandIcon name="streak" /> per right answer in a row; at two the next right answer is doubled. */}
               {(view.streaks?.[t] ?? 0) > 0 && (
                 <div className={cn('text-[11px] font-black', view.streaks![t] >= 2 ? 'text-q-orange motion-safe:animate-streak' : 'text-white/60')} title="إجابات صحيحة ورا بعض">
-                  {'🔥'.repeat(view.streaks![t])}
+                  {iconize('🔥'.repeat(view.streaks![t]))}
                   {view.streaks![t] >= 2 && ' الجاية دبل!'}
                 </div>
               )}
@@ -184,7 +184,7 @@ export function QuestionImage({ url, type, revealed = false, large = false }: { 
         alt=""
         className={cn('max-w-full rounded-lg object-contain transition-[filter] duration-500', large ? 'max-h-64' : 'max-h-44', blurred && 'blur-lg')}
       />
-      {!revealed && <div className="mt-1.5 text-[11px] text-white/50">🔍 {blurred ? 'اكتشف الصورة المغبشة!' : 'اكتشف الصورة!'}</div>}
+      {!revealed && <div className="mt-1.5 text-[11px] text-white/50"><BrandIcon name="search" /> {blurred ? 'اكتشف الصورة المغبشة!' : 'اكتشف الصورة!'}</div>}
     </div>
   );
 }
@@ -248,7 +248,7 @@ export function Steps({ at, labels = ['الطور', 'الغرفة', 'اللعب'
               i < at ? 'bg-q-green text-black' : i === at ? 'bg-q-gold text-black ring-4 ring-q-gold/25' : 'bg-white/10 text-white/50',
             )}
           >
-            {i < at ? '✓' : i + 1}
+            {iconize(i < at ? '✓' : i + 1)}
           </span>
           <span className={i === at ? 'text-white' : 'text-white/50'}>{l}</span>
           {i < labels.length - 1 && <span className={cn('h-px w-6 sm:w-10', i < at ? 'bg-q-green' : 'bg-white/15')} aria-hidden />}

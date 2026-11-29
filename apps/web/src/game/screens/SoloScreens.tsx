@@ -41,8 +41,8 @@ function Scores({ view, marks = false }: { view: SoloView; marks?: boolean }) {
           )}
         >
           <div className="flex items-center justify-center gap-1 truncate text-[11px] font-bold text-white/70">
-            {i === 0 && p.score > 0 && <span aria-hidden>👑</span>}
-            {!p.connected && <span title="غير متصل">📵</span>}
+            {i === 0 && p.score > 0 && <span aria-hidden><BrandIcon name="crown" /></span>}
+            {!p.connected && <span title="غير متصل"><BrandIcon name="none" /></span>}
             <span className="truncate">{p.name}</span>
             {p.id === view.you && <span className="text-q-gold">(أنت)</span>}
           </div>
@@ -50,10 +50,10 @@ function Scores({ view, marks = false }: { view: SoloView; marks?: boolean }) {
             {p.score}
           </div>
           {marks && view.done.includes(p.id) ? (
-            <div className="text-[10px] font-black text-q-green">✓ قرّر</div>
+            <div className="text-[10px] font-black text-q-green"><BrandIcon name="check" /> قرّر</div>
           ) : p.streak > 0 ? (
             <div className={cn('text-[10px] font-black', p.streak >= 2 ? 'text-q-orange' : 'text-white/55')}>
-              {'🔥'.repeat(p.streak)}
+              {iconize('🔥'.repeat(p.streak))}
               {p.streak >= 2 && ' الجاية دبل'}
             </div>
           ) : null}
@@ -83,14 +83,14 @@ function SoloLobby({ view }: { view: SoloView }) {
       <Steps at={2} labels={['الطور', 'الغرفة', 'الفئات والبدء']} className="pt-2" />
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 pt-4 pb-2.5 text-center">
         <div>
-          <div className="mb-1.5 text-[13px] font-bold text-q-cyan">🙋 فردي — كل واحد يلعب لحاله</div>
+          <div className="mb-1.5 text-[13px] font-bold text-q-cyan"><BrandIcon name="solo" /> فردي — كل واحد يلعب لحاله</div>
           <div className="mb-1.5 text-xs text-white/50">كود الغرفة — شاركه مع اللاعبين</div>
           <div className="my-1.5 inline-block rounded-2xl bg-linear-to-l from-q-orange to-q-gold px-6 py-3 text-[32px] font-black tracking-[0.3em] text-black" dir="ltr" data-testid="room-code">
             {view.code}
           </div>
           <div>
             <button type="button" onClick={invite} className="text-xs text-white/50 underline-offset-4 hover:text-q-gold hover:underline">
-              🔗 نسخ رابط الدعوة
+              <BrandIcon name="link" /> نسخ رابط الدعوة
             </button>
           </div>
         </div>
@@ -103,7 +103,7 @@ function SoloLobby({ view }: { view: SoloView }) {
           {view.players.map((p) => (
             <li key={p.id} className={cn('flex items-center justify-between gap-1 rounded-xl border border-q-line bg-q-bg/60 px-2.5 py-2 text-sm', !p.connected && 'opacity-45')}>
               <span className="truncate">
-                {p.host ? '👑 ' : '🙋 '}
+                {iconize(p.host ? '👑 ' : '🙋 ')}
                 {p.name}
                 {p.id === view.you && <span className="text-q-gold"> (أنت)</span>}
               </span>
@@ -359,7 +359,7 @@ function SoloQuestion({ view, deadline }: { view: SoloView; deadline: number | n
       onClick={() => (action === 'answer' ? void act('answer') : setChoosing(choosing === action ? null : action))}
       className={cn('rounded-xl bg-linear-to-br px-3 py-4 text-sm leading-normal font-black transition-transform hover:-translate-y-0.5', cls, choosing === action && 'ring-2 ring-white')}
     >
-      {icon} {title}
+      {iconize(icon)} {title}
       <Kbd k={k} />
       <small className="block text-[10px] opacity-80">{desc}</small>
     </button>
@@ -406,7 +406,7 @@ function SoloQuestion({ view, deadline }: { view: SoloView; deadline: number | n
                       onClick={() => void act(choosing, p.id)}
                       className="rounded-xl border-2 border-q-line bg-q-bg px-2 py-3 text-sm font-black transition-all hover:border-q-gold active:scale-95"
                     >
-                      🙋 {p.name}
+                      <BrandIcon name="solo" /> {p.name}
                       <span className="block text-[10px] font-bold text-white/50">نقاطه: <span dir="ltr">{p.score}</span></span>
                     </button>
                   ))}
@@ -416,7 +416,7 @@ function SoloQuestion({ view, deadline }: { view: SoloView; deadline: number | n
           </>
         ) : (
           <div className="rounded-xl border border-q-gold/25 bg-q-gold/8 p-3.5 text-center">
-            <div className="mb-1 text-3xl">{mine ? mine.icon : '🔒'}</div>
+            <div className="mb-1 text-3xl">{iconize(mine ? mine.icon : '🔒')}</div>
             <div className="text-sm font-bold text-q-gold">
               {view.myAction === 'answer' ? 'اخترت تجاوب بنفسك!' : mine ? `اخترت ال${mine.full} مع ${nameOf(view, view.myTarget)}!` : 'قرارك محفوظ!'}
             </div>
@@ -587,7 +587,7 @@ function SoloList({ view, deadline }: { view: SoloView; deadline: number | null 
             </form>
             {flash.length > 0 && <div className="mb-2 text-center text-sm font-black text-q-green motion-safe:animate-pop-in"><BrandIcon name="correct" /> {flash.join('، ')}</div>}
             <div className="q-card">
-              <div className="mb-2 text-xs font-black text-white/70">✍️ أجوبتك ({list.mine.length})</div>
+              <div className="mb-2 text-xs font-black text-white/70"><BrandIcon name="write" /> أجوبتك ({list.mine.length})</div>
               {list.mine.length ? (
                 <div className="flex flex-wrap gap-1.5">
                   {list.mine.map((a) => (
@@ -662,7 +662,7 @@ function SoloFinal({ view, onPlayAgain }: { view: SoloView; onPlayAgain: () => v
       <div className="mx-auto mb-6 grid max-w-md gap-2">
         {rows.map((p, i) => (
           <div key={p.id} className={cn('flex items-center gap-3 rounded-2xl bg-q-panel px-4 py-3', i === 0 && 'ring-2 ring-q-gold', p.id === view.you && 'border border-q-gold/40')}>
-            <span className="w-8 text-2xl">{medal[i] ?? `${i + 1}`}</span>
+            <span className="w-8 text-2xl">{iconize(medal[i] ?? `${i + 1}`)}</span>
             <span className="flex-1 truncate text-start font-black">{p.name}</span>
             <span dir="ltr" className="q-display text-2xl tabular-nums text-q-gold">{p.score}</span>
           </div>

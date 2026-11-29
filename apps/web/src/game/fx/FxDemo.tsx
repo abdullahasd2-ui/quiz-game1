@@ -1,4 +1,5 @@
 import type { RoomView } from '@quiz/shared';
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { useState } from 'react';
 import { ResultOverlay } from '../screens/ResultOverlay';
 import { cn } from '@/lib/utils';
@@ -54,13 +55,13 @@ export function FxDemo() {
         {showResult && <ResultOverlay key={showResult} view={SAMPLE_RESULT} />}
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className="rounded-xl border border-q-orange px-4 py-2 text-sm font-bold" onClick={() => setShowResult((n) => n + 1)}>
-            🔥 نتيجة جولة فيها دبل
+            <BrandIcon name="streak" /> نتيجة جولة فيها دبل
           </button>
           <button type="button" className="rounded-xl bg-q-purple/80 px-4 py-2 text-sm font-bold" onClick={sequence}>
             ▶ شغّل الكل بالتتابع
           </button>
           <button type="button" className="rounded-xl border border-q-line px-4 py-2 text-sm" onClick={() => setSoundEnabled(!on)}>
-            {on ? '🔊 الصوت مفعّل' : '🔇 الصوت مكتوم'}
+            {iconize(on ? '🔊 الصوت مفعّل' : '🔇 الصوت مكتوم')}
           </button>
         </div>
 
@@ -100,10 +101,10 @@ export function FxDemo() {
           <h2 className="mb-3 text-sm font-bold text-q-cyan">قرار سرّي: حلقة نبض على الزرين</h2>
           <div className="grid grid-cols-2 gap-2.5">
             <button type="button" className="rounded-xl bg-linear-to-br from-q-red to-[#c0392b] px-3 py-4 text-sm font-black motion-safe:animate-fx-ring">
-              🔄 بادل
+              <BrandIcon name="swap" /> بادل
             </button>
             <button type="button" className="rounded-xl bg-linear-to-br from-q-green to-[#1e8449] px-3 py-4 text-sm font-black motion-safe:animate-fx-ring">
-              ✅ جاوب
+              <BrandIcon name="answer" /> جاوب
             </button>
           </div>
         </section>
@@ -112,10 +113,10 @@ export function FxDemo() {
           <h2 className="mb-3 text-sm font-bold text-q-cyan">بطاقة النتيجة والعدّاد</h2>
           <div className="mb-3 flex gap-2">
             <button type="button" className="rounded-lg border border-q-gold/60 px-3 py-1.5 text-xs" onClick={() => (setCard('win'), setConfetti((n) => n + 1), hear('win'))}>
-              🔥 فزت بنقاط
+              <BrandIcon name="streak" /> فزت بنقاط
             </button>
             <button type="button" className="rounded-lg border border-q-red/50 px-3 py-1.5 text-xs" onClick={() => (setCard('lose'), hear('wrong'))}>
-              💀 خسرت نقاط
+              <BrandIcon name="loss" /> خسرت نقاط
             </button>
           </div>
           {card && (
@@ -126,7 +127,7 @@ export function FxDemo() {
                 card === 'win' ? 'border-q-gold/60 motion-safe:animate-fx-win' : 'border-q-red/50 motion-safe:animate-fx-lose',
               )}
             >
-              <div className="mb-1 text-5xl motion-safe:animate-fx-drop">{card === 'win' ? '🔥' : '💀'}</div>
+              <div className="mb-1 text-5xl motion-safe:animate-fx-drop">{iconize(card === 'win' ? '🔥' : '💀')}</div>
               <div className={cn('text-3xl font-black tabular-nums', card === 'win' ? 'text-q-gold' : 'text-q-red')}>
                 <bdi dir="ltr">
                   <CountUp to={card === 'win' ? 300 : -200} />
