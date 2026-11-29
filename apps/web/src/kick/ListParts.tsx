@@ -1,4 +1,5 @@
 import { answerName, displayName, LIST_BONUS, type StreamState } from '@quiz/shared';
+import { BrandIcon } from '@/brand/BrandIcon';
 import { cn } from '@/lib/utils';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -23,7 +24,7 @@ export function ListLive({ state, big = false }: { state: StreamState; big?: boo
               key={`${list.feed.length - i}-${f.k}`}
               className={cn('rounded-lg border border-q-green/40 bg-q-green/10 px-2 py-1 font-black motion-safe:animate-pop-in', big ? 'text-lg' : 'text-xs', i > 0 && 'opacity-75')}
             >
-              ✅ {f.text} <span className="font-bold text-white/50">· {displayName(state, f.k)}</span>
+              <BrandIcon name="correct" /> {f.text} <span className="font-bold text-white/50">· {displayName(state, f.k)}</span>
             </span>
           ))}
         </div>
@@ -76,7 +77,7 @@ export function ListResult({ state, big = false }: { state: StreamState; big?: b
         })}
       </div>
       <div className="rounded-2xl border border-q-line bg-q-panel/70 p-3">
-        <div className={cn('mb-2 font-black text-q-green', big ? 'text-base' : 'text-xs')}>✅ انذكرت ({said.size} من {answers.length})</div>
+        <div className={cn('mb-2 font-black text-q-green', big ? 'text-base' : 'text-xs')}><BrandIcon name="correct" /> انذكرت ({said.size} من {answers.length})</div>
         <div className="flex flex-wrap gap-1">
           {[...said].map((i) => (
             <span key={i} className={cn('rounded-md bg-q-green/15 px-1.5 py-0.5 font-bold', big ? 'text-base' : 'text-[11px]')}>{answerName(answers[i] ?? '')}</span>

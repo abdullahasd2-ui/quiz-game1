@@ -1,5 +1,6 @@
 // Each team's stats board, shown beside the game on the broadcast: how many play, how many answered this question,
 // the team's accuracy, right answers, fastest answers, its best question, the mode's own number and its top players.
+import { iconize } from '@/brand/BrandIcon';
 import { CHAIN_MAX, duelTop, teamSize, type DuelState, type DuelTeam } from '@quiz/shared';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
@@ -11,7 +12,7 @@ function Stat({ icon, label, value, big, hot = false }: { icon: string; label: s
   return (
     <div className={cn('flex items-center justify-between gap-2 rounded-xl bg-white/5 px-2.5', big ? 'py-2' : 'py-1.5')}>
       <span className={cn('truncate font-bold text-white/70', big ? 'text-lg' : 'text-[11px]')}>
-        {icon} {label}
+        {iconize(icon)} {label}
       </span>
       <b key={String(value)} className={cn('q-display tabular-nums duel-pop', big ? 'text-2xl' : 'text-sm', hot ? 'text-q-gold' : 'text-white')} dir="ltr">
         {value}

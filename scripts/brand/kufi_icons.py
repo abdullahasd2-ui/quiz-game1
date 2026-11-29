@@ -225,6 +225,16 @@ ICONS['hide'] = (Icon('خبّي').add(*dot(50, 38, 8), 'cyan').add(*same(box(18,
                  .face(eye(38, 62, (0, -1)), eye(54, 62, (0, -1))))
 
 
+# 17 صندوق: a closed box of «خبّي أو اكشف» (what's inside is still hidden).
+ICONS['box'] = (Icon('صندوق').add(*same(box(18, 40, 82, 88).buffer(2, quad_segs=4)), 'gold')
+                .add(*same(box(12, 28, 88, 40).buffer(2, quad_segs=4)), 'gold')
+                .add(*same(box(44, 26, 56, 52).buffer(1.5, quad_segs=4)), 'cream', False))
+
+# 18 صندوق فاضي: an opened box with nothing inside.
+ICONS['box-open'] = (Icon('صندوق فاضي').add(*same(box(18, 50, 82, 90).buffer(2, quad_segs=4)), 'violet')
+                     .add(*same(move(box(12, 30, 88, 40).buffer(2, quad_segs=4), rot=-12, origin=(18, 40))), 'violet')
+                     .add(*same(box(30, 50, 70, 58)), 'cream', False))
+
 if __name__ == '__main__':
     for f in os.listdir(OUT) if os.path.isdir(OUT) else []:
         if f.endswith('.svg'):

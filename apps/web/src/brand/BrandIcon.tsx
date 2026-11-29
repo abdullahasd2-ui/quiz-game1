@@ -1,3 +1,4 @@
+import { Fragment, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
@@ -10,11 +11,11 @@ const url = (n: string) => files[`./icons/${n}.svg`];
 
 export type BrandIconName =
   | 'jim' | 'bibo' | 'answer' | 'swap' | 'reverse' | 'flip' | 'correct' | 'wrong' | 'swapped'
-  | 'win' | 'loss' | 'draw' | 'challenge' | 'time' | 'points' | 'hide';
+  | 'win' | 'loss' | 'draw' | 'challenge' | 'time' | 'points' | 'hide' | 'box' | 'box-open';
 
 const TITLES: Record<BrandIconName, string> = {
   jim: 'جيم', bibo: 'بيبو', answer: 'جاوب', swap: 'بادل', reverse: 'اعكس', flip: 'اقلب', correct: 'صح', wrong: 'غلط',
-  swapped: 'انزرف', win: 'فوز', loss: 'خسارة', draw: 'تعادل', challenge: 'تحدي', time: 'الوقت', points: 'النقاط', hide: 'خبّي',
+  swapped: 'انزرف', win: 'فوز', loss: 'خسارة', draw: 'تعادل', challenge: 'تحدي', time: 'الوقت', points: 'النقاط', hide: 'خبّي', box: 'صندوق', 'box-open': 'صندوق فاضي',
 };
 
 export function BrandIcon({ name, full, size = '1.3em', label, className }: { name: BrandIconName; full?: boolean; size?: string | number; label?: string; className?: string }) {
@@ -30,4 +31,45 @@ export function BrandIcon({ name, full, size = '1.3em', label, className }: { na
       data-icon={TITLES[name]}
     />
   );
+}
+
+/** The emoji the game used before, and the icon that replaces each one in text. */
+const EMOJI: [RegExp, BrandIconName | ((after: string) => BrandIconName)][] = [
+  [/✅|✔️/, (after) => (/^\s*(كتبت 1 )?جاوب/.test(after) ? 'answer' : 'correct')],
+  [/❌/, 'wrong'],
+  [/🔄/, 'swap'],
+  [/🔀/, 'flip'],
+  [/↩️/, 'reverse'],
+  [/⏱️|⏱|⏳|⌛/, 'time'],
+  [/🏆/, 'win'],
+  [/💀/, 'loss'],
+  [/🤝/, 'draw'],
+  [/😵/, 'swapped'],
+  [/⚔️/, 'challenge'],
+  [/📦/, 'box'],
+  [/📭/, 'box-open'],
+  [/🔑/, 'hide'],
+];
+const ANY = new RegExp(EMOJI.map(([r]) => r.source).join('|'), 'gu');
+
+/**
+ * Text with the game's icons in place of those emoji: for wording that is built as strings (result lines,
+ * how-to tables, outcome labels). Plain text without any of them comes back unchanged.
+ */
+export function iconize(text: string, size?: string): ReactNode {
+  if (!ANY.test(text)) return text;
+  ANY.lastIndex = 0;
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(ANY)) {
+    const i = m.index ?? 0;
+    if (i > last) out.push(text.slice(last, i));
+    const after = text.slice(i + m[0].length);
+    const hit = EMOJI.find(([r]) => new RegExp(`^(?:${r.source})$`, 'u').test(m[0]))!;
+    const name = typeof hit[1] === 'function' ? hit[1](after) : hit[1];
+    out.push(<BrandIcon key={i} name={name} size={size} />);
+    last = i + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return <Fragment>{out}</Fragment>;
 }

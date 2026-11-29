@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { iconize } from '@/brand/BrandIcon';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { serverUrl } from '@/lib/server';
@@ -51,7 +52,7 @@ export function SaveVideoButton({ src, name, title, className }: { src: string; 
       }}
       className={cn('min-h-11 shrink-0 rounded-full border border-q-gold/50 bg-q-gold/15 px-4 font-black text-q-gold hover:bg-q-gold/25 disabled:opacity-60', className)}
     >
-      {busy ? '⏳ جاري التجهيز…' : '⬇️ حفظ الفيديو'}
+      {iconize(busy ? '⏳ جاري التجهيز…' : '⬇️ حفظ الفيديو')}
     </button>
   );
 }

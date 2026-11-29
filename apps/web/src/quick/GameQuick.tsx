@@ -1,4 +1,5 @@
 // The shortcuts center of the main game: what it offers depends on where the player is (home, lobby, game).
+import { iconize } from '@/brand/BrandIcon';
 import { useQuery } from '@tanstack/react-query';
 import type { RoomView, Variant } from '@quiz/shared';
 import { toast } from 'sonner';
@@ -66,7 +67,7 @@ function StatsCard() {
         {VARIANTS.filter((v) => s.byVariant[v.id]).map((v) => (
           <div key={v.id} className="flex items-center gap-2 text-[11px]">
             <span className="w-28 truncate text-white/70">
-              {v.icon} {v.title}
+              {iconize(v.icon)} {v.title}
             </span>
             <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/8">
               <span className="block h-full rounded-full bg-linear-to-l from-q-cyan to-q-purple" style={{ width: `${((s.byVariant[v.id] ?? 0) / max) * 100}%` }} />

@@ -1,4 +1,5 @@
 import { STREAM_HIDE_BOXES } from '@quiz/shared';
+import { BrandIcon } from '@/brand/BrandIcon';
 import { cn } from '@/lib/utils';
 
 /**
@@ -29,7 +30,7 @@ export function HideBoxes({ keyAt = null, revealed = false, onPick, big = false 
               onPick && 'hover:-translate-y-1 hover:border-q-gold hover:shadow-[0_0_20px_-6px_rgba(247,201,72,0.7)]',
             )}
           >
-            <span className={big ? 'text-5xl' : 'text-3xl'}>{revealed ? (isKey ? '🔑' : '📭') : isKey ? '🔑' : '📦'}</span>
+            <span className={big ? 'text-5xl' : 'text-3xl'}><BrandIcon name={isKey ? 'hide' : revealed ? 'box-open' : 'box'} full size="1.2em" /></span>
             <span className={cn('mt-1 text-q-gold', big ? 'text-2xl' : 'text-lg')}>{i + 1}</span>
           </button>
         );

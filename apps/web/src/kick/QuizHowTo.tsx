@@ -1,4 +1,5 @@
 import type { StreamVariant } from '@quiz/shared';
+import { iconize } from '@/brand/BrandIcon';
 import { useState } from 'react';
 import { Modal } from '@/game/ui';
 import { cn } from '@/lib/utils';
@@ -170,9 +171,9 @@ export function QuizHowTo({ forStreamer = false, variant, pack = false, classNam
       <ol className="space-y-2">
         {viewerSteps(variant).map((s, i) => (
           <li key={i} className="flex gap-2">
-            <span className="text-lg leading-6">{s.icon}</span>
+            <span className="text-lg leading-6">{iconize(s.icon)}</span>
             <div>
-              <div className="text-sm font-black">{s.title}</div>
+              <div className="text-sm font-black">{iconize(s.title)}</div>
               <div className="text-xs leading-relaxed text-white/70">{s.text}</div>
             </div>
           </li>
@@ -181,10 +182,10 @@ export function QuizHowTo({ forStreamer = false, variant, pack = false, classNam
       <div className="mt-3 space-y-2.5 border-t border-q-line pt-3">
         {modes.map((m) => (
           <div key={m.variant} className={cn('rounded-xl border p-3', m.tone)}>
-            <div className="mb-1.5 text-sm font-black">{m.title}</div>
+            <div className="mb-1.5 text-sm font-black">{iconize(m.title)}</div>
             <ul className="list-disc space-y-1 ps-5 text-xs leading-relaxed text-white/80">
               {m.lines.map((t) => (
-                <li key={t}>{t}</li>
+                <li key={t}>{iconize(t)}</li>
               ))}
             </ul>
             {m.examples && (
@@ -202,7 +203,7 @@ export function QuizHowTo({ forStreamer = false, variant, pack = false, classNam
           <div className="mb-1.5 text-sm font-black text-q-orange">⭐ في كل الأطوار</div>
           <ul className="list-disc space-y-1 ps-5 text-xs leading-relaxed text-white/80">
             {(pack ? [...COMMON_RULES, PACK_RULE] : COMMON_RULES).map((t) => (
-              <li key={t}>{t}</li>
+              <li key={t}>{iconize(t)}</li>
             ))}
           </ul>
         </div>

@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { send } from '../connection';
 import { Confetti } from '../fx/Confetti';
 import { CountUp } from '../fx/CountUp';
-import { BrandIcon } from '@/brand/BrandIcon';
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { actionInfo, actionLabel, Modal, TEAM_TINT, teamName, WaitDots } from '../ui';
 
 export function ResultOverlay({ view }: { view: RoomView }) {
@@ -101,7 +101,7 @@ export function ResultOverlay({ view }: { view: RoomView }) {
       </div>
       {mayAdvance ? (
         <button type="button" data-hotkey="go" className="q-btn-gold" onClick={next} disabled={busy}>
-          {lastRound ? 'النتيجة النهائية 🏆' : 'التالي ←'}
+          {iconize(lastRound ? 'النتيجة النهائية 🏆' : 'التالي ←')}
           <Kbd k="Enter" />
         </button>
       ) : (

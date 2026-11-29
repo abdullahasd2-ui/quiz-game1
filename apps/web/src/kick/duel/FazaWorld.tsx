@@ -1,5 +1,6 @@
 // «الفزعة»: an energy race. Every right answer from a chat is a «فزعة» that pushes its lightning orb forward;
 // the lane crackles while it charges, and the team that reaches the goal is struck by lightning and takes the round.
+import { BrandIcon } from '@/brand/BrandIcon';
 import { type DuelState, type DuelTeam } from '@quiz/shared';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -87,7 +88,7 @@ export function FazaWorld({ s, big }: { s: DuelState; big: boolean }) {
               </div>
               <div className={cn('mt-1 flex justify-between font-black tabular-nums', big ? 'text-xl' : 'text-[11px]')}>
                 <span className="text-white/60">{r ? `${got} / ${goal} جواب صح` : `الهدف ${s.settings.fazaGoalPct}٪ من لاعبي الفريق`}</span>
-                {won && <span className="duel-pop text-yellow-200">🏆 فزعوا وأخذوا الجولة!</span>}
+                {won && <span className="duel-pop text-yellow-200"><BrandIcon name="win" /> فزعوا وأخذوا الجولة!</span>}
                 {res && !res.winner && t === 'b' && <span className="text-white/50">تعادل — ما أحد أخذ الجولة</span>}
               </div>
             </div>

@@ -3,7 +3,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { serverUrl } from '@/lib/server';
 import { cn } from '@/lib/utils';
-import { BrandIcon, type BrandIconName } from '@/brand/BrandIcon';
+import { BrandIcon, type BrandIconName, iconize } from '@/brand/BrandIcon';
 import { send } from '../connection';
 import { Modal, Steps } from '../ui';
 import { CreativeBadge, HotBadge, usePopular } from '../popular';
@@ -424,7 +424,7 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
           {...streamLink()}
           className="mt-1 flex items-center gap-3 rounded-2xl border border-[#53fc18]/25 bg-[#53fc18]/5 p-3 text-start transition-colors hover:border-[#53fc18]/60"
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#53fc18]/15 text-xl">⏱️</span>
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#53fc18]/15 text-xl"><BrandIcon name="time" /></span>
           <span className="flex-1">
             <span className="block text-sm font-black">أطوار البث مع شات Kick</span>
             <span className="block text-[11px] text-white/60">في صفحة الستريمر: الشات يلعب معك، ومنها «عدّها» و«خبّي أو اكشف»</span>
@@ -600,7 +600,7 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
               <span aria-hidden className="q-display absolute -top-3 -left-1 text-7xl text-white/5">
                 {n}
               </span>
-              <div className="mb-1 text-3xl">{icon}</div>
+              <div className="mb-1 text-3xl">{iconize(icon)}</div>
               <div className="mb-1 text-base font-black text-q-gold">{title}</div>
               <p className="text-[13px] leading-relaxed text-white/70">{text}</p>
             </li>
@@ -653,7 +653,7 @@ export function Scenarios({ rows }: { rows: [choice: string, what: string, resul
     <div className="mt-2 space-y-1.5">
       {rows.map(([choice, what, result], i) => (
         <div key={i} className="flex flex-wrap items-center gap-1.5 rounded-lg bg-black/25 px-2 py-1.5 text-xs leading-normal">
-          <span className="rounded-md bg-white/10 px-2 py-0.5 font-black">{choice}</span>
+          <span className="rounded-md bg-white/10 px-2 py-0.5 font-black">{iconize(choice)}</span>
           <span className="text-white/40">+</span>
           <span className="rounded-md border border-white/15 px-2 py-0.5">{what}</span>
           <span className="text-white/40">←</span>
@@ -671,7 +671,7 @@ export function Scenarios({ rows }: { rows: [choice: string, what: string, resul
 function HowSection({ tone, title, children }: { tone: string; title: string; children: ReactNode }) {
   return (
     <div className={cn('rounded-xl border p-3', tone)}>
-      <div className="mb-1.5 font-black">{title}</div>
+      <div className="mb-1.5 font-black">{iconize(title)}</div>
       {children}
     </div>
   );
@@ -683,9 +683,9 @@ const MODE_HOW: Record<Variant, ReactNode> = {
     <>
         <p className="text-center text-xs text-white/50">الأمثلة تحت على سؤال قيمته <b className="text-q-gold">200</b> نقطة</p>
         <HowSection tone="border-q-cyan/30 bg-q-cyan/10 [&>div:first-child]:text-q-cyan" title="🔄 جاوب أو بادل">
-          <div>✅ <b>جاوب:</b> تجاوب بنفسك. إذا جوابك صح تاخذ نقاط السؤال، وإذا جوابك غلط ما تاخذ شي.</div>
-          <div>🔄 <b>بادل:</b> تاخذ جواب الفريق الخصم بدال جوابك. إذا جواب الخصم صح تاخذ دبل النقاط والخصم ما ياخذ شي، وإذا جواب الخصم غلط تنقص من نقاطك.</div>
-          <div>🔄🔄 إذا الفريقين اختاروا بادل، ما أحد ياخذ نقاط.</div>
+          <div><BrandIcon name="answer" /> <b>جاوب:</b> تجاوب بنفسك. إذا جوابك صح تاخذ نقاط السؤال، وإذا جوابك غلط ما تاخذ شي.</div>
+          <div><BrandIcon name="swap" /> <b>بادل:</b> تاخذ جواب الفريق الخصم بدال جوابك. إذا جواب الخصم صح تاخذ دبل النقاط والخصم ما ياخذ شي، وإذا جواب الخصم غلط تنقص من نقاطك.</div>
+          <div><BrandIcon name="swap" /><BrandIcon name="swap" /> إذا الفريقين اختاروا بادل، ما أحد ياخذ نقاط.</div>
           <Scenarios
             rows={[
               ['✅ جاوب', 'جوابك صح', [['أنت', '+200', 'good']]],
@@ -706,9 +706,9 @@ const MODE_HOW: Record<Variant, ReactNode> = {
     <>
         <p className="text-center text-xs text-white/50">الأمثلة تحت على سؤال قيمته <b className="text-q-gold">200</b> نقطة</p>
         <HowSection tone="border-q-purple/30 bg-q-purple/10 [&>div:first-child]:text-q-purple" title="🔀 جاوب أو اقلب">
-          <div>✅ <b>جاوب:</b> تجاوب بنفسك. إذا جوابك صح تاخذ نقاط السؤال، وإذا جوابك غلط ما تاخذ شي.</div>
-          <div>🔀 <b>اقلب على الخصم:</b> أنت ما تجاوب، ونتيجة الخصم تنقلب عليه. إذا جواب الخصم صح تنقص نقاطه، وإذا جواب الخصم غلط تزيد نقاطه.</div>
-          <div>🔀🔀 إذا الفريقين اختاروا اقلب، ما أحد ياخذ نقاط.</div>
+          <div><BrandIcon name="answer" /> <b>جاوب:</b> تجاوب بنفسك. إذا جوابك صح تاخذ نقاط السؤال، وإذا جوابك غلط ما تاخذ شي.</div>
+          <div><BrandIcon name="flip" /> <b>اقلب على الخصم:</b> أنت ما تجاوب، ونتيجة الخصم تنقلب عليه. إذا جواب الخصم صح تنقص نقاطه، وإذا جواب الخصم غلط تزيد نقاطه.</div>
+          <div><BrandIcon name="flip" /><BrandIcon name="flip" /> إذا الفريقين اختاروا اقلب، ما أحد ياخذ نقاط.</div>
           <Scenarios
             rows={[
               ['✅ جاوب', 'جوابك صح', [['أنت', '+200', 'good']]],
@@ -728,9 +728,9 @@ const MODE_HOW: Record<Variant, ReactNode> = {
     <>
         <p className="text-center text-xs text-white/50">الأمثلة تحت على سؤال قيمته <b className="text-q-gold">200</b> نقطة</p>
         <HowSection tone="border-q-gold/25 bg-q-gold/8 [&>div:first-child]:text-q-gold" title="↩️ جاوب أو بادل أو اعكس">
-          <div>✅ <b>جاوب:</b> تجاوب بنفسك. إذا جوابك صح تاخذ نقاط السؤال، وإذا جوابك غلط ما تاخذ شي.</div>
-          <div>🔄 <b>بادل:</b> تاخذ جواب الفريق الخصم بدال جوابك. إذا جواب الخصم صح تاخذ دبل النقاط والخصم ما ياخذ شي، وإذا جواب الخصم غلط تنقص من نقاطك.</div>
-          <div>↩️ <b>اعكس على الخصم:</b> أنت ما تجاوب، ونتيجتك عكس نتيجة الخصم. إذا جواب الخصم صح تنقص من نقاطك، وإذا جواب الخصم غلط تزيد نقاطك. والخصم ما ياخذ نقاط السؤال.</div>
+          <div><BrandIcon name="answer" /> <b>جاوب:</b> تجاوب بنفسك. إذا جوابك صح تاخذ نقاط السؤال، وإذا جوابك غلط ما تاخذ شي.</div>
+          <div><BrandIcon name="swap" /> <b>بادل:</b> تاخذ جواب الفريق الخصم بدال جوابك. إذا جواب الخصم صح تاخذ دبل النقاط والخصم ما ياخذ شي، وإذا جواب الخصم غلط تنقص من نقاطك.</div>
+          <div><BrandIcon name="reverse" /> <b>اعكس على الخصم:</b> أنت ما تجاوب، ونتيجتك عكس نتيجة الخصم. إذا جواب الخصم صح تنقص من نقاطك، وإذا جواب الخصم غلط تزيد نقاطك. والخصم ما ياخذ نقاط السؤال.</div>
           <div>🚫 في الجولة الوحدة فريق واحد بس يقدر يختار بادل أو اعكس. إذا اختارها فريق، الفريق الثاني لازم يجاوب.</div>
           <Scenarios
             rows={[
@@ -762,7 +762,7 @@ const MODE_HOW: Record<Variant, ReactNode> = {
   hide: (
     <>
         <HowSection tone="border-q-green/30 bg-q-green/10 [&>div:first-child]:text-q-green" title="📦 خبّي أو اكشف">
-          <div>• فيه 10 صناديق. الفريق اللي دوره يخبّي المفتاح 🔑 في صندوق، والفريق الثاني ما يشوف وين خبّاه.</div>
+          <div>• فيه 10 صناديق. الفريق اللي دوره يخبّي المفتاح <BrandIcon name="hide" /> في صندوق، والفريق الثاني ما يشوف وين خبّاه.</div>
           <div>• الفريق الثاني يخمّن رقم الصندوق. إذا لقى المفتاح ياخذ النقاط، وإذا ما لقاه تروح النقاط للفريق اللي خبّى.</div>
           <div>• زر 💡 التلميح (مرة وحدة بالجولة): يطلع سؤال متوسط. إذا جاوبته صح ينشال نص الصناديق، وإذا جاوبته غلط تروح النقاط للخصم على طول.</div>
           <div>• الأدوار تتبادل، وكل فريق يخبّي 5 مرات.</div>

@@ -1,4 +1,5 @@
 import { ACTION_CHOICES, ACTION_SECONDS, ANSWER_SECONDS, MAX_BOARD_CATEGORIES, MAX_TEAM_SIZE, MIN_BOARD_CATEGORIES, type MemberView, type RoomView, type Seat, type Variant } from '@quiz/shared';
+import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -142,7 +143,7 @@ export function LobbyScreen({ view }: { view: RoomView }) {
         view.variant === 'list' ? <ListPicker tv={isTv} /> : <CategoryPicker tv={isTv} variant={view.variant} />
       ) : (
         <div className="p-4 text-center text-sm text-white/50">
-          {!ready ? '⏳ في انتظار انضمام الفريق الثاني...' : `⏳ في انتظار ${isTv ? 'المضيف (التلفاز)' : 'المضيف'} لبدء اللعبة...`}
+          {iconize(!ready ? '⏳ في انتظار انضمام الفريق الثاني...' : `⏳ في انتظار ${isTv ? 'المضيف (التلفاز)' : 'المضيف'} لبدء اللعبة...`)}
         </div>
       )}
     </div>
@@ -218,7 +219,7 @@ export function CategoryPicker({ tv, variant }: { tv: boolean; variant: Variant 
       {variant !== 'hide' && (
         <div className="mt-4">
           <div className="mb-1.5 text-center text-xs text-white/60">
-            ⏱️ وقت اختيار {actionWord(variant)} — وبعدها {ANSWER_SECONDS} ثانية للإجابة
+            <BrandIcon name="time" /> وقت اختيار {actionWord(variant)} — وبعدها {ANSWER_SECONDS} ثانية للإجابة
           </div>
           <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="وقت الاختيار">
             {ACTION_CHOICES.map((sec) => (
@@ -293,7 +294,7 @@ export function ListPicker({ tv, solo = false }: { tv: boolean; solo?: boolean }
       </div>
       <p className="mt-2 text-center text-[11px] text-white/50">الأسئلة من السهلة للمتوسطة · كل جواب صح نقطة، {solo ? 'وأكثر ثلاثة لاعبين ياخذون +5 و+3 و+2' : 'والفريق اللي يلقى أكثر ياخذ +5'}</p>
       <div className="mt-4">
-        <div className="mb-1.5 text-center text-xs text-white/60">⏱️ وقت الكتابة لكل سؤال</div>
+        <div className="mb-1.5 text-center text-xs text-white/60"><BrandIcon name="time" /> وقت الكتابة لكل سؤال</div>
         <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="وقت الكتابة">
           {ACTION_CHOICES.map((sec) => (
             <button
