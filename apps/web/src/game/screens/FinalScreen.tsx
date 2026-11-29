@@ -3,6 +3,7 @@ import { Kbd } from '@/lib/hotkeys';
 import { cn } from '@/lib/utils';
 import { Confetti } from '../fx/Confetti';
 import { TEAM_TEXT, teamName } from '../ui';
+import { Mascot } from '@/brand/Mascot';
 
 export function FinalScreen({ view, onPlayAgain }: { view: RoomView; onPlayAgain: () => void }) {
   const [s0, s1] = [view.teams[0]?.score ?? 0, view.teams[1]?.score ?? 0];
@@ -10,7 +11,10 @@ export function FinalScreen({ view, onPlayAgain }: { view: RoomView; onPlayAgain
   return (
     <div className="animate-fade-up px-4 py-9 text-center">
       {winner !== null && <Confetti big />}
-      <div className="mb-3 animate-trophy text-7xl">{winner === null ? '🤝' : '🏆'}</div>
+      <div className="mb-3 flex items-end justify-center gap-2">
+        <span className="animate-trophy text-7xl">{winner === null ? '🤝' : '🏆'}</span>
+        <Mascot mood={winner === null ? 'sweat' : 'happy'} className="text-5xl" />
+      </div>
       <div className="mb-1 text-[26px] font-black text-q-gold">{winner === null ? 'تعادل!' : `${teamName(view, winner)} الفائز!`}</div>
       <div className="mb-6 text-[13px] text-white/50">{winner === null ? 'نفس النقاط بالضبط' : `بفارق ${Math.abs(s0 - s1)} نقطة`}</div>
       <div className="mb-6 grid grid-cols-2 gap-3">

@@ -13,6 +13,7 @@ import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { Background3D } from '../fx/Background3D';
 import { QuestionImage } from '../ui';
+import { BrandTile } from '@/brand/Mascot';
 import { Confetti, prefersReducedMotion } from '../fx/Confetti';
 import { CountUp } from '../fx/CountUp';
 import { play, unlockAudio } from '../fx/sound';
@@ -251,7 +252,10 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
         {stage === 'cats' && (
           <Scene key="cats" title="اختاروا 3 فئات" sub="هذي فئات اللعبة الحقيقية. في اللعبة تختارون 3 فئات أو أكثر، وكل فئة تصير عمود في اللوحة.">
             {cats.isPending ? (
-              <div className="py-10 text-center text-white/60">جاري تحميل الفئات…</div>
+              <div className="flex flex-col items-center gap-3 py-10 text-center text-white/60">
+                <BrandTile className="text-5xl" />
+                جاري تحميل الفئات…
+              </div>
             ) : (
               <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
                 {playable.map((c, i) => {

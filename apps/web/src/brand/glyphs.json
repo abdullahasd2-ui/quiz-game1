@@ -1,0 +1,656 @@
+[
+ {
+  "codepoint": "1F504",
+  "char": "🔄",
+  "svg": "apps/web/src/brand/glyphs/1F504.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "2705",
+  "char": "✅",
+  "svg": "apps/web/src/brand/glyphs/2705.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "21A9",
+  "char": "↩",
+  "svg": "apps/web/src/brand/glyphs/21A9.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F500",
+  "char": "🔀",
+  "svg": "apps/web/src/brand/glyphs/1F500.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F501",
+  "char": "🔁",
+  "svg": "apps/web/src/brand/glyphs/1F501.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "274C",
+  "char": "❌",
+  "svg": "apps/web/src/brand/glyphs/274C.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F6AB",
+  "char": "🚫",
+  "svg": "apps/web/src/brand/glyphs/1F6AB.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F525",
+  "char": "🔥",
+  "svg": "apps/web/src/brand/glyphs/1F525.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "23F1",
+  "char": "⏱",
+  "svg": "apps/web/src/brand/glyphs/23F1.svg",
+  "layers": 8
+ },
+ {
+  "codepoint": "23F3",
+  "char": "⏳",
+  "svg": "apps/web/src/brand/glyphs/23F3.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "23F0",
+  "char": "⏰",
+  "svg": "apps/web/src/brand/glyphs/23F0.svg",
+  "layers": 7
+ },
+ {
+  "codepoint": "1F558",
+  "char": "🕘",
+  "svg": "apps/web/src/brand/glyphs/1F558.svg",
+  "layers": 5
+ },
+ {
+  "codepoint": "23F9",
+  "char": "⏹",
+  "svg": "apps/web/src/brand/glyphs/23F9.svg",
+  "layers": 3
+ },
+ {
+  "codepoint": "26A1",
+  "char": "⚡",
+  "svg": "apps/web/src/brand/glyphs/26A1.svg",
+  "layers": 3
+ },
+ {
+  "codepoint": "2604",
+  "char": "☄",
+  "svg": "apps/web/src/brand/glyphs/2604.svg",
+  "layers": 5
+ },
+ {
+  "codepoint": "1F4A5",
+  "char": "💥",
+  "svg": "apps/web/src/brand/glyphs/1F4A5.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "2728",
+  "char": "✨",
+  "svg": "apps/web/src/brand/glyphs/2728.svg",
+  "layers": 7
+ },
+ {
+  "codepoint": "2B50",
+  "char": "⭐",
+  "svg": "apps/web/src/brand/glyphs/2B50.svg",
+  "layers": 3
+ },
+ {
+  "codepoint": "1F3C6",
+  "char": "🏆",
+  "svg": "apps/web/src/brand/glyphs/1F3C6.svg",
+  "layers": 8
+ },
+ {
+  "codepoint": "1F451",
+  "char": "👑",
+  "svg": "apps/web/src/brand/glyphs/1F451.svg",
+  "layers": 7
+ },
+ {
+  "codepoint": "1F947",
+  "char": "🥇",
+  "svg": "apps/web/src/brand/glyphs/1F947.svg",
+  "layers": 7
+ },
+ {
+  "codepoint": "1F948",
+  "char": "🥈",
+  "svg": "apps/web/src/brand/glyphs/1F948.svg",
+  "layers": 8
+ },
+ {
+  "codepoint": "1F949",
+  "char": "🥉",
+  "svg": "apps/web/src/brand/glyphs/1F949.svg",
+  "layers": 9
+ },
+ {
+  "codepoint": "1F3C5",
+  "char": "🏅",
+  "svg": "apps/web/src/brand/glyphs/1F3C5.svg",
+  "layers": 7
+ },
+ {
+  "codepoint": "1F3AF",
+  "char": "🎯",
+  "svg": "apps/web/src/brand/glyphs/1F3AF.svg",
+  "layers": 7
+ },
+ {
+  "codepoint": "1F3C1",
+  "char": "🏁",
+  "svg": "apps/web/src/brand/glyphs/1F3C1.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F389",
+  "char": "🎉",
+  "svg": "apps/web/src/brand/glyphs/1F389.svg",
+  "layers": 5
+ },
+ {
+  "codepoint": "1F381",
+  "char": "🎁",
+  "svg": "apps/web/src/brand/glyphs/1F381.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F465",
+  "char": "👥",
+  "svg": "apps/web/src/brand/glyphs/1F465.svg",
+  "layers": 5
+ },
+ {
+  "codepoint": "1F981",
+  "char": "🦁",
+  "svg": "apps/web/src/brand/glyphs/1F981.svg",
+  "layers": 10
+ },
+ {
+  "codepoint": "1F42F",
+  "char": "🐯",
+  "svg": "apps/web/src/brand/glyphs/1F42F.svg",
+  "layers": 9
+ },
+ {
+  "codepoint": "1F64B",
+  "char": "🙋",
+  "svg": "apps/web/src/brand/glyphs/1F64B.svg",
+  "layers": 11
+ },
+ {
+  "codepoint": "1F64C",
+  "char": "🙌",
+  "svg": "apps/web/src/brand/glyphs/1F64C.svg",
+  "layers": 11
+ },
+ {
+  "codepoint": "1F44B",
+  "char": "👋",
+  "svg": "apps/web/src/brand/glyphs/1F44B.svg",
+  "layers": 12
+ },
+ {
+  "codepoint": "1F4AA",
+  "char": "💪",
+  "svg": "apps/web/src/brand/glyphs/1F4AA.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "270D",
+  "char": "✍",
+  "svg": "apps/web/src/brand/glyphs/270D.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F91D",
+  "char": "🤝",
+  "svg": "apps/web/src/brand/glyphs/1F91D.svg",
+  "layers": 5
+ },
+ {
+  "codepoint": "1F635",
+  "char": "😵",
+  "svg": "apps/web/src/brand/glyphs/1F635.svg",
+  "layers": 7
+ },
+ {
+  "codepoint": "1F605",
+  "char": "😅",
+  "svg": "apps/web/src/brand/glyphs/1F605.svg",
+  "layers": 10
+ },
+ {
+  "codepoint": "1F914",
+  "char": "🤔",
+  "svg": "apps/web/src/brand/glyphs/1F914.svg",
+  "layers": 11
+ },
+ {
+  "codepoint": "1F92B",
+  "char": "🤫",
+  "svg": "apps/web/src/brand/glyphs/1F92B.svg",
+  "layers": 11
+ },
+ {
+  "codepoint": "1F440",
+  "char": "👀",
+  "svg": "apps/web/src/brand/glyphs/1F440.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F480",
+  "char": "💀",
+  "svg": "apps/web/src/brand/glyphs/1F480.svg",
+  "layers": 5
+ },
+ {
+  "codepoint": "1F511",
+  "char": "🔑",
+  "svg": "apps/web/src/brand/glyphs/1F511.svg",
+  "layers": 5
+ },
+ {
+  "codepoint": "1F512",
+  "char": "🔒",
+  "svg": "apps/web/src/brand/glyphs/1F512.svg",
+  "layers": 8
+ },
+ {
+  "codepoint": "1F513",
+  "char": "🔓",
+  "svg": "apps/web/src/brand/glyphs/1F513.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F4E6",
+  "char": "📦",
+  "svg": "apps/web/src/brand/glyphs/1F4E6.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F5C2",
+  "char": "🗂",
+  "svg": "apps/web/src/brand/glyphs/1F5C2.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F4CB",
+  "char": "📋",
+  "svg": "apps/web/src/brand/glyphs/1F4CB.svg",
+  "layers": 7
+ },
+ {
+  "codepoint": "1F3F7",
+  "char": "🏷",
+  "svg": "apps/web/src/brand/glyphs/1F3F7.svg",
+  "layers": 3
+ },
+ {
+  "codepoint": "1F9F0",
+  "char": "🧰",
+  "svg": "apps/web/src/brand/glyphs/1F9F0.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F6E0",
+  "char": "🛠",
+  "svg": "apps/web/src/brand/glyphs/1F6E0.svg",
+  "layers": 5
+ },
+ {
+  "codepoint": "2699",
+  "char": "⚙",
+  "svg": "apps/web/src/brand/glyphs/2699.svg",
+  "layers": 3
+ },
+ {
+  "codepoint": "1F4AC",
+  "char": "💬",
+  "svg": "apps/web/src/brand/glyphs/1F4AC.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F5F3",
+  "char": "🗳",
+  "svg": "apps/web/src/brand/glyphs/1F5F3.svg",
+  "layers": 7
+ },
+ {
+  "codepoint": "2753",
+  "char": "❓",
+  "svg": "apps/web/src/brand/glyphs/2753.svg",
+  "layers": 3
+ },
+ {
+  "codepoint": "1F4A1",
+  "char": "💡",
+  "svg": "apps/web/src/brand/glyphs/1F4A1.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F4D6",
+  "char": "📖",
+  "svg": "apps/web/src/brand/glyphs/1F4D6.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F393",
+  "char": "🎓",
+  "svg": "apps/web/src/brand/glyphs/1F393.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "26A0",
+  "char": "⚠",
+  "svg": "apps/web/src/brand/glyphs/26A0.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F4E8",
+  "char": "📨",
+  "svg": "apps/web/src/brand/glyphs/1F4E8.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F4ED",
+  "char": "📭",
+  "svg": "apps/web/src/brand/glyphs/1F4ED.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F6AA",
+  "char": "🚪",
+  "svg": "apps/web/src/brand/glyphs/1F6AA.svg",
+  "layers": 5
+ },
+ {
+  "codepoint": "1F4FA",
+  "char": "📺",
+  "svg": "apps/web/src/brand/glyphs/1F4FA.svg",
+  "layers": 8
+ },
+ {
+  "codepoint": "1F5A5",
+  "char": "🖥",
+  "svg": "apps/web/src/brand/glyphs/1F5A5.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F4F1",
+  "char": "📱",
+  "svg": "apps/web/src/brand/glyphs/1F4F1.svg",
+  "layers": 5
+ },
+ {
+  "codepoint": "1F4F5",
+  "char": "📵",
+  "svg": "apps/web/src/brand/glyphs/1F4F5.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F4F7",
+  "char": "📷",
+  "svg": "apps/web/src/brand/glyphs/1F4F7.svg",
+  "layers": 7
+ },
+ {
+  "codepoint": "1F3AE",
+  "char": "🎮",
+  "svg": "apps/web/src/brand/glyphs/1F3AE.svg",
+  "layers": 7
+ },
+ {
+  "codepoint": "1F399",
+  "char": "🎙",
+  "svg": "apps/web/src/brand/glyphs/1F399.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F50A",
+  "char": "🔊",
+  "svg": "apps/web/src/brand/glyphs/1F50A.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F507",
+  "char": "🔇",
+  "svg": "apps/web/src/brand/glyphs/1F507.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F4E1",
+  "char": "📡",
+  "svg": "apps/web/src/brand/glyphs/1F4E1.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F534",
+  "char": "🔴",
+  "svg": "apps/web/src/brand/glyphs/1F534.svg",
+  "layers": 3
+ },
+ {
+  "codepoint": "1F535",
+  "char": "🔵",
+  "svg": "apps/web/src/brand/glyphs/1F535.svg",
+  "layers": 3
+ },
+ {
+  "codepoint": "1F7E2",
+  "char": "🟢",
+  "svg": "apps/web/src/brand/glyphs/1F7E2.svg",
+  "layers": 3
+ },
+ {
+  "codepoint": "1F7E1",
+  "char": "🟡",
+  "svg": "apps/web/src/brand/glyphs/1F7E1.svg",
+  "layers": 3
+ },
+ {
+  "codepoint": "1F3AC",
+  "char": "🎬",
+  "svg": "apps/web/src/brand/glyphs/1F3AC.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "2694",
+  "char": "⚔",
+  "svg": "apps/web/src/brand/glyphs/2694.svg",
+  "layers": 5
+ },
+ {
+  "codepoint": "1F3F0",
+  "char": "🏰",
+  "svg": "apps/web/src/brand/glyphs/1F3F0.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "26D3",
+  "char": "⛓",
+  "svg": "apps/web/src/brand/glyphs/26D3.svg",
+  "layers": 5
+ },
+ {
+  "codepoint": "1F4CA",
+  "char": "📊",
+  "svg": "apps/web/src/brand/glyphs/1F4CA.svg",
+  "layers": 5
+ },
+ {
+  "codepoint": "1F4C8",
+  "char": "📈",
+  "svg": "apps/web/src/brand/glyphs/1F4C8.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F4B8",
+  "char": "💸",
+  "svg": "apps/web/src/brand/glyphs/1F4B8.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F4A3",
+  "char": "💣",
+  "svg": "apps/web/src/brand/glyphs/1F4A3.svg",
+  "layers": 7
+ },
+ {
+  "codepoint": "1F9EA",
+  "char": "🧪",
+  "svg": "apps/web/src/brand/glyphs/1F9EA.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F3B2",
+  "char": "🎲",
+  "svg": "apps/web/src/brand/glyphs/1F3B2.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F9E9",
+  "char": "🧩",
+  "svg": "apps/web/src/brand/glyphs/1F9E9.svg",
+  "layers": 3
+ },
+ {
+  "codepoint": "1F3AD",
+  "char": "🎭",
+  "svg": "apps/web/src/brand/glyphs/1F3AD.svg",
+  "layers": 7
+ },
+ {
+  "codepoint": "2764",
+  "char": "❤",
+  "svg": "apps/web/src/brand/glyphs/2764.svg",
+  "layers": 3
+ },
+ {
+  "codepoint": "1F680",
+  "char": "🚀",
+  "svg": "apps/web/src/brand/glyphs/1F680.svg",
+  "layers": 5
+ },
+ {
+  "codepoint": "1F3E0",
+  "char": "🏠",
+  "svg": "apps/web/src/brand/glyphs/1F3E0.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F6CB",
+  "char": "🛋",
+  "svg": "apps/web/src/brand/glyphs/1F6CB.svg",
+  "layers": 5
+ },
+ {
+  "codepoint": "1F3FA",
+  "char": "🏺",
+  "svg": "apps/web/src/brand/glyphs/1F3FA.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F5FA",
+  "char": "🗺",
+  "svg": "apps/web/src/brand/glyphs/1F5FA.svg",
+  "layers": 5
+ },
+ {
+  "codepoint": "1F30D",
+  "char": "🌍",
+  "svg": "apps/web/src/brand/glyphs/1F30D.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "26BD",
+  "char": "⚽",
+  "svg": "apps/web/src/brand/glyphs/26BD.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F697",
+  "char": "🚗",
+  "svg": "apps/web/src/brand/glyphs/1F697.svg",
+  "layers": 7
+ },
+ {
+  "codepoint": "1F6A9",
+  "char": "🚩",
+  "svg": "apps/web/src/brand/glyphs/1F6A9.svg",
+  "layers": 5
+ },
+ {
+  "codepoint": "1F45C",
+  "char": "👜",
+  "svg": "apps/web/src/brand/glyphs/1F45C.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F50D",
+  "char": "🔍",
+  "svg": "apps/web/src/brand/glyphs/1F50D.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F50E",
+  "char": "🔎",
+  "svg": "apps/web/src/brand/glyphs/1F50E.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F54C",
+  "char": "🕌",
+  "svg": "apps/web/src/brand/glyphs/1F54C.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F4DC",
+  "char": "📜",
+  "svg": "apps/web/src/brand/glyphs/1F4DC.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F524",
+  "char": "🔤",
+  "svg": "apps/web/src/brand/glyphs/1F524.svg",
+  "layers": 4
+ },
+ {
+  "codepoint": "1F4C5",
+  "char": "📅",
+  "svg": "apps/web/src/brand/glyphs/1F4C5.svg",
+  "layers": 6
+ },
+ {
+  "codepoint": "1F5D7",
+  "char": "🗗",
+  "svg": "apps/web/src/brand/glyphs/1F5D7.svg",
+  "layers": 5
+ },
+ {
+  "codepoint": "E000",
+  "char": "",
+  "svg": "apps/web/src/brand/glyphs/E000.svg",
+  "layers": 9
+ },
+ {
+  "codepoint": "E001",
+  "char": "",
+  "svg": "apps/web/src/brand/glyphs/E001.svg",
+  "layers": 5
+ }
+]
