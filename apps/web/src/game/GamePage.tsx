@@ -1,4 +1,3 @@
-import { BrandTile } from '@/brand/Mascot';
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router';
 import { play, resumeAudioIfNeeded, unlockAudio } from './fx/sound';
@@ -61,7 +60,7 @@ export function GamePage() {
   if (resuming) {
     screen = (
       <div className="flex min-h-[60dvh] flex-col items-center justify-center gap-3.5">
-        <BrandTile className="text-5xl" />
+        <div className="size-11 animate-spin rounded-full border-4 border-q-line border-t-q-gold" />
         <div className="text-sm text-white/50">جاري استرجاع الغرفة...</div>
       </div>
     );

@@ -1,4 +1,3 @@
-import { Mascot } from '@/brand/Mascot';
 import { canPick, cellKey, POINTS, type RoomView } from '@quiz/shared';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -108,7 +107,7 @@ export function WaitingForPick({ view }: { view: RoomView }) {
     <div className="animate-fade-up">
       <Scorebar view={view} highlightTurn />
       <div className="px-5 py-10 text-center">
-        <Mascot mood="think" className="mb-3 text-6xl" />
+        <div className="mb-3 text-5xl">⏳</div>
         <p className="text-sm leading-loose text-white/50">
           دور <span className="font-bold text-q-gold">{teamName(view, view.turn)}</span> في اختيار السؤال
           <br />
