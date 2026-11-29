@@ -1,7 +1,7 @@
 // «فردي»: every player on their own. One component per step, all fed by the solo room view.
 // Swap / flip / reverse work like the streamer's swap on the stream: tap it, then pick the player from the list under it.
 import { cellKey, LIST_BONUS, LIST_MAX_TEXT, POINTS, type Action, type SoloRow, type SoloView } from '@quiz/shared';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Kbd } from '@/lib/hotkeys';
 import { shareInvite } from '@/lib/native';
@@ -12,6 +12,7 @@ import { LetterGrid } from '@/kick/ListParts';
 import { send } from '../connection';
 import { Confetti } from '../fx/Confetti';
 import { play } from '../fx/sound';
+import { BrandIcon, type BrandIconName } from '@/brand/BrandIcon';
 import { actionInfo, actionLabel, Countdown, QuestionImage, Steps, WaitDots } from '../ui';
 import { CategoryPicker, ListPicker } from './LobbyScreen';
 
@@ -203,7 +204,7 @@ function SoloBoard({ view }: { view: SoloView }) {
                           pending === key && 'animate-pulse',
                         )}
                       >
-                        {used ? '✅' : pts}
+                        {used ? <BrandIcon name="correct" /> : pts}
                       </button>
                     </td>
                   );
@@ -255,6 +256,13 @@ function outcomeText(view: SoloView, row: SoloRow): string {
   }
 }
 
+/** The game's icon for what happened to a player in the result. */
+const OUTCOME_ICON: Record<SoloRow['outcome'], BrandIconName> = {
+  'answer-right': 'correct', 'answer-wrong': 'wrong', idle: 'time', robbed: 'swapped', reversed: 'reverse',
+  'flipped-right': 'flip', 'flipped-wrong': 'flip', 'swap-win': 'swap', 'swap-lose': 'swap', 'reverse-win': 'reverse',
+  'reverse-lose': 'reverse', flip: 'flip', void: 'wrong', list: 'points',
+};
+
 function ResultList({ view }: { view: SoloView }) {
   const rows = view.result!.rows;
   const order = [...view.players].sort((a, b) => (rows[b.id]?.delta ?? 0) - (rows[a.id]?.delta ?? 0));
@@ -265,6 +273,7 @@ function ResultList({ view }: { view: SoloView }) {
         if (!r) return null;
         return (
           <div key={p.id} className={cn('flex items-center gap-2 rounded-xl border px-3 py-2', p.id === view.you ? 'border-q-gold/50 bg-q-gold/6' : 'border-q-line bg-q-bg/50')}>
+            <BrandIcon name={OUTCOME_ICON[r.outcome]} size={28} className="align-middle" />
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm font-black">{p.name}</div>
               <div className="text-[11px] leading-snug text-white/60">{outcomeText(view, r)}</div>
@@ -342,7 +351,7 @@ function SoloQuestion({ view, deadline }: { view: SoloView; deadline: number | n
     }
     return i === view.myAnswer ? 'border-q-blue bg-q-blue/10' : 'border-q-line';
   };
-  const choiceBtn = (action: Action, cls: string, icon: string, title: string, desc: string, k: string) => (
+  const choiceBtn = (action: Action, cls: string, icon: ReactNode, title: string, desc: string, k: string) => (
     <button
       type="button"
       data-hotkey={action === 'answer' ? 'answer' : action === 'reverse' ? 'reverse' : 'swap'}
@@ -381,8 +390,8 @@ function SoloQuestion({ view, deadline }: { view: SoloView; deadline: number | n
             </div>
             <div className={cn('mb-2.5 grid gap-2.5', view.variant === 'triple' ? 'grid-cols-3' : 'grid-cols-2')}>
               {choiceBtn('steal', 'from-q-red to-[#c0392b]', lbl.icon, lbl.short, view.variant === 'flip' ? 'اقلب جواب لاعب' : 'خذ جواب لاعب', 'S')}
-              {choiceBtn('answer', 'from-q-green to-[#1e8449]', '✅', 'جاوب', 'أجاوب بنفسي', 'A')}
-              {view.variant === 'triple' && choiceBtn('reverse', 'from-q-purple to-[#6c3483]', '↩️', 'اعكس', 'صح = ينقص منك، غلط = يزيد لك', 'D')}
+              {choiceBtn('answer', 'from-q-green to-[#1e8449]', <BrandIcon name="answer" />, 'جاوب', 'أجاوب بنفسي', 'A')}
+              {view.variant === 'triple' && choiceBtn('reverse', 'from-q-purple to-[#6c3483]', <BrandIcon name="reverse" />, 'اعكس', 'صح = ينقص منك، غلط = يزيد لك', 'D')}
             </div>
             {choosing && (
               <div className="q-card mb-2.5 motion-safe:animate-fade-up">
@@ -648,7 +657,7 @@ function SoloFinal({ view, onPlayAgain }: { view: SoloView; onPlayAgain: () => v
   return (
     <div className="animate-fade-up px-4 py-9 text-center">
       {!tie && <Confetti big />}
-      <div className="mb-3 animate-trophy text-7xl">{tie ? '🤝' : '🏆'}</div>
+      <div className="mb-3 animate-trophy text-7xl"><BrandIcon name={tie ? 'draw' : 'win'} full size="1.4em" /></div>
       <div className="mb-6 text-[26px] font-black text-q-gold">{tie ? 'تعادل على المركز الأول!' : `${top?.name} الفائز!`}</div>
       <div className="mx-auto mb-6 grid max-w-md gap-2">
         {rows.map((p, i) => (
@@ -660,7 +669,7 @@ function SoloFinal({ view, onPlayAgain }: { view: SoloView; onPlayAgain: () => v
         ))}
       </div>
       <button type="button" data-hotkey="go" className="q-btn-gold" onClick={onPlayAgain}>
-        🔄 العب مرة ثانية
+        <BrandIcon name="swap" /> العب مرة ثانية
         <Kbd k="Enter" />
       </button>
     </div>

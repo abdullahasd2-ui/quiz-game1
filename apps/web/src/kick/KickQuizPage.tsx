@@ -1,4 +1,5 @@
 import './stream.css';
+import { BrandIcon } from '@/brand/BrandIcon';
 import {
   chatMessage,
   kickPlayer,
@@ -729,7 +730,7 @@ export function KickQuizPage() {
                   href="/kick/duel"
                   className="group flex items-center gap-3 rounded-2xl border-2 border-white/15 bg-linear-to-l from-sky-600/30 via-q-panel to-rose-600/30 p-3 shadow-[0_10px_30px_-12px_rgba(168,85,247,0.7)] transition-transform hover:-translate-y-0.5"
                 >
-                  <span className="text-4xl transition-transform group-hover:scale-110">⚔️</span>
+                  <span className="text-4xl transition-transform group-hover:scale-110"><BrandIcon name="challenge" full size="1.2em" /></span>
                   <span className="flex-1 text-start leading-tight">
                     <span className="block text-lg font-black text-white">
                       تحدي القنوات <span className="ms-1 rounded-full bg-q-gold px-1.5 text-[10px] text-black">جديد</span>

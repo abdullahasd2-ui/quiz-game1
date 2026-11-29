@@ -3,6 +3,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { serverUrl } from '@/lib/server';
 import { cn } from '@/lib/utils';
+import { BrandIcon, type BrandIconName } from '@/brand/BrandIcon';
 import { send } from '../connection';
 import { Modal, Steps } from '../ui';
 import { CreativeBadge, HotBadge, usePopular } from '../popular';
@@ -23,9 +24,9 @@ const MODE_LOOK: Record<Variant, { from: string; to: string; ring: string; text:
     tag: 'الكلاسيكي',
     emblem: (
       <span className="relative inline-flex h-12 w-20 items-center justify-center">
-        <span className="absolute start-1 grid size-9 place-items-center rounded-lg bg-q-gold text-lg text-black shadow-lg motion-safe:animate-[float-y_2.4s_ease-in-out_infinite]">✅</span>
+        <span className="absolute start-1 grid size-9 place-items-center rounded-lg bg-q-gold text-lg text-black shadow-lg motion-safe:animate-[float-y_2.4s_ease-in-out_infinite]"><BrandIcon name="answer" /></span>
         <span className="absolute end-1 grid size-9 place-items-center rounded-lg bg-q-cyan text-lg text-black shadow-lg motion-safe:animate-[float-y_2.4s_ease-in-out_1.2s_infinite]">؟</span>
-        <span className="relative z-10 text-xl drop-shadow">🔄</span>
+        <span className="relative z-10 text-xl drop-shadow"><BrandIcon name="swap" size="1.4em" /></span>
       </span>
     ),
   },
@@ -38,7 +39,7 @@ const MODE_LOOK: Record<Variant, { from: string; to: string; ring: string; text:
     emblem: (
       <span className="inline-flex h-12 items-center gap-1.5 text-2xl font-black">
         <span className="text-q-green">+</span>
-        <span className="motion-safe:animate-[orbit_3s_linear_infinite]">🔀</span>
+        <span className="motion-safe:animate-[orbit_3s_linear_infinite]"><BrandIcon name="flip" size="1.4em" /></span>
         <span className="text-q-red">−</span>
       </span>
     ),
@@ -51,9 +52,9 @@ const MODE_LOOK: Record<Variant, { from: string; to: string; ring: string; text:
     tag: 'ثلاث خيارات',
     emblem: (
       <span className="inline-flex h-12 items-center gap-1 text-xl">
-        {['✅', '🔄', '↩️'].map((e, i) => (
+        {(['answer', 'swap', 'reverse'] as const).map((e, i) => (
           <span key={e} className="grid size-8 place-items-center rounded-full bg-white/10 motion-safe:animate-[float-y_2.2s_ease-in-out_infinite]" style={{ animationDelay: `${i * 0.3}s` }}>
-            {e}
+            <BrandIcon name={e} />
           </span>
         ))}
       </span>
@@ -67,11 +68,11 @@ const MODE_LOOK: Record<Variant, { from: string; to: string; ring: string; text:
     tag: 'كتابة سريعة',
     emblem: (
       <span className="inline-flex h-12 items-center gap-1.5">
-        <span className="q-display text-3xl text-q-pink motion-safe:animate-[float-y_1.8s_ease-in-out_infinite]">⏱️</span>
+        <span className="q-display text-3xl text-q-pink motion-safe:animate-[float-y_1.8s_ease-in-out_infinite]"><BrandIcon name="time" size="1.2em" /></span>
         <span className="flex flex-col gap-1">
           {['دول', 'لاعبين', 'أكلات'].map((w, i) => (
             <span key={w} className="rounded-md bg-white/10 px-1.5 text-[10px] font-black text-white/80 motion-safe:animate-[fade-up_0.6s_ease_both]" style={{ animationDelay: `${i * 0.25}s` }}>
-              ✅ {w}
+              <BrandIcon name="correct" size="1.2em" /> {w}
             </span>
           ))}
         </span>
@@ -88,7 +89,7 @@ const MODE_LOOK: Record<Variant, { from: string; to: string; ring: string; text:
       <span className="inline-flex h-12 items-end gap-1">
         {[0, 1, 2].map((i) => (
           <span key={i} className={cn('grid size-8 place-items-center rounded-md border border-q-gold/40 bg-[#3a2810] text-base', i === 1 && 'motion-safe:animate-[float-y_1.6s_ease-in-out_infinite]')}>
-            {i === 1 ? '🔑' : '📦'}
+            <BrandIcon name="hide" size="1.5em" className={i === 1 ? undefined : 'opacity-60'} />
           </span>
         ))}
       </span>
@@ -96,7 +97,8 @@ const MODE_LOOK: Record<Variant, { from: string; to: string; ring: string; text:
   },
 };
 
-const MODE_ICON: Record<Variant, string> = { swap: '🔄', flip: '🔀', triple: '↩️', hide: '📦', list: '⏱️' };
+const MODE_ICON_NAME: Record<Variant, BrandIconName> = { swap: 'swap', flip: 'flip', triple: 'reverse', hide: 'hide', list: 'time' };
+const MODE_ICON = Object.fromEntries(Object.entries(MODE_ICON_NAME).map(([k, n]) => [k, <BrandIcon key={k} name={n} />])) as Record<Variant, ReactNode>;
 
 const MODES: { id: Variant; title: string; desc: string }[] = [
   { id: 'swap', title: 'جاوب أو بادل', desc: 'بادل جواب الخصم: إذا جوابه صح تاخذ دبل، وإذا جوابه غلط تنقص نقاطك' },
