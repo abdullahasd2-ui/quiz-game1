@@ -123,6 +123,9 @@ function QuestionCard({ s, now, big }: { s: DuelState; now: number; big: boolean
   const left = sec(r.endsAt - now);
   const frac = Math.max(0, Math.min(1, (r.endsAt - now) / s.settings.answerMs));
   const asking = s.settings.mode === 'chain' ? r.turn : null;
+  const picUrl = res && q.revealUrl ? q.revealUrl : q.imageUrl;
+  const pic = picUrl ? <QuestionImage url={picUrl} type={(q.type ?? 'image') as QuestionType} revealed={Boolean(res)} large={big} /> : null;
+  const side = big && Boolean(picUrl) && q.type !== 'text';
   return (
     <div key={`${s.session}:${s.rounds}:${s.phase === 'result'}`} className={cn('rounded-3xl border-2 p-4 backdrop-blur motion-safe:animate-fx-zoom', FRAME[s.settings.mode], big && 'p-6')}>
       <div className="mb-2 flex items-center justify-between gap-2">
@@ -142,23 +145,30 @@ function QuestionCard({ s, now, big }: { s: DuelState; now: number; big: boolean
         </div>
       )}
       {/* At the result: the blur clears and «zoom» / «reveal» questions swap to the full picture. */}
-      {(q.imageUrl || (res && q.revealUrl)) && <QuestionImage url={res && q.revealUrl ? q.revealUrl : q.imageUrl!} type={(q.type ?? 'image') as QuestionType} revealed={Boolean(res)} large={big} />}
-      <div className={cn('mb-3 text-center font-black leading-snug', big ? 'text-5xl' : 'text-xl')}>{q.text}</div>
+      {/* On the broadcast screen a picture sits beside the question and its options (not above them), so the options
+          stay on screen under the castle; on the host page it stays above. */}
+      <div className={cn(side && 'grid grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] items-center gap-5')}>
+      {!side && pic}
+      <div className="min-w-0">
+      <div className={cn('mb-3 text-center font-black leading-snug', big ? (side ? 'text-4xl' : 'text-5xl') : 'text-xl')}>{q.text}</div>
       <div className="grid grid-cols-2 gap-2">
         {q.options.map((o, i) => (
           <div
             key={i}
             className={cn(
               'flex items-center gap-2 rounded-2xl border-2 px-3 py-2 font-black',
-              big ? 'text-3xl' : 'text-base',
+              big ? (side ? 'text-2xl' : 'text-3xl') : 'text-base',
               res ? (i === q.correctIndex ? 'border-q-green bg-q-green/20' : 'border-white/10 opacity-50') : 'border-white/15 bg-white/5',
             )}
           >
-            <span className={cn('grid shrink-0 place-items-center rounded-xl bg-linear-to-br from-q-orange to-q-gold text-black', big ? 'size-12' : 'size-7 text-sm')}>{i + 1}</span>
+            <span className={cn('grid shrink-0 place-items-center rounded-xl bg-linear-to-br from-q-orange to-q-gold text-black', big ? (side ? 'size-10' : 'size-12') : 'size-7 text-sm')}>{i + 1}</span>
             <span className={big ? 'truncate' : 'min-w-0 leading-snug'}>{o}</span>
             {res && i === q.correctIndex && <span className="ms-auto"><BrandIcon name="correct" /></span>}
           </div>
         ))}
+      </div>
+      </div>
+      {side && pic}
       </div>
       {res && (
         <div className="mt-3 grid grid-cols-2 gap-2">
