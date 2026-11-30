@@ -201,6 +201,7 @@ export function KickQuizPage() {
   const [status, setStatus] = useState<KickStatus>({ state: 'connecting' });
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
+  const picking = useRef(false);
   /** «حروف»: questions left per letter, for the letter grid on the board. */
   const [letterCounts, setLetterCounts] = useState<Record<string, number> | null>(null);
   /** «عدّها» board: the streamer picked «حروف» and is now choosing a letter. */
@@ -494,7 +495,9 @@ export function KickQuizPage() {
 
   async function pick(category: number, points: number) {
     const cur = ref.current;
-    if (!cur || busy || cur.phase !== 'board' || !cur.board?.some((c) => c.id === category) || cur.used.includes(`${category}:${points}`)) return;
+    // The ref stops a second pick (a double click, or the broadcast and this page at once) before `busy` re-renders.
+    if (!cur || busy || picking.current || cur.phase !== 'board' || !cur.board?.some((c) => c.id === category) || cur.used.includes(`${category}:${points}`)) return;
+    picking.current = true;
     setBusy(true);
     try {
       const question = await fetchQuestion(category, points);
@@ -503,6 +506,7 @@ export function KickQuizPage() {
     } catch (e) {
       setError(e instanceof Error ? e.message : 'خطأ');
     } finally {
+      picking.current = false;
       setBusy(false);
     }
   }
@@ -944,9 +948,9 @@ export function KickQuizPage() {
 
           {state.phase === 'board' && state.variant !== 'hide' && state.variant !== 'list' && !state.pack && (
             <div>
-              <div className="mb-1 text-center text-lg font-black">{busy ? 'جاري جلب السؤال...' : 'اختر السؤال من شاشة البث'}</div>
-              <div className="mb-3 text-center text-xs text-white/50">اللوحة هنا للعرض فقط — الضغط على الخانات من شاشة البث</div>
-              <BoardGrid board={state.board ?? []} used={state.used} />
+              <div className="mb-1 text-center text-lg font-black">{busy ? 'جاري جلب السؤال...' : 'اختر السؤال'}</div>
+              <div className="mb-3 text-center text-xs text-white/50">اضغط على الخانة هنا أو في شاشة البث، والاثنين يفتحون نفس السؤال.</div>
+              <BoardGrid board={state.board ?? []} used={state.used} disabled={busy} onPick={(category, points) => void pick(category, points)} />
               <button type="button" className="mt-3 w-full text-xs text-white/50 underline" onClick={() => set(finish(state))}>إنهاء اللعبة وعرض الفائز</button>
             </div>
           )}
