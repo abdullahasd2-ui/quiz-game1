@@ -269,7 +269,7 @@ export function KickQuizScreen() {
             <div className="py-2 text-center">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <span className="kq-tag">{q.points} نقطة{iconize(q.categoryName ? ` · ${q.categoryName}` : '')}</span>
-                {left !== null && <TimerRing left={left} total={Math.round(STREAM_CHOOSE_MS / 1000)} />}
+                {left !== null && <TimerRing left={left} total={Math.round(Math.max(STREAM_CHOOSE_MS, state.chooseMs ?? STREAM_CHOOSE_MS) / 1000)} />}
               </div>
               <QuestionImage url={q.imageUrl} type={q.type ?? 'text'} large />
               <AboutBadge q={q} big />

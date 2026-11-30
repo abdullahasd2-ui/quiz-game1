@@ -1,6 +1,6 @@
 // The shortcuts center of the streamer page. It only offers what the streamer can do at that moment:
 // setting up the game in the lobby, running it during play. Every item calls the page's own controls.
-import { STREAM_ANSWER_CHOICES, streamLabels, type PublicCategory, type StreamState, type StreamVariant } from '@quiz/shared';
+import { STREAM_ANSWER_CHOICES, STREAM_CHOOSE_CHOICES, streamLabels, type PublicCategory, type StreamState, type StreamVariant } from '@quiz/shared';
 import { toast } from 'sonner';
 import { toggleFullscreen } from '@/lib/hotkeys';
 import { QuickAccess, spotlight, type QaItem, type QaSection } from './QuickAccess';
@@ -33,6 +33,8 @@ export type StreamQuickProps = {
   toggleList: (id: string) => void;
   answerSec: number;
   setAnswerSec: (s: number) => void;
+  chooseSec: number;
+  setChooseSec: (s: number) => void;
   rounds: number;
   setRounds: (n: number) => void;
   beginGame: () => void;
@@ -111,6 +113,12 @@ export function StreamQuick(p: StreamQuickProps) {
       title: `⏱️ ${p.variant === 'hide' ? 'وقت التخمين' : 'وقت الإجابة'}`,
       items: STREAM_ANSWER_CHOICES.map<QaItem>((sec) => ({ id: `t-${sec}`, icon: '⏱️', title: `${sec} ثانية`, badge: p.answerSec === sec ? 'مختار' : undefined, stay: true, run: () => p.setAnswerSec(sec) })),
     });
+    if (p.variant !== 'hide' && p.variant !== 'list')
+      sections.push({
+        id: 'choose-time',
+        title: `⏱️ وقت اختيار «${streamLabels(p.variant).title}»`,
+        items: STREAM_CHOOSE_CHOICES.map<QaItem>((sec) => ({ id: `ct-${sec}`, icon: '⏱️', title: `${sec} ثانية`, keywords: 'وقت الاختيار', badge: p.chooseSec === sec ? 'مختار' : undefined, stay: true, run: () => p.setChooseSec(sec) })),
+      });
     if (!p.hasPack && (p.variant === 'hide' || p.variant === 'list')) {
       const counts = p.variant === 'hide' ? [5, 10, 15] : [5, 10, 15, 30];
       sections.push({
