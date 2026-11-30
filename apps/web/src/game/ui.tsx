@@ -185,26 +185,28 @@ export function QuestionImage({ url, type, revealed = false, large = false }: { 
   );
 }
 
-/** A question picture that tries again (twice) when it fails to load, then says so instead of leaving an empty box. */
+/**
+ * A question picture that tries again when it fails to load: our server once more, then (for a picture still linked
+ * to another site) straight from that site, since it may refuse our server but not the viewer. After that it says so
+ * instead of leaving an empty box.
+ */
 function PictureWithRetry({ url, className }: { url: string; className: string }) {
   const [tries, setTries] = useState(0);
-  const [failed, setFailed] = useState(false);
-  if (failed)
+  const src = imageSrc(url);
+  const steps = [src, `${src}${src.includes('?') ? '&' : '?'}retry=1`, ...(/^https:\/\//.test(url) ? [url] : [])];
+  if (tries >= steps.length)
     return (
       <div className="px-3 py-6 text-center text-sm font-bold text-white/70">
         <BrandIcon name="warning" /> الصورة ما تحمّلت. جاوبوا من الخيارات، أو بلّغوا المشرف يرفعها من جديد.
       </div>
     );
-  const src = imageSrc(url);
   return (
     <img
-      src={tries ? `${src}${src.includes('?') ? '&' : '?'}retry=${tries}` : src}
+      src={steps[tries]}
       alt=""
+      referrerPolicy="no-referrer"
       className={className}
-      onError={() => {
-        if (tries >= 2) return setFailed(true);
-        window.setTimeout(() => setTries((t) => t + 1), 1500);
-      }}
+      onError={() => window.setTimeout(() => setTries((t) => t + 1), tries ? 300 : 1500)}
     />
   );
 }
