@@ -142,5 +142,8 @@ export function QuestionsPage() {
 
 function StatusBadge({ q }: { q: Question }) {
   if (q.imageUrl?.startsWith(LEGACY_DRAW_PREFIX)) return <Badge variant="destructive">يحتاج صورة</Badge>;
+  // The server copies outside pictures (imgur) to itself; one still linked outside could not be copied yet.
+  if ([q.imageUrl, q.revealUrl].some((u) => u && /^https?:\/\//.test(u)))
+    return <Badge variant="destructive" title="الصورة على موقع ثاني وما قدر السيرفر ياخذ نسخة منها. ارفعها من جديد عشان ما تختفي">صورة خارجية</Badge>;
   return q.active ? <Badge variant="secondary">مفعّل</Badge> : <Badge variant="outline">موقوف</Badge>;
 }
