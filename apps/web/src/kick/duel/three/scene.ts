@@ -52,6 +52,8 @@ const SKY_FRAG = /* glsl */ `
     gl_FragColor = vec4(c, 1.);
   }`;
 
+export type SceneQuality = 'high' | 'medium' | 'low';
+
 export class CastleScene {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
@@ -85,7 +87,9 @@ export class CastleScene {
   private last = performance.now();
   private readonly still: boolean;
   private readonly glowTex = softTexture(0.02);
+  /** Detail of the models and particles: «medium» keeps the full models, «low» the lighter ones. */
   private readonly quality: 'high' | 'low';
+  private dprMin = 1;
   private dpr = 1;
   private dprMax = 1;
   private mobile = false;
@@ -98,17 +102,21 @@ export class CastleScene {
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
-    opts: { quality: 'high' | 'low'; still?: boolean; victory?: boolean; onLost?: () => void },
+    opts: { quality: SceneQuality; still?: boolean; victory?: boolean; onLost?: () => void },
   ) {
-    this.quality = opts.quality;
+    // The streamer's choice (see DUEL_QUALITY_CHOICES): «high» everything; «medium» no bloom, lighter shadows and a lower
+    // resolution cap; «low» lighter models, no shadows, no multisampling and a resolution that may drop below 1.
+    const tier = opts.quality;
+    this.quality = tier === 'low' ? 'low' : 'high';
     this.still = Boolean(opts.still);
     // Always multisampled, and at the screen's real pixel density (a Retina iPad draws twice as many pixels), capped so a
     // 4K display does not melt the GPU. A frame-time governor then trims or restores resolution to hold the frame rate.
-    const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' }));
+    const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: tier !== 'low', alpha: false, powerPreference: 'high-performance' }));
     // Phones and tablets (iPad included) have far less GPU memory than a desktop: Safari kills the WebGL context
     // (a white canvas) if the scene asks for too much. On them: no bloom pass, a smaller shadow map, and a lower cap.
     this.mobile = matchMedia('(pointer: coarse)').matches || /iPad|iPhone|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    this.dprMax = Math.min(window.devicePixelRatio || 1, this.mobile ? 1.6 : 2);
+    this.dprMax = Math.min(window.devicePixelRatio || 1, tier === 'low' ? 1 : tier === 'medium' ? 1.25 : this.mobile ? 1.6 : 2);
+    this.dprMin = tier === 'low' ? 0.6 : 1;
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       this.lost = true;
@@ -119,8 +127,8 @@ export class CastleScene {
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.3;
-    r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.enabled = tier !== 'low';
+    r.shadowMap.type = tier === 'high' ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
 
     const s = this.scene;
     s.fog = new THREE.FogExp2('#2a2160', 0.0068);
@@ -150,7 +158,7 @@ export class CastleScene {
     const moon = (this.moon = new THREE.DirectionalLight('#dfe6ff', 2.8));
     moon.position.set(-14, 26, 18);
     moon.castShadow = true;
-    moon.shadow.mapSize.setScalar(this.mobile ? 1024 : opts.quality === 'high' ? 4096 : 2048);
+    moon.shadow.mapSize.setScalar(this.mobile || tier === 'medium' ? 1024 : tier === 'high' ? 4096 : 512);
     const sc = moon.shadow.camera;
     sc.left = -22;
     sc.right = 22;
@@ -170,7 +178,7 @@ export class CastleScene {
     s.environmentIntensity = 0.6;
 
     // The two castles, turned a little toward each other. Blue stands on the right of the screen.
-    this.castles = { a: buildCastle(TEAM.a, opts.quality), b: buildCastle(TEAM.b, opts.quality) };
+    this.castles = { a: buildCastle(TEAM.a, this.quality), b: buildCastle(TEAM.b, this.quality) };
     this.castles.a.root.position.set(10.5, 0, 0);
     this.castles.a.root.rotation.y = -0.42;
     this.castles.b.root.position.set(-10.5, 0, 0);
@@ -178,7 +186,7 @@ export class CastleScene {
     s.add(this.castles.a.root, this.castles.b.root);
     this.env = new World(
       (['a', 'b'] as const).map((t) => ({ position: this.castles[t].root.position.clone(), rotY: this.castles[t].root.rotation.y })),
-      opts.quality,
+      this.quality,
     );
     s.add(this.env.group);
     this.torchLight = { a: new THREE.PointLight('#ff9a3c', 0, 10, 2), b: new THREE.PointLight('#ff9a3c', 0, 10, 2) };
@@ -189,9 +197,9 @@ export class CastleScene {
 
     // Particles.
     const soft = softTexture(0.15);
-    this.fire = new Particles(opts.quality === 'high' ? 1400 : 700, soft, { additive: true });
-    this.sparks = new Particles(opts.quality === 'high' ? 1200 : 600, softTexture(0.6), { additive: true });
-    this.smoke = new Particles(opts.quality === 'high' ? 700 : 350, soft);
+    this.fire = new Particles(tier === 'high' ? 1400 : tier === 'medium' ? 900 : 500, soft, { additive: true });
+    this.sparks = new Particles(tier === 'high' ? 1200 : tier === 'medium' ? 800 : 400, softTexture(0.6), { additive: true });
+    this.smoke = new Particles(tier === 'high' ? 700 : tier === 'medium' ? 450 : 250, soft);
     this.dust = new Particles(500, soft);
     s.add(this.smoke.points, this.dust.points, this.fire.points, this.sparks.points);
 
@@ -202,7 +210,7 @@ export class CastleScene {
     this.camera.position.set(0, 26, 60);
     this.loop = this.loop.bind(this);
     // Every texture filtered at the GPU's best anisotropy: stone joints and cobbles stay sharp at grazing angles.
-    const aniso = r.capabilities.getMaxAnisotropy();
+    const aniso = tier === 'low' ? 1 : tier === 'medium' ? Math.min(4, r.capabilities.getMaxAnisotropy()) : r.capabilities.getMaxAnisotropy();
     s.traverse((o) => {
       const mat = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
       for (const m of Array.isArray(mat) ? mat : mat ? [mat] : []) {
@@ -215,7 +223,7 @@ export class CastleScene {
         }
       }
     });
-    if (opts.quality === 'high' && !this.mobile) {
+    if (tier === 'high' && !this.mobile) {
       // Bloom: lanterns, windows, fire and the moon's glitter on the water bleed light the way a lens sees them.
       // Multisampled target, so the bloom path keeps clean edges too.
       const composer = new EffectComposer(r, new THREE.WebGLRenderTarget(1, 1, { samples: 4, type: THREE.HalfFloatType }));
@@ -328,7 +336,7 @@ export class CastleScene {
     this.govern += raw;
     if (this.govern > 2000) {
       this.govern = 0;
-      const next = this.frameAvg > 24 ? Math.max(1, this.dpr - 0.25) : this.frameAvg < 14 ? Math.min(this.dprMax, this.dpr + 0.25) : this.dpr;
+      const next = this.frameAvg > 24 ? Math.max(this.dprMin, this.dpr - 0.25) : this.frameAvg < 14 ? Math.min(this.dprMax, this.dpr + 0.25) : this.dpr;
       if (next !== this.dpr) {
         this.dpr = next;
         this.renderer.setPixelRatio(next);

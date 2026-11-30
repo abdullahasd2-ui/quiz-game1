@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DUEL_DEFAULTS, castleDamage, duelCaptain, teamSize, duelChat, duelDeal, duelFinish, duelPublicView, duelTick, duelTop, fazaGoal, newDuel, type DuelSettings, type DuelState, type DuelTeam } from './duel';
+import { DUEL_DEFAULTS, DUEL_QUALITY_CHOICES, castleDamage, duelQuality, duelCaptain, teamSize, duelChat, duelDeal, duelFinish, duelPublicView, duelTick, duelTop, fazaGoal, newDuel, type DuelSettings, type DuelState, type DuelTeam } from './duel';
 
 const Q = { text: 'ما هي عاصمة الإمارات؟', options: ['أبوظبي', 'دبي', 'الشارقة', 'العين'], correctIndex: 0, points: 300 };
 const start = (mode: DuelSettings['mode'], extra: Partial<DuelSettings> = {}) => newDuel({ a: 'falcon', b: 'tiger' }, { ...DUEL_DEFAULTS, mode, ...extra }, 's1');
@@ -162,5 +162,17 @@ describe('pictures on the broadcast', () => {
     expect(duelPublicView(s).round?.question.imageUrl).toBe('/u/teaser.webp');
     s = duelTick(s, s.round!.endsAt);
     expect(duelPublicView(s).round?.question.revealUrl).toBe('/u/full.webp');
+  });
+});
+
+describe('castle quality', () => {
+  it('is part of the settings the screen receives, and can change mid-game', () => {
+    const s = newDuel({ a: 'one', b: 'two' }, DUEL_DEFAULTS, 'q1', true);
+    expect(s.settings.castleQuality).toBeUndefined();
+    const low = duelQuality(s, 'low');
+    expect(low.settings.castleQuality).toBe('low');
+    expect(low.settings.castleHp).toBe(s.settings.castleHp);
+    expect(duelPublicView(duelQuality(low, 'flat')).settings.castleQuality).toBe('flat');
+    expect(DUEL_QUALITY_CHOICES.map((c) => c.id)).toEqual(['auto', 'high', 'medium', 'low', 'flat']);
   });
 });

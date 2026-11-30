@@ -33,7 +33,24 @@ export type DuelSettings = {
   fazaGoalPct: number;
   /** السلسلة: questions in the game (both teams together). */
   chainRounds: number;
+  /** القلعة: how the castle is drawn on the host page and the broadcast screen (absent in older games = «auto»). */
+  castleQuality?: CastleQuality;
 };
+
+/** «auto» picks by the device; «flat» skips 3D for the drawn castles, for computers where the 3D castle lags or never shows. */
+export type CastleQuality = 'auto' | 'high' | 'medium' | 'low' | 'flat';
+export const DUEL_QUALITY_CHOICES: { id: CastleQuality; label: string; hint: string }[] = [
+  { id: 'auto', label: 'تلقائي', hint: 'الجودة تتحدد حسب قوة الجهاز' },
+  { id: 'high', label: 'عالية', hint: 'كل التفاصيل والإضاءة والتوهج، للأجهزة القوية' },
+  { id: 'medium', label: 'متوسطة', hint: 'بدون توهج، والظلال أخف، والدقة أقل شوي' },
+  { id: 'low', label: 'منخفضة', hint: 'بدون ظلال، ونماذج أخف، والدقة تنزل إذا علّق الجهاز' },
+  { id: 'flat', label: 'رسوم بسيطة', hint: 'قلعة مرسومة بدون 3D، إذا القلعة ما طلعت أو علّقت' },
+];
+
+/** Changes how the castle is drawn, during the game too; the broadcast screen follows with the next sync. */
+export function duelQuality(s: DuelState, q: CastleQuality): DuelState {
+  return { ...s, settings: { ...s.settings, castleQuality: q } };
+}
 export const DUEL_DEFAULTS: DuelSettings = { mode: 'castle', answerMs: 20_000, castleHp: 100, fazaWins: 5, fazaGoalPct: 30, chainRounds: 10 };
 export const DUEL_ANSWER_CHOICES = [15, 20, 30, 45] as const;
 export const DUEL_HP_CHOICES = [60, 100, 150, 200] as const;

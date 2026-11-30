@@ -206,7 +206,8 @@ export function CastleWorld({ s, big }: { s: DuelState; big: boolean }) {
   }, []);
 
   const torches = (t: DuelTeam) => Math.min(5, Math.floor(((max - s.hp[t === 'a' ? 'b' : 'a']) / max) * 5.01));
-  const three = use3D();
+  const quality = s.settings.castleQuality ?? 'auto';
+  const three = use3D(quality);
   const h = big ? (three ? 'h-[min(52vh,520px)]' : 'h-[min(46vh,440px)]') : 'h-56 sm:h-64';
   const now = Date.now();
   if (three) {
@@ -215,6 +216,7 @@ export function CastleWorld({ s, big }: { s: DuelState; big: boolean }) {
       <div className={cn('duel-stage border border-white/10 bg-[#0b0a26]', h)}>
         <Castle3D
           big={big}
+          quality={quality}
           input={{
             hp: s.hp,
             max,
