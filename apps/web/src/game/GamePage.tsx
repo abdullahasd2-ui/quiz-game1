@@ -6,6 +6,7 @@ import { SoundToggle } from './fx/SoundToggle';
 import { Intro } from './fx/Intro';
 import { StreamerLink } from './fx/StreamerLink';
 import { isNative } from '@/lib/links';
+import { rememberBackToRoom, useBack } from '@/lib/back';
 import { useGameFx } from './fx/useGameFx';
 import { BoardScreen, WaitingForPick } from './screens/BoardScreen';
 import { FinalScreen } from './screens/FinalScreen';
@@ -56,6 +57,27 @@ export function GamePage() {
     document.addEventListener('visibilitychange', wake);
     return () => document.removeEventListener('visibilitychange', wake);
   }, []);
+
+  // «رجوع» for each step: the lobby goes back to the room step (mode kept); a game asks first, since leaving ends it
+  // for you. Android's back button does the same (lib/back.ts).
+  const status = (view ?? solo)?.status ?? null;
+  const backToRoom = () => {
+    // The host going back closes the room for everyone who joined: ask first, only then.
+    const others = solo ? solo.players.length > 1 : Boolean(view && view.teams.filter(Boolean).length > 1);
+    const host = solo ? solo.host : Boolean(view?.canKick);
+    if (host && others && !window.confirm('إذا رجعت، الغرفة تنقفل على اللي دخلوا. تبي ترجع؟')) return;
+    rememberBackToRoom({ variant: (view ?? solo)!.variant, solo: Boolean(solo), mode: view?.mode ?? 'mobile' });
+    void leave();
+  };
+  const leaveGame = () => {
+    if (window.confirm('تبي تطلع من اللعبة؟ تقدر ترجع لها بنفس كود الغرفة.')) void leave();
+  };
+  useBack(() => {
+    if (status === 'lobby') backToRoom();
+    else if (status === 'playing') leaveGame();
+    else void leave();
+    return true;
+  }, Boolean(view ?? solo) && !resuming);
 
   let screen;
   if (resuming) {
@@ -113,16 +135,25 @@ export function GamePage() {
       {(view || solo) && <div className="q-topfade" aria-hidden />}
       <Background3D />
       <SoundToggle />
-      <CornerTools fullscreen={false} onHelp={() => setHelp(true)} className="fixed top-[calc(env(safe-area-inset-top)+0.625rem)] right-13 z-40" />
+      <CornerTools fullscreen={false} onHelp={() => setHelp(true)} className="fixed top-[calc(var(--sat)+0.625rem)] right-[calc(var(--sar)+3.25rem)] z-40" />
       <HotkeysHelp open={help} onClose={() => setHelp(false)} rows={GAME_KEYS} fullscreen={false} />
       {!solo && <GameQuick view={view} leave={leave} onKeys={() => setHelp(true)} />}
       <GameStart status={view?.status ?? null} />
       {!view && !solo && !isNative() && <StreamerLink />}
-      {(view ?? solo) && (view ?? solo)!.status !== 'done' && (
+      {status === 'lobby' && (
         <button
           type="button"
-          onClick={leave}
-          className="fixed top-[calc(env(safe-area-inset-top)+0.625rem)] left-2.5 z-40 rounded-full border border-q-red/40 bg-q-red/15 px-3.5 py-1.5 text-xs text-q-red"
+          onClick={backToRoom}
+          className="fixed top-[calc(var(--sat)+0.625rem)] left-[calc(var(--sal)+0.625rem)] z-40 rounded-full border border-q-line bg-q-panel px-3.5 py-1.5 text-xs font-bold text-white/85"
+        >
+          → رجوع
+        </button>
+      )}
+      {status === 'playing' && (
+        <button
+          type="button"
+          onClick={leaveGame}
+          className="fixed top-[calc(var(--sat)+0.625rem)] left-[calc(var(--sal)+0.625rem)] z-40 rounded-full border border-q-red/40 bg-q-red/15 px-3.5 py-1.5 text-xs text-q-red"
         >
           <BrandIcon name="exit" /> خروج من الغرفة
         </button>
@@ -130,7 +161,7 @@ export function GamePage() {
       {view?.status === 'playing' && <PlayersButton view={view} />}
       {solo?.status === 'playing' && <SoloPlayersButton view={solo} />}
       {!connected && !resuming && (view || solo) && (
-        <div className="fixed inset-x-0 top-0 z-40 bg-q-red/90 pt-[calc(env(safe-area-inset-top)+0.25rem)] pb-1 text-center text-xs font-bold" role="status">
+        <div className="fixed inset-x-0 top-0 z-40 bg-q-red/90 pt-[calc(var(--sat)+0.25rem)] pb-1 text-center text-xs font-bold" role="status">
           انقطع الاتصال — جاري إعادة الاتصال...
         </div>
       )}

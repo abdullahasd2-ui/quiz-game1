@@ -99,7 +99,7 @@ export function VideoGuideButton({
       {open && createPortal(
         // On <body> (above every page layer and corner button), inside the iPhone/Android safe areas.
         <div
-          className="fixed inset-0 z-[100] grid place-items-center overflow-y-auto bg-black/85 px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur-sm"
+          className="fixed inset-0 z-[100] grid place-items-center overflow-y-auto bg-black/85 px-3 pt-[calc(var(--sat)+0.75rem)] pb-[calc(var(--sab)+0.75rem)] backdrop-blur-sm"
           onClick={() => setOpen(false)}
           role="dialog"
           aria-modal
