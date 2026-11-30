@@ -15,6 +15,8 @@ export const STREAM_CHOOSE_MS = 20_000;
 export const STREAM_ANSWER_MS = 30_000;
 /** Answer times the streamer can pick before the game, in seconds. */
 export const STREAM_ANSWER_CHOICES = [15, 20, 30, 45, 60] as const;
+/** How long the chat has to pick «جاوب» or «بادل» (the streamer picks it before the game; 20 seconds at least). */
+export const STREAM_CHOOSE_CHOICES = [20, 30, 40] as const;
 const MAX_PLAYERS = 400;
 /** Right answers in a row for a double (same as the main game). */
 const STREAK_DOUBLE = 3;
@@ -150,6 +152,8 @@ export type StreamState = {
   board?: { id: number; name: string; icon: string }[];
   /** How long the chat has to answer, picked by the streamer before the game. */
   answerMs?: number;
+  /** How long the chat has to pick «جاوب» or «بادل», picked by the streamer before the game (STREAM_CHOOSE_MS when unset). */
+  chooseMs?: number;
   /** One id per stream session (from «ابدأ البث» to the end), for the server's stats. */
   session?: string;
   /** Started with «تجربة بدون Kick»: kept apart in the stats. */
@@ -358,7 +362,7 @@ export function streamerAct(state: StreamState, act: StreamerAct, now: number): 
       s.round!.choices[k] = 'answer';
     }
     s.phase = 'choose';
-    s.deadline = now + STREAM_CHOOSE_MS;
+    s.deadline = now + Math.max(STREAM_CHOOSE_MS, s.chooseMs ?? STREAM_CHOOSE_MS);
     return s;
   }
   if (act.type === 'steal') {

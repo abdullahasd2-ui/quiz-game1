@@ -1,5 +1,6 @@
 import { imageProxyRoutes } from './api/public/img';
 import { restoreBundledUploads } from './lib/bundled-uploads';
+import { keepOutsidePictures } from './lib/outside-pictures';
 import { tourRoutes } from './api/public/tour';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -53,6 +54,20 @@ export async function buildApp(gameOptions: GameServerOptions = {}) {
   await app.register(imageProxyRoutes, { prefix: '/api/img', dir: path.resolve(env.UPLOAD_DIR) });
   // The legacy bank's pictures ship with the server; put back any the uploads volume is missing.
   await restoreBundledUploads(path.resolve(env.UPLOAD_DIR)).catch((err) => app.log.warn({ err }, 'restore bundled uploads'));
+  // Pictures linked from other sites (imgur) get a copy here, so they stop disappearing when that site refuses us.
+  // In the background, and again every hour while some could not be copied yet.
+  if (env.NODE_ENV !== 'test') {
+    let timer: NodeJS.Timeout | undefined;
+    const keep = () =>
+      void keepOutsidePictures(path.resolve(env.UPLOAD_DIR), env.PUBLIC_UPLOAD_URL)
+        .then(({ copied, left }) => {
+          if (copied || left) app.log.info({ copied, left }, 'outside question pictures');
+          if (left) timer = setTimeout(keep, 60 * 60 * 1000).unref();
+        })
+        .catch((err) => app.log.warn({ err }, 'outside question pictures'));
+    keep();
+    app.addHook('onClose', async () => clearTimeout(timer));
+  }
   await app.register(appUpdateRoutes, { prefix: '/api/app', dir: env.OTA_DIR, publicOrigin: env.PUBLIC_ORIGIN });
 
   const game = attachGameServer(app, gameOptions);

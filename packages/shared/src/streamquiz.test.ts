@@ -92,6 +92,17 @@ describe('stream quiz', () => {
     expect(s.scores).toMatchObject({ abdullah: 300, ali: 0 });
   });
 
+  it('the streamer picks how long the chat has to choose (20 seconds at least)', () => {
+    const at = (chooseMs: number | undefined) => streamerAct({ ...begin('Ali'), chooseMs }, { type: 'answer', index: 1 }, 0).deadline;
+    expect(at(undefined)).toBe(STREAM_CHOOSE_MS);
+    expect(at(40_000)).toBe(40_000);
+    expect(at(5_000)).toBe(STREAM_CHOOSE_MS);
+    let s = streamerAct({ ...begin('Ali'), chooseMs: 30_000 }, { type: 'answer', index: 1 }, 0);
+    expect(tick(s, 25_000).phase).toBe('choose');
+    s = tick(s, 30_001);
+    expect(s.phase).toBe('answer');
+  });
+
   it('standings show how each player took the question', () => {
     let s = streamerAct(begin('Ali'), { type: 'answer', index: 1 }, 0);
     s = end(say(s, 'Ali', '2'));

@@ -10,6 +10,7 @@ import {
   publicView,
   POINTS,
   STREAM_ANSWER_CHOICES,
+  STREAM_CHOOSE_CHOICES,
   standings,
   streamerAct,
   tick,
@@ -184,6 +185,8 @@ export function KickQuizPage() {
   const [chosen, setChosen] = useState<number[]>([]);
   const [test, setTest] = useState(false);
   const [answerSec, setAnswerSec] = useState<number>(30);
+  /** How long the chat has to pick «جاوب» or «بادل». */
+  const [chooseSec, setChooseSec] = useState<number>(20);
   const [hideRounds, setHideRounds] = useState(10);
   // A team's private pack (by code): its questions stay here on the control page, in the order of play.
   const [pack, setPack] = useState<QuestionPack | null>(null);
@@ -470,18 +473,18 @@ export function KickQuizPage() {
       if (!listChosen.length) return setError('اختر فئة وحدة على الأقل');
       if (!listLevels.length) return setError('اختر مستوى صعوبة واحد على الأقل');
       setError('');
-      set(toBoard({ ...ref.current, totalCells: hideRounds, answerMs: answerSec * 1000, board: undefined, variant, pack: undefined }));
+      set(toBoard({ ...ref.current, totalCells: hideRounds, answerMs: answerSec * 1000, chooseMs: chooseSec * 1000, board: undefined, variant, pack: undefined }));
       return;
     }
     if (pack && variant !== 'hide') {
       deck.current = packDeck(pack);
       setError('');
-      set(toBoard({ ...ref.current, totalCells: deck.current.length, answerMs: answerSec * 1000, board: undefined, variant, pack: { name: pack.name, total: deck.current.length, logo: pack.logo } }));
+      set(toBoard({ ...ref.current, totalCells: deck.current.length, answerMs: answerSec * 1000, chooseMs: chooseSec * 1000, board: undefined, variant, pack: { name: pack.name, total: deck.current.length, logo: pack.logo } }));
       return;
     }
     if (variant === 'hide') {
       setError('');
-      set(toBoard({ ...ref.current, totalCells: hideRounds, answerMs: answerSec * 1000, board: undefined, variant }));
+      set(toBoard({ ...ref.current, totalCells: hideRounds, answerMs: answerSec * 1000, chooseMs: chooseSec * 1000, board: undefined, variant }));
       return;
     }
     if (chosen.length < 2) return setError('اختر فئتين على الأقل');
@@ -490,7 +493,7 @@ export function KickQuizPage() {
       const c = cats.find((x) => x.id === id);
       return { id, name: c?.name ?? '', icon: c?.icon ?? '' };
     });
-    set(toBoard({ ...ref.current, totalCells: chosen.length * POINTS.length, answerMs: answerSec * 1000, board, variant }));
+    set(toBoard({ ...ref.current, totalCells: chosen.length * POINTS.length, answerMs: answerSec * 1000, chooseMs: chooseSec * 1000, board, variant }));
   }
 
   async function pick(category: number, points: number) {
@@ -527,6 +530,8 @@ export function KickQuizPage() {
       listChosen={listChosen}
       toggleList={toggleList}
       answerSec={answerSec}
+      chooseSec={chooseSec}
+      setChooseSec={setChooseSec}
       setAnswerSec={setAnswerSec}
       rounds={hideRounds}
       setRounds={setHideRounds}
@@ -850,6 +855,25 @@ export function KickQuizPage() {
                   ))}
                 </div>
               </div>
+
+              {variant !== 'hide' && variant !== 'list' && (
+                <div>
+                  <div className="mb-2 text-sm font-black"><BrandIcon name="time" /> وقت اختيار «{streamLabels(variant).title}»</div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {STREAM_CHOOSE_CHOICES.map((sec) => (
+                      <button
+                        key={sec}
+                        type="button"
+                        onClick={() => setChooseSec(sec)}
+                        className={cn('rounded-xl border-2 py-2 text-sm font-black', chooseSec === sec ? 'border-q-gold bg-q-gold/8' : 'border-q-line bg-q-panel')}
+                      >
+                        {sec} ث
+                      </button>
+                    ))}
+                  </div>
+                  <div className="mt-1.5 text-xs text-white/50">الوقت اللي ياخذه الشات عشان يختار قبل ما يطلع السؤال.</div>
+                </div>
+              )}
 
               <button type="button" data-hotkey="go" className="q-btn-gold" onClick={beginGame}>
                 ▶️ ابدأ اللعبة <Kbd k="Enter" />

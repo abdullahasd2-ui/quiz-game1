@@ -179,13 +179,35 @@ export function QuestionImage({ url, type, revealed = false, large = false }: { 
   const blurred = type === 'image' && !revealed;
   return (
     <div className="mt-2.5 mb-1 flex flex-col items-center justify-center overflow-hidden rounded-xl bg-q-bg p-2.5">
-      <img
-        src={imageSrc(url)}
-        alt=""
-        className={cn('max-w-full rounded-lg object-contain transition-[filter] duration-500', large ? 'max-h-64' : 'max-h-44', blurred && 'blur-lg')}
-      />
+      <PictureWithRetry key={url} url={url} className={cn('max-w-full rounded-lg object-contain transition-[filter] duration-500', large ? 'max-h-64' : 'max-h-44', blurred && 'blur-lg')} />
       {!revealed && <div className="mt-1.5 text-[11px] text-white/50"><BrandIcon name="search" /> {blurred ? 'اكتشف الصورة المغبشة!' : 'اكتشف الصورة!'}</div>}
     </div>
+  );
+}
+
+/**
+ * A question picture that tries again when it fails to load: our server once more, then (for a picture still linked
+ * to another site) straight from that site, since it may refuse our server but not the viewer. After that it says so
+ * instead of leaving an empty box.
+ */
+function PictureWithRetry({ url, className }: { url: string; className: string }) {
+  const [tries, setTries] = useState(0);
+  const src = imageSrc(url);
+  const steps = [src, `${src}${src.includes('?') ? '&' : '?'}retry=1`, ...(/^https:\/\//.test(url) ? [url] : [])];
+  if (tries >= steps.length)
+    return (
+      <div className="px-3 py-6 text-center text-sm font-bold text-white/70">
+        <BrandIcon name="warning" /> الصورة ما تحمّلت. جاوبوا من الخيارات، أو بلّغوا المشرف يرفعها من جديد.
+      </div>
+    );
+  return (
+    <img
+      src={steps[tries]}
+      alt=""
+      referrerPolicy="no-referrer"
+      className={className}
+      onError={() => window.setTimeout(() => setTries((t) => t + 1), tries ? 300 : 1500)}
+    />
   );
 }
 
