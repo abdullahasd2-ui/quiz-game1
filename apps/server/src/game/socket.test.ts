@@ -288,8 +288,10 @@ describe('live game over sockets', () => {
       teams: [{ name: 'النمور', score: 0, connected: true }, { name: 'الصقور', score: 0, connected: true }],
     });
 
-    const visits = await sqlClient<{ device_id: string; platform: string }[]>`select device_id, platform from daily_visits order by device_id`;
-    expect(visits).toEqual([{ device_id: 'device-guest-4', platform: 'web' }, { device_id: 'device-host-4', platform: 'ios' }]);
+    // Visits are written in the background too: wait for both rows instead of reading once.
+    const visits = () => sqlClient<{ device_id: string; platform: string }[]>`select device_id, platform from daily_visits order by device_id`;
+    await expect.poll(async () => (await visits()).length).toBe(2);
+    expect(await visits()).toEqual([{ device_id: 'device-guest-4', platform: 'web' }, { device_id: 'device-host-4', platform: 'ios' }]);
 
     // Stats are written in the background.
     const gameRow = async (c: string) => (await db.select().from(games).where(eq(games.code, c)))[0];
