@@ -267,7 +267,10 @@ export function DuelPage() {
             <div className="rounded-3xl border border-q-cyan/30 bg-q-cyan/5 p-3">
               <div className="mb-1 text-sm font-black text-q-cyan"><BrandIcon name="tv" /> رابط شاشة البث — حطه في OBS{state.single ? '' : '، وأرسله للستريمر الثاني يحطه عنده'}</div>
               <div className="flex gap-2">
-                <input readOnly dir="ltr" value={screenUrl} className="min-w-0 flex-1 rounded-xl border border-white/15 bg-q-bg/70 px-3 py-2 text-xs" onFocus={(e) => e.target.select()} />
+                {/* The link is hidden on the host page (it is often on stream): copying it is the only way to get it. */}
+                <span className="min-w-0 flex-1 rounded-xl border border-white/15 bg-q-bg/70 px-3 py-2 text-xs font-black tracking-widest text-white/40" aria-label="رابط شاشة البث مخفي">
+                  ••••••••••••
+                </span>
                 <button
                   type="button"
                   className="rounded-xl bg-q-cyan/20 px-3 text-sm font-black"
