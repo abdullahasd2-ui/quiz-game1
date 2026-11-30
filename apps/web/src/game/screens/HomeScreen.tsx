@@ -1,5 +1,5 @@
 import { MAX_TEAM_SIZE, ROOM_CODE_LENGTH, TEAM_NAME_MAX, type RoomMode, type TeamIndex, type Variant } from '@quiz/shared';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { serverUrl } from '@/lib/server';
 import { cn } from '@/lib/utils';
@@ -10,6 +10,7 @@ import { CreativeBadge, HotBadge, usePopular } from '../popular';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { takePreselected, useBus } from '@/quick/bus';
+import { clearBackToRoom, peekBackToRoom, useBack } from '@/lib/back';
 import { isNative, streamLink } from '@/lib/links';
 import { GAME_VIDEO, VideoGuideButton } from '@/kick/VideoGuide';
 import { Tour } from '../tour/Tour';
@@ -175,11 +176,28 @@ function SectionTitle({ kicker, title }: { kicker: string; title: string }) {
 }
 
 export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: string; initialSolo?: boolean }) {
-  const [variant, setVariant] = useState<Variant>('swap');
+  // Back from the lobby («رجوع»): the room step again, with the mode that was chosen.
+  const [back] = useState(() => {
+    const b = initialCode ? null : peekBackToRoom();
+    return b && [...MODES, ...EXTRA_MODES].some((m) => m.id === b.variant) ? b : null;
+  });
+  const [variant, setVariant] = useState<Variant>(() => (back?.variant as Variant | undefined) ?? 'swap');
   // «فردي»: every player on their own (every mode except «خبّي أو اكشف»).
-  const [solo, setSolo] = useState(initialSolo);
+  const [solo, setSolo] = useState(back?.solo ?? initialSolo);
   const hot = usePopular()?.variants[0];
-  const [mode, setMode] = useState<RoomMode>('mobile');
+  const [mode, setMode] = useState<RoomMode>(back?.mode ?? 'mobile');
+  useEffect(() => {
+    clearBackToRoom();
+    if (back) window.setTimeout(() => document.getElementById('play-panel')?.scrollIntoView({ block: 'start' }), 60);
+  }, [back]);
+  // «رجوع» (and Android's back button) a step at a time: the room step goes back to the modes, the modes to the top.
+  const toModes = () => document.getElementById('modes')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  useBack(() => {
+    const panel = document.getElementById('play-panel')?.getBoundingClientRect();
+    if (panel && panel.top < window.innerHeight * 0.5) return (toModes(), true);
+    if (window.scrollY > 40) return (window.scrollTo({ top: 0, behavior: 'smooth' }), true);
+    return false;
+  });
   const [tab, setTab] = useState<'create' | 'join'>(initialCode ? 'join' : 'create');
   const [createName, setCreateName] = useState('');
   const [joinName, setJoinName] = useState('');
@@ -438,7 +456,12 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
 
       {/* ── Play: device + create / join ── */}
       <section id="play-panel" className="q-glass mb-6 scroll-mt-16 p-4 sm:p-5">
-        <Steps at={1} className="mb-4" />
+        <div className="mb-4 flex items-center gap-2">
+          <button type="button" onClick={toModes} className="shrink-0 rounded-full border border-q-line bg-q-panel px-3 py-1.5 text-xs font-bold text-white/85" aria-label="رجوع لاختيار الطور">
+            → رجوع
+          </button>
+          <Steps at={1} className="min-w-0 flex-1" />
+        </div>
         <div className="mb-4 grid grid-cols-2 gap-1 rounded-2xl bg-black/30 p-1" role="tablist" aria-label="إنشاء أو انضمام">
           {(
             [

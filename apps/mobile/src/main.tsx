@@ -10,6 +10,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { DirectionProvider } from '@/components/ui/direction';
 import { Toaster } from '@/components/ui/sonner';
 import { GamePage } from '@/game/GamePage';
+import { runBack } from '@/lib/back';
 import './app.css';
 
 /** Invite links (https://jawabbadel.com/?code=XXXX) carry the room code. */
@@ -27,8 +28,12 @@ App.addListener('appUrlOpen', ({ url }) => {
   const code = codeFrom(url);
   if (code) void router.navigate(`/?code=${code}`);
 });
-// A game has no back stack: Android's back button sends the app to the background instead of quitting mid-game.
-App.addListener('backButton', () => void App.minimizeApp());
+// Android's back button goes back one step like the game's own «رجوع» (an open window closes, the room step goes
+// back to the modes, the lobby back to the room step, a game asks before leaving); with no step left it sends the
+// app to the background instead of quitting.
+App.addListener('backButton', () => {
+  if (!runBack()) void App.minimizeApp();
+});
 
 // Phones lying on the table between turns shouldn't lock.
 KeepAwake.keepAwake().catch(() => {});

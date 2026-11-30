@@ -48,6 +48,12 @@
 }
 
 :root {
+    /* Safe areas (notch, status bar, home indicator, Android's system bars). Capacitor's Android shell provides
+       --safe-area-inset-* where the WebView has no env() values; everywhere else env() is used. */
+    --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+    --sar: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+    --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+    --sal: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
@@ -479,7 +485,7 @@
   /* The fixed buttons at the top get a soft dark band behind them, so scrolled content never shows through them. */
   .q-topfade {
     @apply pointer-events-none fixed inset-x-0 top-0 z-30;
-    height: calc(env(safe-area-inset-top) + 3.5rem);
+    height: calc(var(--sat) + 3.5rem);
     background: linear-gradient(180deg, rgba(7, 7, 26, 0.92), rgba(7, 7, 26, 0.6) 60%, transparent);
   }
   .q-chip {

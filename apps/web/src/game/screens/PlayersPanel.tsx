@@ -55,7 +55,7 @@ export function SoloPlayersButton({ view }: { view: SoloView }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed top-[calc(env(safe-area-inset-top)+0.625rem)] left-[8.5rem] z-40 rounded-full border border-q-line bg-q-panel px-3.5 py-1.5 text-xs text-white/70"
+        className="fixed top-[calc(var(--sat)+0.625rem)] left-[calc(var(--sal)+8.5rem)] z-40 rounded-full border border-q-line bg-q-panel px-3.5 py-1.5 text-xs text-white/70"
       >
         <BrandIcon name="players" /> اللاعبون
       </button>
@@ -105,7 +105,7 @@ export function PlayersButton({ view }: { view: RoomView }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed top-[calc(env(safe-area-inset-top)+0.625rem)] left-[8.5rem] z-40 rounded-full border border-q-line bg-q-panel px-3.5 py-1.5 text-xs text-white/70"
+        className="fixed top-[calc(var(--sat)+0.625rem)] left-[calc(var(--sal)+8.5rem)] z-40 rounded-full border border-q-line bg-q-panel px-3.5 py-1.5 text-xs text-white/70"
       >
         <BrandIcon name="players" /> اللاعبون
       </button>

@@ -1,4 +1,5 @@
 import type { Action, QuestionType, RoomView, TeamIndex, Variant } from '@quiz/shared';
+import { useBack } from '@/lib/back';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { imageSrc, serverUrl } from '@/lib/server';
@@ -237,11 +238,13 @@ export function Modal({
       window.removeEventListener('keydown', onKey);
     };
   }, [open, onClose]);
+  // Android's back button closes the window (when it can be closed).
+  useBack(() => (onClose ? (onClose(), true) : false), open);
   if (!open) return null;
   // On <body>, above the corner buttons (sound, «للستريمر», shortcuts), which would otherwise cover its close button.
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 px-3 pt-[calc(var(--sat)+0.75rem)] pb-[calc(var(--sab)+0.75rem)] backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal

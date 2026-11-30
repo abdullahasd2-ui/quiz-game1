@@ -1,4 +1,5 @@
 // «اكتشف طريقة اللعب»: an interactive tour of one round of «جاوب أو بادل», played for real on the app's own data:
+import { useBack } from '@/lib/back';
 // the real categories, a real question drawn from the bank for the cell you pick, and the real scoring rules of the
 // mode. The opponent is a practice team (labelled so on screen): nothing here pretends to be a live match.
 // Seven stages: intro → how a game starts → categories → the board → your secret choice → the answer → points →
@@ -33,6 +34,7 @@ export function Tour({ open, auto = false, onClose, onPlay }: { open: boolean; a
 }
 
 function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => void; onPlay: () => void }) {
+  useBack(() => (onClose(), true));
   const [stage, setStage] = useState<Stage>('intro');
   const [picked, setPicked] = useState<PublicCategory[]>([]);
   const [cell, setCell] = useState<{ cat: PublicCategory; points: number } | null>(null);
@@ -202,7 +204,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
       <div className="tour-vignette pointer-events-none absolute inset-0 -z-[1]" />
       {/* Top: practice label, progress through the seven stages, close. */}
       {stage !== 'intro' && (
-        <div className="relative z-10 mx-auto flex w-full max-w-3xl items-center gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <div className="relative z-10 mx-auto flex w-full max-w-3xl items-center gap-3 px-4 pt-[max(0.75rem,var(--sat))]">
           <span className="tour-badge shrink-0"><BrandIcon name="guide" /> تجربة تعليمية</span>
           <div className="flex flex-1 gap-1.5" aria-label={`المرحلة ${idx + 1} من ${LABELS.length}`}>
             {LABELS.map((l, i) => (
@@ -218,7 +220,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
         </div>
       )}
 
-      <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col overflow-y-auto px-4 pb-[max(1rem,var(--sab))]">
         {stage === 'intro' && <Intro key={runId} onSkip={() => go('start')} />}
 
         {stage === 'start' && (

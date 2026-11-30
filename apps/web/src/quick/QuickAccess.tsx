@@ -1,4 +1,5 @@
 // «مركز الاختصارات»: one button on every page that opens a side panel with everything the page can do.
+import { useBack } from '@/lib/back';
 // Search, favourites (the player's own shortcut bar, kept on the device), recently used, and keyboard control
 // (Ctrl/⌘+K or «/» opens it, arrows move, Enter runs, Esc closes).
 //
@@ -77,6 +78,7 @@ export function QuickAccess({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  useBack(() => (setOpen(false), true), open);
   const [q, setQ] = useState('');
   const [favs, setFavs] = useState<string[]>(() => load(`jab:qa:fav:${site}`));
   const [recent, setRecent] = useState<string[]>(() => load(`jab:qa:recent:${site}`));
@@ -220,7 +222,7 @@ export function QuickAccess({
         onClick={show}
         data-silent
         className={cn(
-          'group fixed right-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-40 flex items-center gap-2 rounded-full p-1.5 text-sm font-black text-white shadow-[0_10px_30px_-8px_rgba(168,85,247,0.7)] transition-transform hover:-translate-y-0.5 active:scale-95 sm:right-4 sm:bottom-[calc(env(safe-area-inset-bottom)+1rem)]',
+          'group fixed right-[calc(var(--sar)+0.75rem)] bottom-[calc(var(--sab)+0.75rem)] z-40 flex items-center gap-2 rounded-full p-1.5 text-sm font-black text-white shadow-[0_10px_30px_-8px_rgba(168,85,247,0.7)] transition-transform hover:-translate-y-0.5 active:scale-95 sm:right-4 sm:bottom-[calc(var(--sab)+1rem)]',
           compact ? 'opacity-90 hover:opacity-100' : 'pe-4',
           'bg-linear-to-l from-q-purple via-[#7c3aed] to-q-cyan',
           className,
@@ -235,7 +237,7 @@ export function QuickAccess({
         <span className={compact ? 'sr-only' : 'max-sm:sr-only'}>الاختصارات</span>
       </button>
       {tip && !open && (
-        <div role="status" className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-40 w-64 rounded-2xl border border-q-gold/40 bg-q-panel/95 p-3 text-start text-xs leading-relaxed shadow-2xl backdrop-blur motion-safe:animate-pop-in">
+        <div role="status" className="fixed right-[calc(var(--sar)+1rem)] bottom-[calc(var(--sab)+4.75rem)] z-40 w-64 rounded-2xl border border-q-gold/40 bg-q-panel/95 p-3 text-start text-xs leading-relaxed shadow-2xl backdrop-blur motion-safe:animate-pop-in">
           <b className="mb-0.5 block text-sm text-q-gold"><BrandIcon name="bolt" /> جديد: مركز الاختصارات</b>
           كل أقسام {site === 'stream' ? 'البث' : 'اللعبة'} في مكان واحد: ابحث، وثبّت اللي تستخدمه بـ <BrandIcon name="star" />.
           <span className="pointer-coarse:hidden"> افتحه من أي مكان بـ Ctrl+K.</span>

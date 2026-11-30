@@ -16,7 +16,7 @@ export function SoundToggle() {
         setSoundEnabled(!on);
         if (!on) play('pop');
       }}
-      className="fixed top-[calc(env(safe-area-inset-top)+0.625rem)] right-2.5 z-40 grid size-9 place-items-center rounded-full border border-q-line bg-q-panel text-base text-white/70"
+      className="fixed top-[calc(var(--sat)+0.625rem)] right-[calc(var(--sar)+0.625rem)] z-40 grid size-9 place-items-center rounded-full border border-q-line bg-q-panel text-base text-white/70"
     >
       {iconize(on ? '🔊' : '🔇')}
     </button>
