@@ -208,7 +208,12 @@ export function CastleWorld({ s, big }: { s: DuelState; big: boolean }) {
   const torches = (t: DuelTeam) => Math.min(5, Math.floor(((max - s.hp[t === 'a' ? 'b' : 'a']) / max) * 5.01));
   const quality = s.settings.castleQuality ?? 'auto';
   const three = use3D(quality);
-  const h = big ? (three ? 'h-[min(52vh,520px)]' : 'h-[min(46vh,440px)]') : 'h-56 sm:h-64';
+  // On the broadcast screen the battlefield gives up some height while a question is up, so the question card
+  // (with a picture beside it) and all four options stay on screen.
+  const asking = s.phase === 'question' || s.phase === 'result';
+  const h = big
+    ? cn('transition-[height] duration-500', three ? (asking ? 'h-[min(42vh,440px)]' : 'h-[min(52vh,520px)]') : asking ? 'h-[min(40vh,400px)]' : 'h-[min(46vh,440px)]')
+    : 'h-56 sm:h-64';
   const now = Date.now();
   if (three) {
     // The 3D battlefield; life bars and damage numbers stay as sharp HTML on top of it.
