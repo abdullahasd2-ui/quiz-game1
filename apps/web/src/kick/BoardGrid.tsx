@@ -2,7 +2,7 @@ import { POINTS } from '@quiz/shared';
 import { iconize } from '@/brand/BrandIcon';
 import { cn } from '@/lib/utils';
 
-/** The category × points board. Clickable on the broadcast page; the control page shows it read-only. */
+/** The category × points board. Clickable on both the broadcast page and the control page (a pick from either opens the same question). */
 export function BoardGrid({
   board,
   used,
