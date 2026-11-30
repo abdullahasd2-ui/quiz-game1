@@ -2,6 +2,7 @@
 // mounted stage, and feeds it the game on every change. Without WebGL (or with reduced motion) it returns null,
 // and the caller shows the drawn (SVG) castles instead.
 import { useEffect, useRef, useState } from 'react';
+import type { CastleQuality } from '@quiz/shared';
 import type { CastleScene, CastleSceneInput } from './three/scene';
 
 let support: boolean | null = null;
@@ -11,7 +12,8 @@ function turnOff() {
   support = false;
   window.dispatchEvent(new Event(OFF));
 }
-export function use3D() {
+/** Whether to draw the 3D castle: never when the streamer picked «رسوم بسيطة», else when the device can. */
+export function use3D(quality?: CastleQuality) {
   const [ok, setOk] = useState<boolean | null>(support);
   useEffect(() => {
     const off = () => setOk(false);
@@ -25,10 +27,10 @@ export function use3D() {
       setOk(support);
     });
   }, []);
-  return ok;
+  return quality === 'flat' ? false : ok;
 }
 
-export function Castle3D({ input, big, victory = false, className }: { input: CastleSceneInput; big: boolean; victory?: boolean; className?: string }) {
+export function Castle3D({ input, big, victory = false, quality = 'auto', className }: { input: CastleSceneInput; big: boolean; victory?: boolean; quality?: CastleQuality; className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<CastleScene | null>(null);
   const latest = useRef(input);
@@ -42,8 +44,10 @@ export function Castle3D({ input, big, victory = false, className }: { input: Ca
       if (gone || !canvas.current) return;
       try {
         // Strong devices get the full scene even off the broadcast screen (an iPad, a desktop host page).
+        // «تلقائي» keeps the old rule; otherwise the streamer's pick from the duel settings.
         const strong = big || (navigator.hardwareConcurrency ?? 4) >= 6;
-        const s = new CastleScene(canvas.current, { quality: strong ? 'high' : 'low', victory, onLost: turnOff });
+        const tier = quality === 'auto' || quality === 'flat' ? (strong ? 'high' : 'low') : quality;
+        const s = new CastleScene(canvas.current, { quality: tier, victory, onLost: turnOff });
         scene.current = s;
         s.update(latest.current);
         const el = canvas.current;
@@ -62,7 +66,7 @@ export function Castle3D({ input, big, victory = false, className }: { input: Ca
       scene.current?.dispose();
       scene.current = null;
     };
-  }, [big, victory]);
+  }, [big, victory, quality]);
 
   useEffect(() => {
     scene.current?.update(input);

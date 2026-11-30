@@ -42,7 +42,8 @@ export function Victory({ s, big }: { s: DuelState; big: boolean }) {
   const color = w ? HEX[w].light : '#f7c948';
   const mode = s.settings.mode;
   const headline = !w ? 'تعادل الشاتين!' : mode === 'castle' ? (s.hp[w === 'a' ? 'b' : 'a'] <= 0 ? 'سقطت قلعة الخصم!' : 'انتهى الحصار!') : mode === 'faza' ? 'فزعة الانتصار!' : 'السلسلة الذهبية!';
-  const three = use3D() && mode === 'castle';
+  const quality = s.settings.castleQuality ?? 'auto';
+  const three = use3D(quality) && mode === 'castle';
   return (
     <div className={cn('duel-victory duel-stage relative border-2 bg-[#07061a] text-center', big ? 'p-8' : 'p-4')} style={{ borderColor: `${color}88`, boxShadow: `0 0 80px -20px ${color}` }}>
       {three ? (
@@ -51,6 +52,7 @@ export function Victory({ s, big }: { s: DuelState; big: boolean }) {
           <Castle3D
             big={big}
             victory
+            quality={quality}
             className="absolute inset-0 -z-10 h-full w-full"
             input={{
               hp: s.hp,

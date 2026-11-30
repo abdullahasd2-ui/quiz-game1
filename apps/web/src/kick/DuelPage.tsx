@@ -4,6 +4,7 @@ import {
   DUEL_GOAL_CHOICES,
   DUEL_HP_CHOICES,
   DUEL_MODES,
+  DUEL_QUALITY_CHOICES,
   DUEL_RESULT_MS,
   DUEL_ROUND_CHOICES,
   DUEL_WIN_CHOICES,
@@ -14,10 +15,12 @@ import {
   duelDeal,
   duelFinish,
   duelPublicView,
+  duelQuality,
   duelStop,
   duelTick,
   newDuel,
   teamSize,
+  type CastleQuality,
   type DuelClientToServerEvents,
   type DuelQuestion,
   type DuelServerToClientEvents,
@@ -220,6 +223,7 @@ export function DuelPage() {
             <section className="grid gap-3 rounded-3xl border border-white/10 bg-q-panel/60 p-4 sm:grid-cols-2">
               <Choice label="⏱️ وقت الإجابة" value={settings.answerMs / 1000} options={DUEL_ANSWER_CHOICES} unit="ث" onPick={(v) => set('answerMs', v * 1000)} />
               {settings.mode === 'castle' && <Choice label="❤️ حياة كل قلعة" value={settings.castleHp} options={DUEL_HP_CHOICES} onPick={(v) => set('castleHp', v)} />}
+              {settings.mode === 'castle' && <QualityPicker value={settings.castleQuality ?? 'auto'} onPick={(v) => set('castleQuality', v)} className="sm:col-span-2" />}
               {settings.mode === 'faza' && (
                 <>
                   <Choice label="🏁 الفوز بعد" value={settings.fazaWins} options={DUEL_WIN_CHOICES} unit="جولات" onPick={(v) => set('fazaWins', v)} />
@@ -284,6 +288,15 @@ export function DuelPage() {
 
             <DuelArena s={state} now={now} />
 
+            {state.settings.mode === 'castle' && (
+              <QualityPicker
+                value={state.settings.castleQuality ?? 'auto'}
+                onPick={(v) => setState((s) => (s ? duelQuality(s, v) : s))}
+                className="rounded-2xl border border-white/10 bg-q-panel/60 p-3"
+                live
+              />
+            )}
+
             {state.test && <TestChat onLine={chat} />}
 
             {error && <p className="text-center text-sm font-bold text-q-red">{error}</p>}
@@ -317,6 +330,33 @@ export function DuelPage() {
           </div>
         )}
       </main>
+    </div>
+  );
+}
+
+/** «جودة القلعة»: the streamer lowers it (or turns 3D off) when the castle lags or never shows; the broadcast screen follows. */
+function QualityPicker({ value, onPick, className, live = false }: { value: CastleQuality; onPick: (v: CastleQuality) => void; className?: string; live?: boolean }) {
+  const pick = DUEL_QUALITY_CHOICES.find((c) => c.id === value) ?? DUEL_QUALITY_CHOICES[0]!;
+  return (
+    <div className={className} role="radiogroup" aria-label="جودة القلعة">
+      <div className="mb-1 text-xs font-black text-white/70">
+        {iconize('🏰')} جودة القلعة{live ? ' (تتغير على شاشة البث على طول)' : ''}
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {DUEL_QUALITY_CHOICES.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            role="radio"
+            aria-checked={value === c.id}
+            onClick={() => onPick(c.id)}
+            className={cn('rounded-xl border-2 px-3 py-1 text-sm font-black', value === c.id ? 'border-q-gold bg-q-gold/15' : 'border-white/10')}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
+      <p className="mt-1 text-[11px] leading-relaxed text-white/60">{pick.hint}. إذا القلعة تعلّق أو ما تطلع عندك، نزّل الجودة أو اختر «رسوم بسيطة».</p>
     </div>
   );
 }
