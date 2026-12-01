@@ -1,4 +1,4 @@
-import { publicView, SYNC_CODE_RE, type KickLiveStream, type StreamState, type SyncClientToServerEvents, type SyncServerToClientEvents, type SyncView } from '@quiz/shared';
+import { publicView, SYNC_CODE_RE, type KickLiveStream, type StreamState, type SyncClientToServerEvents, type SyncScore, type SyncServerToClientEvents, type SyncView } from '@quiz/shared';
 import type { Server } from 'socket.io';
 
 const MAX_ROOMS = 200;
@@ -12,14 +12,39 @@ export function attachKickSync(io: Server, opts: { onState?: (s: StreamState) =>
   const ns = io.of('/kick-sync');
   const rooms = new Map<string, { hostKey: string; hostSocket: string; last: SyncView | null; idle: ReturnType<typeof setTimeout> | null; seenAt: number; since: number }>();
   /** Streams running now: a control page synced in the last two minutes and the game not over. */
+  const isLive = (r: { last: SyncView | null; seenAt: number }) => Boolean(r.last?.state && r.last.state.phase !== 'over' && Date.now() - r.seenAt < 120_000);
   const live = (): KickLiveStream[] =>
-    [...rooms.values()]
-      .filter((r) => r.last?.state && r.last.state.phase !== 'over' && Date.now() - r.seenAt < 120_000)
-      .map((r) => {
+    [...rooms.entries()]
+      .filter(([, r]) => isLive(r))
+      .map(([code, r]) => {
         const st = r.last!.state!;
-        return { channel: st.names[st.streamer] ?? st.streamer, variant: st.phase === 'lobby' ? null : st.variant ?? 'swap', phase: st.phase, players: st.joined.length, rounds: st.used.length, totalRounds: st.totalCells, test: Boolean(st.test), since: r.since };
+        const people = [st.streamer, ...st.joined.filter((k) => k !== st.streamer)];
+        return {
+          channel: st.names[st.streamer] ?? st.streamer,
+          variant: st.phase === 'lobby' ? null : st.variant ?? 'swap',
+          phase: st.phase,
+          players: st.joined.length,
+          rounds: st.used.length,
+          totalRounds: st.totalCells,
+          test: Boolean(st.test),
+          since: r.since,
+          code,
+          scores: people.map((k) => ({ user: k, name: st.names[k] ?? k, score: st.scores[k] ?? 0, streamer: k === st.streamer })),
+        };
       })
       .sort((a, b) => b.players - a.players);
+  /**
+   * The admin dashboard changes a score: passed to the control page that owns the stream (it holds the game and
+   * publishes the result). Only the server can send this, so a viewer or the broadcast page never can.
+   */
+  const adminScore = (m: SyncScore) => {
+    const room = rooms.get(m.code);
+    if (!room || !isLive(room)) throw new Error('البث مو شغّال الحين');
+    const st = room.last!.state!;
+    const user = m.user.toLowerCase();
+    if (user !== st.streamer && !st.joined.includes(user)) throw new Error('هذا الاسم مو في اللعبة');
+    ns.to(room.hostSocket).emit('sync:score', { code: m.code, user, delta: m.delta, set: m.set });
+  };
   ns.on('connection', (socket) => {
     const typed = socket as unknown as {
       on: <E extends keyof SyncClientToServerEvents>(e: E, fn: SyncClientToServerEvents[E]) => void;
@@ -60,5 +85,5 @@ export function attachKickSync(io: Server, opts: { onState?: (s: StreamState) =>
       reply({ ok: true });
     });
   });
-  return { live };
+  return { live, adminScore };
 }

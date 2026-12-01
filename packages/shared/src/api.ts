@@ -96,7 +96,19 @@ export type TourQuestion = { text: string; options: string[]; correctIndex: numb
 export type ApiErrorBody = { error: string; issues?: { path: string; message: string }[] };
 
 /** Kick stream mode in the admin dashboard. */
-export type KickLiveStream = { channel: string; variant: string | null; phase: string; players: number; rounds: number; totalRounds: number; test: boolean; since: number };
+export type KickLiveStream = {
+  channel: string;
+  variant: string | null;
+  phase: string;
+  players: number;
+  rounds: number;
+  totalRounds: number;
+  test: boolean;
+  since: number;
+  /** For the admin's score changes: the stream's sync code, and everyone's score (the streamer first). */
+  code?: string;
+  scores?: { user: string; name: string; score: number; streamer: boolean }[];
+};
 /** A «تحدي القنوات» open now. `score` is the castles' life, the rounds won or the chain points, per team. */
 export type DuelLive = {
   code: string;

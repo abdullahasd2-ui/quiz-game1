@@ -224,6 +224,14 @@ export const actionInput = z.object({ action: z.enum(['answer', 'steal', 'revers
 export const hideInput = z.object({ box: z.number().int().min(0).max(HIDE_BOXES - 1) });
 export const answerInput = z.object({ index: z.number().int().min(0).max(3) });
 /** The host changes a score by hand: `id` is the team ("0" / "1") or, in a solo room, the player id. */
+/** The admin changes a score in a live Kick stream: add `delta`, or `set` it to a number (one of the two). */
+export const kickScoreInput = z
+  .object({
+    user: z.string().trim().min(1).max(40),
+    delta: z.number().int().min(-100_000).max(100_000).optional(),
+    set: z.number().int().min(-1_000_000).max(1_000_000).optional(),
+  })
+  .refine((b) => (b.delta === undefined) !== (b.set === undefined) && b.delta !== 0, 'اختر كم نقطة');
 export const scoreInput = z.object({ id: z.string().trim().min(1).max(16), delta: z.number().int().min(-1000).max(1000).refine((n) => n !== 0, 'اختر كم نقطة') });
 export const kickInput = z.object({ id: z.string().trim().min(1).max(16) });
 export const voteInput = z.object({ key: z.string().trim().min(1).max(16) });
