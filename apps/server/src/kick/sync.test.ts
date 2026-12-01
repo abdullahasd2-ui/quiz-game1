@@ -61,3 +61,37 @@ describe('kick sync picks', () => {
     io.close();
   });
 });
+
+describe('kick sync admin scores', () => {
+  it('the admin dashboard changes a score: it reaches only the control page of a live stream, for a real player', async () => {
+    const http = createServer();
+    const io = new Server(http);
+    const sync = attachKickSync(io);
+    await new Promise<void>((r) => http.listen(0, r));
+    const url = `http://localhost:${(http.address() as AddressInfo).port}/kick-sync`;
+    const host = client(url);
+    const screen = client(url);
+    const ack = (s: ReturnType<typeof client>, ev: string, arg: unknown) => new Promise<{ ok: boolean }>((res) => s.emit(ev, arg, res));
+    const toHost: unknown[] = [];
+    const toScreen: unknown[] = [];
+    host.on('sync:score', (m: unknown) => toHost.push(m));
+    screen.on('sync:score', (m: unknown) => toScreen.push(m));
+    const state = toBoard(chatMessage(newStream('Streamer', 6), 'Ali', 'دخول'));
+    await ack(host, 'sync:publish', { code: 'SCORE123', hostKey: 'k'.repeat(20), state, hostNow: 1 });
+    await ack(screen, 'sync:watch', 'SCORE123');
+
+    expect(sync.live()[0]).toMatchObject({ code: 'SCORE123', scores: [{ user: 'streamer', streamer: true }, { user: 'ali', score: 0, streamer: false }] });
+    sync.adminScore({ code: 'SCORE123', user: 'ALI', delta: 100 });
+    sync.adminScore({ code: 'SCORE123', user: 'streamer', set: 900 });
+    expect(() => sync.adminScore({ code: 'SCORE123', user: 'nobody', delta: 100 })).toThrow();
+    expect(() => sync.adminScore({ code: 'NOPE1234', user: 'ali', delta: 100 })).toThrow();
+    await new Promise((r) => setTimeout(r, 100));
+    expect(toHost).toEqual([
+      { code: 'SCORE123', user: 'ali', delta: 100 },
+      { code: 'SCORE123', user: 'streamer', set: 900 },
+    ]);
+    expect(toScreen).toEqual([]);
+    host.close(); screen.close();
+    io.close();
+  });
+});

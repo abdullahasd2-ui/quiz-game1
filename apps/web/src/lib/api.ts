@@ -62,6 +62,9 @@ export const api = {
   coverage: () => request<CoverageRow[]>('GET', '/api/admin/stats/coverage'),
   live: () => request<LiveStats>('GET', '/api/admin/stats/live'),
   liveScore: (code: string, id: string, delta: number) => request<{ ok: true }>('POST', `/api/admin/stats/live/${code}/score`, { id, delta }),
+  /** A score in a live Kick stream: add `delta` or `set` it (the streamer's control page applies it). */
+  kickScore: (code: string, user: string, change: { delta: number } | { set: number }) =>
+    request<{ ok: true }>('POST', `/api/admin/stats/kick/${encodeURIComponent(code)}/score`, { user, ...change }),
   usage: (days: number) => request<UsageStats>('GET', `/api/admin/stats/usage?days=${days}`),
   kickStats: (days: number) => request<KickStats>('GET', `/api/admin/stats/kick?days=${days}`),
 

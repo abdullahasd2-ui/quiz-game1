@@ -413,6 +413,18 @@ describe('admin live score', () => {
   });
 });
 
+describe('admin Kick stream score', () => {
+  it('needs an admin, a valid change, and a live stream', async () => {
+    const url = '/api/admin/stats/kick/NOPE1234/score';
+    expect((await app.inject({ method: 'POST', url, payload: { user: 'ali', delta: 100 } })).statusCode).toBe(401);
+    expect((await app.inject({ method: 'POST', url, headers: { cookie }, payload: { user: 'ali' } })).statusCode).toBe(400);
+    expect((await app.inject({ method: 'POST', url, headers: { cookie }, payload: { user: 'ali', delta: 100, set: 5 } })).statusCode).toBe(400);
+    const res = await app.inject({ method: 'POST', url, headers: { cookie }, payload: { user: 'ali', delta: 100 } });
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toEqual({ error: 'البث مو شغّال الحين' });
+  });
+});
+
 describe('admin: «تحدي القنوات» stats', () => {
   it('records a challenge as it is played and lists it', async () => {
     const { createDuelRecorder } = await import('./kick/duelStats');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type StreamState, chatMessage, kickPlayer, deal, finish, newStream, parseOption, standings, streamerAct, tick, toBoard, STREAM_ANSWER_MS, STREAM_CHOOSE_MS, type StreamQuestion } from './streamquiz';
+import { type StreamState, addScore, chatMessage, kickPlayer, setScore, STREAM_SCORE_LIMIT, deal, finish, newStream, parseOption, standings, streamerAct, tick, toBoard, STREAM_ANSWER_MS, STREAM_CHOOSE_MS, type StreamQuestion } from './streamquiz';
 
 const q: StreamQuestion = { text: 'وين برج ايفل؟', options: ['لندن', 'باريس', 'روما', 'مدريد'], correctIndex: 1, points: 300, imageUrl: null };
 const join = (s: ReturnType<typeof newStream>, ...names: string[]) => names.reduce((acc, n) => chatMessage(acc, n, 'دخول'), s);
@@ -101,6 +101,21 @@ describe('stream quiz', () => {
     expect(tick(s, 25_000).phase).toBe('choose');
     s = tick(s, 30_001);
     expect(s.phase).toBe('answer');
+  });
+
+  it('the streamer sets or adds to any score by hand (their own and joined players only)', () => {
+    let s = begin('Ali', 'Sara');
+    s = setScore(s, 'ALI', 750);
+    expect(s.scores.ali).toBe(750);
+    s = addScore(s, 'ali', -1000);
+    expect(s.scores.ali).toBe(-250);
+    s = addScore(s, 'Abdullah', 500);
+    expect(s.scores.abdullah).toBe(500);
+    s = setScore(s, 'sara', 12.6);
+    expect(s.scores.sara).toBe(13);
+    expect(setScore(s, 'sara', 9e9).scores.sara).toBe(STREAM_SCORE_LIMIT);
+    expect(setScore(s, 'sara', Number.NaN)).toBe(s);
+    expect(setScore(s, 'nobody', 100)).toBe(s);
   });
 
   it('standings show how each player took the question', () => {

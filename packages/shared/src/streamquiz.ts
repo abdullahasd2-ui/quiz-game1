@@ -304,6 +304,27 @@ export function chatMessage(state: StreamState, user: string, text: string, now 
 }
 
 /** The streamer kicks a player out of the game: gone from the players and the scores, and can't rejoin. */
+/** Largest score the streamer can type in (keeps a slip of the finger from breaking the board). */
+export const STREAM_SCORE_LIMIT = 1_000_000;
+
+/**
+ * The streamer sets a score by hand (the streamer's own or a player's): a whole number within ±STREAM_SCORE_LIMIT.
+ * Only the streamer and players who joined; anything else leaves the state as it was.
+ */
+export function setScore(state: StreamState, user: string, score: number): StreamState {
+  const k = user.toLowerCase();
+  if (k !== state.streamer && !state.joined.includes(k)) return state;
+  if (!Number.isFinite(score)) return state;
+  const v = Math.max(-STREAM_SCORE_LIMIT, Math.min(STREAM_SCORE_LIMIT, Math.round(score)));
+  if ((state.scores[k] ?? 0) === v) return state;
+  const s = clone(state);
+  s.scores[k] = v;
+  return s;
+}
+
+/** Adds (or takes away) points by hand: `setScore` with the current score plus `delta`. */
+export const addScore = (state: StreamState, user: string, delta: number) => setScore(state, user, (state.scores[user.toLowerCase()] ?? 0) + delta);
+
 export function kickPlayer(state: StreamState, user: string): StreamState {
   return removePlayer(state, user.toLowerCase(), true);
 }
@@ -664,6 +685,8 @@ export const SYNC_CODE_RE = /^[A-Za-z0-9]{6,12}$/;
 export type SyncPublish = { code: string; hostKey: string; state: StreamState | null; hostNow: number };
 export type SyncPick = { code: string; category: number; points: number };
 export type SyncView = { state: StreamState | null; hostNow: number };
+/** A score change from the admin dashboard, passed by the server to the control page: add `delta`, or `set` the score. */
+export type SyncScore = { code: string; user: string; delta?: number; set?: number };
 export interface SyncClientToServerEvents {
   'sync:publish': (m: SyncPublish, reply: (res: { ok: boolean; error?: string }) => void) => void;
   'sync:watch': (code: string, reply: (res: { ok: boolean; error?: string; /** A control page has used this code. */ hosted?: boolean }) => void) => void;
@@ -673,4 +696,6 @@ export interface SyncClientToServerEvents {
 export interface SyncServerToClientEvents {
   'sync:view': (v: SyncView) => void;
   'sync:pick': (m: SyncPick) => void;
+  /** Only the server sends this (from the admin dashboard); the control page applies it and publishes as usual. */
+  'sync:score': (m: SyncScore) => void;
 }

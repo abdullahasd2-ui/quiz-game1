@@ -1,5 +1,6 @@
 import type { DuelLive, DuelStats, KickLiveStream } from '@quiz/shared';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { api } from '@/lib/api';
+import { cn } from '@/lib/utils';
 import { PageHeader } from '../AdminLayout';
 import { BarList, ChartCard, DailyBars, num, PERIODS, Stat } from './StatsPage';
 
@@ -275,8 +277,89 @@ function LiveTable({ rows }: { rows: KickLiveStream[] }) {
             <div><div className="text-2xl font-semibold tabular-nums">{r.rounds}/{r.totalRounds || '—'}</div><div className="text-xs text-muted-foreground">جولة</div></div>
             <div><div className="text-2xl font-semibold tabular-nums">{Math.max(1, Math.round((Date.now() - r.since) / 60000))}</div><div className="text-xs text-muted-foreground">دقيقة</div></div>
           </CardContent>
+          {r.code && r.scores && <KickScores code={r.code} rows={r.scores} />}
         </Card>
       ))}
+    </div>
+  );
+}
+
+/**
+ * «النقاط»: the admin changes the streamer's or a player's score in a live stream (add / take away, or type the
+ * exact number). The server passes it to the streamer's control page, which applies it; the broadcast follows.
+ */
+function KickScores({ code, rows }: { code: string; rows: NonNullable<KickLiveStream['scores']> }) {
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  async function change(user: string, name: string, c: { delta: number } | { set: number }) {
+    setBusy(true);
+    try {
+      await api.kickScore(code, user, c);
+      toast.success('delta' in c ? `${c.delta > 0 ? '+' : ''}${c.delta} لـ ${name}` : `نقاط ${name} صارت ${num.format(c.set)}`);
+      // The control page publishes the new score within a moment.
+      window.setTimeout(() => void qc.invalidateQueries({ queryKey: ['stats', 'kick'] }), 900);
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const commit = (user: string, name: string) => {
+    const raw = draft[user];
+    setDraft(({ [user]: _, ...rest }) => rest);
+    if (raw === undefined || raw.trim() === '') return;
+    const v = Number(raw.trim());
+    if (Number.isInteger(v)) void change(user, name, { set: v });
+    else toast.error('اكتب رقم صحيح');
+  };
+  return (
+    <div className="border-t px-6 pt-3 pb-4">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between text-sm font-semibold">
+        <span>النقاط ({rows.length})</span>
+        <span className="text-xs text-muted-foreground">{open ? 'إخفاء' : 'تعديل'}</span>
+      </button>
+      {open && (
+        <ul className="mt-2 max-h-72 space-y-1 overflow-auto">
+          {rows.map((p) => (
+            <li key={p.user} className="flex items-center gap-1.5 text-sm">
+              <span className="min-w-0 flex-1 truncate" dir="auto">
+                {p.name}
+                {p.streamer && <span className="text-xs text-muted-foreground"> · الستريمر</span>}
+              </span>
+              <span className="flex gap-0.5" dir="ltr">
+                {[-100, 100].map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void change(p.user, p.name, { delta: d })}
+                    className={cn('rounded border px-1 text-[11px] font-bold tabular-nums disabled:opacity-50', d < 0 ? 'border-red-500/40 text-red-500' : 'border-emerald-500/40 text-emerald-600')}
+                    title={`${d > 0 ? 'زيادة' : 'نقص'} ${Math.abs(d)} نقطة`}
+                  >
+                    {d > 0 ? `+${d}` : d}
+                  </button>
+                ))}
+              </span>
+              <input
+                dir="ltr"
+                inputMode="numeric"
+                disabled={busy}
+                aria-label={`نقاط ${p.name}`}
+                className="w-20 rounded border bg-background px-1.5 py-0.5 text-center text-xs tabular-nums"
+                value={draft[p.user] ?? String(p.score)}
+                onChange={(e) => setDraft((d) => ({ ...d, [p.user]: e.target.value }))}
+                onBlur={() => commit(p.user, p.name)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                  if (e.key === 'Escape') setDraft(({ [p.user]: _, ...rest }) => rest);
+                }}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

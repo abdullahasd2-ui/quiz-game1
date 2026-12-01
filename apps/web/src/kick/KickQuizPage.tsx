@@ -3,6 +3,8 @@ import { BrandIcon, iconize } from '@/brand/BrandIcon';
 import {
   chatMessage,
   kickPlayer,
+  addScore,
+  setScore,
   judgeUnknown,
   deal,
   finish,
@@ -292,6 +294,13 @@ export function KickQuizPage() {
     };
     sock.on('connect', publish);
     sock.on('sync:pick', (m) => void pickRef.current(m.category, m.points));
+    // A score changed from the admin dashboard (only the server sends this): applied here, then published as usual.
+    sock.on('sync:score', (m) => {
+      const cur = ref.current;
+      if (!cur || m.code !== syncCode) return;
+      const next = typeof m.set === 'number' ? setScore(cur, m.user, m.set) : typeof m.delta === 'number' ? addScore(cur, m.user, m.delta) : cur;
+      if (next !== cur) set(next);
+    });
     const beat = setInterval(publish, 3000);
     publishNow.current = publish;
     return () => {
