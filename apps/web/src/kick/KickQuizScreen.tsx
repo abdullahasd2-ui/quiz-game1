@@ -464,10 +464,10 @@ function ScoreCard({ state, who }: { state: StreamState; who: string }) {
   );
 }
 
-/** The App Store QR in the corner once the game is on: viewers can grab the app from the stream. */
+/** The App Store QR in the bottom right corner once the game is on: viewers can grab the app from the stream. */
 function AppQr() {
   return (
-    <div className="pointer-events-none fixed bottom-4 left-4 z-20 hidden flex-col lg:flex items-center gap-1.5 rounded-2xl border border-white/15 bg-q-bg/85 p-3.5 shadow-lg backdrop-blur">
+    <div className="pointer-events-none fixed right-4 bottom-4 z-20 hidden flex-col lg:flex items-center gap-1.5 rounded-2xl border border-white/15 bg-q-bg/85 p-3.5 shadow-lg backdrop-blur">
       <img src={serverUrl('/app-qr.svg')} alt="" className="size-42 rounded-lg bg-white p-2" />
       <div className="text-base font-black text-white/85"><BrandIcon name="phone" /> حمّل اللعبة</div>
       <div className="text-sm font-bold text-white/50">App Store</div>
