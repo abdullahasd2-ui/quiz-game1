@@ -50,6 +50,13 @@
       "when": 1795375611919,
       "tag": "0006_retire_unfree_logos",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796494877381,
+      "tag": "0007_logos_drop_saudi",
+      "breakpoints": true
     }
   ]
 }
