@@ -11,10 +11,14 @@ describe('«عدّها» bank', () => {
     expect(ev.filter((q) => q.level === 'easy').length).toBeGreaterThan(ev.length * 0.7);
   });
 
-  it('leaves out lists few players in the region know, and keeps «players at two clubs» from being easy', () => {
+  it('leaves out lists few players in the region know, and drops lists harder than «متوسط»', () => {
     const ids = listBank().map((q) => q.id);
     for (const gone of ['ex-pwriters-eg', 'ex-pmosques-iq', 'ex-pfilms-dz', 'ex-pactors-tn', 'ex-aruni']) expect(ids).not.toContain(gone);
     expect(ids).toContain('ex-pmosques-sa');
-    expect(listBank().some((q) => /^fb-(pair|lpair|region)-/.test(q.id) && q.level === 'easy')).toBe(false);
+    expect(listBank().some((q) => /^fb-region-/.test(q.id) && q.level === 'easy')).toBe(false);
+    // Harder than «متوسط» in practice: out.
+    for (const gone of ['geo-cap-oc', 'ex-ff', 'is-caliphs', 'pv-egypt']) expect(ids).not.toContain(gone);
+    expect(ids.some((id) => /^fb-(pair|lpair)-|^geo-cities-de-/.test(id))).toBe(false);
+    expect(listBank().every((q) => q.level === 'easy' || q.level === 'medium')).toBe(true);
   });
 });

@@ -47,6 +47,17 @@ const OFF_AUDIENCE = new RegExp(
       'ex-pfilms-(dz|ma|tn|lb|sy|in|tr)(-|$)',
       'ex-p(actors|singers)-(dz|ma|tn)(-|$)',
       'ex-aruni',
+      // «متوسط» on paper but harder in practice: Oceania and Central America capitals, actors and singers from
+      // smaller scenes, Final Fantasy characters, the caliphs, Egyptian proverbs, players at two clubs.
+      'geo-(cont|cap)-oc',
+      'geo-cap-na',
+      'ex-p(actors|singers)-(ps|iq|jo)(-|$)',
+      'ex-psingers-sy',
+      'ex-pseries-sy',
+      'ex-ff',
+      'is-caliphs',
+      'pv-egypt',
+      'fb-(pair|lpair)-',
       `fb-nat-(?!(${ARABS}|br|ar|fr|es|pt|de|it|en|nl|be|hr|uy|sn|ci|ng|cm)(-|$))`,
       'gm-co-(bandai|konami|square|capcom)',
       'gm-genre-(moba|sandbox|survival|puzzle)',
@@ -78,11 +89,13 @@ const EVERYDAY = /^(gn-(animals|fruits|vegetables|fruitveg|colors|jobs|foods|des
  * How hard a question is, from how much there is to name and how everyday the subject is:
  * «سهل» = lots of answers most people know, «صعب» = few answers or a specialist subject.
  */
+const HARD_LETTERS = /^(geo-cities-|is-mosques|ex-ggenres-|ex-gseries|ex-egfilms|ex-pseries-|ex-pfilms-|ex-famousArabs|ex-psingers-|ex-pactors-(?!(eg|us|sa)-))/;
 function levelOf(q: Omit<ListQuestion, 'level'>): ListLevel {
   const n = q.answers.length;
   // Players who were at two clubs (or in a league and a club), or by region: harder than their length says.
   if (/^fb-(pair|lpair|region)-/.test(q.id)) return n >= 12 ? 'medium' : 'hard';
-  if (q.letter) return n >= 25 && !NICHE.test(q.id) ? 'easy' : n >= 10 ? 'medium' : 'hard';
+  // A letter from a far or specialist list («مدن في ألمانيا تبدأ بحرف…», «مساجد تبدأ بحرف…») is too hard unless long.
+  if (q.letter) return n >= 25 && !NICHE.test(q.id) ? 'easy' : n >= 10 && !HARD_LETTERS.test(q.id) ? 'medium' : 'hard';
   if (EVERYDAY.test(q.id) && n >= 12) return 'easy';
   if (NICHE.test(q.id)) return n >= 60 ? 'medium' : 'hard';
   return n >= 40 ? 'easy' : n >= 12 ? 'medium' : 'hard';
