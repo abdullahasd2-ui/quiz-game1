@@ -15,6 +15,7 @@ import { EXTRA } from './data/extra';
 import { ISLAMIC } from './data/islamic';
 import { PROVERBS } from './data/proverbs';
 import { EVERYDAY as EVERYDAY_LISTS } from './data/everyday';
+import { EVERYDAY2 } from './data/everyday2';
 
 export type ListCategory = 'football' | 'geo' | 'general' | 'games' | 'islamic' | 'proverbs' | 'letters';
 export type ListLevel = 'easy' | 'medium' | 'hard';
@@ -541,7 +542,7 @@ export function buildBank(): ListQuestion[] {
   byLetter('gn-any', 'general', 'أي شيء (حيوان، أكل، دولة، اسم، مهنة…)', everything, 10);
 
   // ---------- Everyday (hand-written, fixed level: mostly «سهل») ----------
-  for (const [k, v] of Object.entries(EVERYDAY_LISTS)) {
+  for (const [k, v] of Object.entries({ ...EVERYDAY_LISTS, ...EVERYDAY2 })) {
     add(`ev-${k}`, v.cat, v.text, v.items, 10);
     fixed.set(`ev-${k}`, v.level);
   }

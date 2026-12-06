@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { listBank } from './bank';
-import { EVERYDAY } from './data/everyday';
+import { EVERYDAY as E1 } from './data/everyday';
+import { EVERYDAY2 } from './data/everyday2';
+
+const EVERYDAY = { ...E1, ...EVERYDAY2 };
 
 describe('«عدّها» bank', () => {
   it('has the everyday questions at their set level, mostly easy', () => {
@@ -9,6 +12,8 @@ describe('«عدّها» bank', () => {
     expect(ev).toHaveLength(Object.keys(EVERYDAY).length);
     for (const [k, v] of Object.entries(EVERYDAY)) expect(bank.find((q) => q.id === `ev-${k}`)).toMatchObject({ cat: v.cat, level: v.level, text: v.text });
     expect(ev.filter((q) => q.level === 'easy').length).toBeGreaterThan(ev.length * 0.7);
+    // No two hand-written lists share an id between the files.
+    expect(Object.keys(E1).filter((k) => k in EVERYDAY2)).toEqual([]);
   });
 
   it('leaves out lists few players in the region know, and drops lists harder than «متوسط»', () => {
