@@ -58,6 +58,21 @@ const OFF_AUDIENCE = new RegExp(
       'is-caliphs',
       'pv-egypt',
       'fb-(pair|lpair)-',
+      // Boring: everyone names the same short fixed list, or a dry list (seas, regions, month names, shapes…).
+      'geo-sea-',
+      'geo-cap-(af|sa)',
+      'geo-gcc',
+      'geo-sa-regions',
+      'gn-months',
+      'gn-planets',
+      'is-hijriMonths',
+      'is-pillars',
+      'is-surahNames',
+      'is-prophetsLetter',
+      'ex-(shapes|emotions)',
+      'pv-(short|long)',
+      'gm-genre-',
+      'gm-co-(ea|ms)(-|$)',
       `fb-nat-(?!(${ARABS}|br|ar|fr|es|pt|de|it|en|nl|be|hr|uy|sn|ci|ng|cm)(-|$))`,
       'gm-co-(bandai|konami|square|capcom)',
       'gm-genre-(moba|sandbox|survival|puzzle)',
@@ -83,7 +98,7 @@ export function weightedPick<T extends { id: string; level: ListLevel }>(pool: T
 
 const NICHE = /^(geo-cities-(cn|in|br|ru|mx|ca|au|ar|ir|pk|id|ly|sd|sy|iq|dz|jo|tn|lb|om|bh|kw|qa|jp|be|ch|at|pl|gr|se|no|ua|ro|kr|th|vn|ph|my|af|ng|za|ke|et|co|pe|cl|ve|ps|mr)|ex-lakes|ex-volcanoes|ex-islands|geo-mountains|geo-rivers|ex-deserts|gm-co-|gm-all|is-mosques|is-imams|is-readers|ex-airlines|ex-watches|ex-famousArabs|ex-scientists|ex-actors|ex-(medications|minerals|constellations|moons|horses|cats|tribes|jurists|dynasties|arpapers|caves|waterfalls|bridges|palaces|castles|histcountries|composers|philosophers|battles|wuni|aruni))/;
 /** Lists everyone can name a lot from: always «سهل» when long enough. */
-const EVERYDAY = /^(gn-(animals|fruits|vegetables|fruitveg|colors|jobs|foods|desserts|drinks|bodyParts|clothes|home|kitchen|boys|girls|sports|carBrands|apps|months)|geo-(countries|capitals|arab|cities-sa)|ex-(supermarket|school|emotions|shapes|weather)|fb-all|fb-pos-|fb-league-(es|en|sa)$|fb-club-(rma|bar|hil|nas)$|is-(names|pillars|prayers|hijriMonths|zikr)|pv-all|gn-surahs$|gn-prophets$)/;
+const EVERYDAY = /^(gn-(animals|fruits|vegetables|fruitveg|colors|jobs|foods|desserts|drinks|bodyParts|clothes|home|kitchen|boys|girls|sports|carBrands|apps|months)|geo-(countries|capitals|arab|cities-sa)|ex-(supermarket|school|emotions|shapes|weather)|fb-all|fb-pos-|fb-league-(es|en|sa)$|fb-club-(rma|bar|hil|nas)$|is-(names|pillars|prayers|hijriMonths|zikr|quran-misc)|gm-mobile$|pv-all|gn-surahs$|gn-prophets$)/;
 
 /**
  * How hard a question is, from how much there is to name and how everyday the subject is:
