@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { listBank } from './bank';
 import { EVERYDAY as E1 } from './data/everyday';
 import { EVERYDAY2 } from './data/everyday2';
+import { EVERYDAY3 } from './data/everyday3';
 
-const EVERYDAY = { ...E1, ...EVERYDAY2 };
+const EVERYDAY = { ...E1, ...EVERYDAY2, ...EVERYDAY3 };
 
 describe('«عدّها» bank', () => {
   it('has the everyday questions at their set level, mostly easy', () => {
@@ -13,7 +14,8 @@ describe('«عدّها» bank', () => {
     for (const [k, v] of Object.entries(EVERYDAY)) expect(bank.find((q) => q.id === `ev-${k}`)).toMatchObject({ cat: v.cat, level: v.level, text: v.text });
     expect(ev.filter((q) => q.level === 'easy').length).toBeGreaterThan(ev.length * 0.7);
     // No two hand-written lists share an id between the files.
-    expect(Object.keys(E1).filter((k) => k in EVERYDAY2)).toEqual([]);
+    expect(Object.keys(E1).filter((k) => k in EVERYDAY2 || k in EVERYDAY3)).toEqual([]);
+    expect(Object.keys(EVERYDAY2).filter((k) => k in EVERYDAY3)).toEqual([]);
   });
 
   it('leaves out lists few players in the region know, and drops lists harder than «متوسط»', () => {
