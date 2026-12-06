@@ -14,6 +14,9 @@ import { ANIMALS, LISTS } from './data/general';
 import { EXTRA } from './data/extra';
 import { ISLAMIC } from './data/islamic';
 import { PROVERBS } from './data/proverbs';
+import { EVERYDAY as EVERYDAY_LISTS } from './data/everyday';
+import { EVERYDAY2 } from './data/everyday2';
+import { EVERYDAY3 } from './data/everyday3';
 
 export type ListCategory = 'football' | 'geo' | 'general' | 'games' | 'islamic' | 'proverbs' | 'letters';
 export type ListLevel = 'easy' | 'medium' | 'hard';
@@ -39,6 +42,39 @@ const OFF_AUDIENCE = new RegExp(
       `ex-p(actors|singers|series|writers)-(?!(${ARABS}|tr|us)(-|$))`,
       `ex-pfilms-(?!(${ARABS}|tr|us|in)(-|$))`,
       `ex-pmosques-(?!(${ARABS}|tr)(-|$))`,
+      // Few players in Saudi and the Gulf could name much from these: writers by country, mosques outside Saudi
+      // Arabia, North African and Indian films, North African actors and singers, Arab universities.
+      'ex-pwriters-',
+      'ex-pmosques-(?!sa(-|$))',
+      'ex-pfilms-(dz|ma|tn|lb|sy|in|tr)(-|$)',
+      'ex-p(actors|singers)-(dz|ma|tn)(-|$)',
+      'ex-aruni',
+      // «متوسط» on paper but harder in practice: Oceania and Central America capitals, actors and singers from
+      // smaller scenes, Final Fantasy characters, the caliphs, Egyptian proverbs, players at two clubs.
+      'geo-(cont|cap)-oc',
+      'geo-cap-na',
+      'ex-p(actors|singers)-(ps|iq|jo)(-|$)',
+      'ex-psingers-sy',
+      'ex-pseries-sy',
+      'ex-ff',
+      'is-caliphs',
+      'pv-egypt',
+      'fb-(pair|lpair)-',
+      // Boring: everyone names the same short fixed list, or a dry list (seas, regions, month names, shapes…).
+      'geo-sea-',
+      'geo-cap-(af|sa)',
+      'geo-gcc',
+      'geo-sa-regions',
+      'gn-months',
+      'gn-planets',
+      'is-hijriMonths',
+      'is-pillars',
+      'is-surahNames',
+      'is-prophetsLetter',
+      'ex-(shapes|emotions)',
+      'pv-(short|long)',
+      'gm-genre-',
+      'gm-co-(ea|ms)(-|$)',
       `fb-nat-(?!(${ARABS}|br|ar|fr|es|pt|de|it|en|nl|be|hr|uy|sn|ci|ng|cm)(-|$))`,
       'gm-co-(bandai|konami|square|capcom)',
       'gm-genre-(moba|sandbox|survival|puzzle)',
@@ -64,15 +100,19 @@ export function weightedPick<T extends { id: string; level: ListLevel }>(pool: T
 
 const NICHE = /^(geo-cities-(cn|in|br|ru|mx|ca|au|ar|ir|pk|id|ly|sd|sy|iq|dz|jo|tn|lb|om|bh|kw|qa|jp|be|ch|at|pl|gr|se|no|ua|ro|kr|th|vn|ph|my|af|ng|za|ke|et|co|pe|cl|ve|ps|mr)|ex-lakes|ex-volcanoes|ex-islands|geo-mountains|geo-rivers|ex-deserts|gm-co-|gm-all|is-mosques|is-imams|is-readers|ex-airlines|ex-watches|ex-famousArabs|ex-scientists|ex-actors|ex-(medications|minerals|constellations|moons|horses|cats|tribes|jurists|dynasties|arpapers|caves|waterfalls|bridges|palaces|castles|histcountries|composers|philosophers|battles|wuni|aruni))/;
 /** Lists everyone can name a lot from: always «سهل» when long enough. */
-const EVERYDAY = /^(gn-(animals|fruits|vegetables|fruitveg|colors|jobs|foods|desserts|drinks|bodyParts|clothes|home|kitchen|boys|girls|sports|carBrands|apps|months)|geo-(countries|capitals|arab|cities-sa)|ex-(supermarket|school|emotions|shapes|weather)|fb-all|fb-pos-|fb-league-(es|en|sa)$|fb-club-(rma|bar|hil|nas)$|is-(names|pillars|prayers|hijriMonths|zikr)|pv-all|gn-surahs$|gn-prophets$)/;
+const EVERYDAY = /^(gn-(animals|fruits|vegetables|fruitveg|colors|jobs|foods|desserts|drinks|bodyParts|clothes|home|kitchen|boys|girls|sports|carBrands|apps|months)|geo-(countries|capitals|arab|cities-sa)|ex-(supermarket|school|emotions|shapes|weather)|fb-all|fb-pos-|fb-league-(es|en|sa)$|fb-club-(rma|bar|hil|nas)$|is-(names|pillars|prayers|hijriMonths|zikr|quran-misc)|gm-mobile$|pv-all|gn-surahs$|gn-prophets$)/;
 
 /**
  * How hard a question is, from how much there is to name and how everyday the subject is:
  * «سهل» = lots of answers most people know, «صعب» = few answers or a specialist subject.
  */
+const HARD_LETTERS = /^(geo-cities-|is-mosques|ex-ggenres-|ex-gseries|ex-egfilms|ex-pseries-|ex-pfilms-|ex-famousArabs|ex-psingers-|ex-pactors-(?!(eg|us|sa)-))/;
 function levelOf(q: Omit<ListQuestion, 'level'>): ListLevel {
   const n = q.answers.length;
-  if (q.letter) return n >= 25 && !NICHE.test(q.id) ? 'easy' : n >= 10 ? 'medium' : 'hard';
+  // Players who were at two clubs (or in a league and a club), or by region: harder than their length says.
+  if (/^fb-(pair|lpair|region)-/.test(q.id)) return n >= 12 ? 'medium' : 'hard';
+  // A letter from a far or specialist list («مدن في ألمانيا تبدأ بحرف…», «مساجد تبدأ بحرف…») is too hard unless long.
+  if (q.letter) return n >= 25 && !NICHE.test(q.id) ? 'easy' : n >= 10 && !HARD_LETTERS.test(q.id) ? 'medium' : 'hard';
   if (EVERYDAY.test(q.id) && n >= 12) return 'easy';
   if (NICHE.test(q.id)) return n >= 60 ? 'medium' : 'hard';
   return n >= 40 ? 'easy' : n >= 12 ? 'medium' : 'hard';
@@ -291,6 +331,8 @@ const NO_ANIME = /بوكيمون|بيكاتشو|pok[eé]mon|pikachu|أنمي|ا�
 
 export function buildBank(): ListQuestion[] {
   const qs: Omit<ListQuestion, 'level'>[] = [];
+  /** Questions whose level is set by hand (EVERYDAY) instead of worked out by levelOf. */
+  const fixed = new Map<string, ListLevel>();
   augment();
   const add = (id: string, cat: ListCategory, text: string, answers: string[], min = 5, letter?: string) => {
     const a = uniq(answers.filter((x) => x && !NO_ANIME.test(x)));
@@ -500,9 +542,15 @@ export function buildBank(): ListQuestion[] {
   const everything = [...A.map((a) => a.name), ...COUNTRIES.map((c) => c[0]), ...COUNTRIES.map((c) => c[1]), ...Object.values(LISTS).filter((l) => l.cat === 'general').flatMap((l) => l.items)];
   byLetter('gn-any', 'general', 'أي شيء (حيوان، أكل، دولة، اسم، مهنة…)', everything, 10);
 
+  // ---------- Everyday (hand-written, fixed level: mostly «سهل») ----------
+  for (const [k, v] of Object.entries({ ...EVERYDAY_LISTS, ...EVERYDAY2, ...EVERYDAY3 })) {
+    add(`ev-${k}`, v.cat, v.text, v.items, 10);
+    fixed.set(`ev-${k}`, v.level);
+  }
+
   // Very hard ones out: a specialist list with few answers, or a letter with almost nothing to name.
   // Only questions most players in the region can answer: easy and medium, no specialist lists, nothing about Iran.
-  return qs.map((q) => ({ ...q, level: levelOf(q) })).filter((q) => q.level !== 'hard' && !OFF_AUDIENCE.test(q.id) && !IRAN.test(q.id + q.text));
+  return qs.map((q) => ({ ...q, level: fixed.get(q.id) ?? levelOf(q) })).filter((q) => q.level !== 'hard' && !OFF_AUDIENCE.test(q.id) && !IRAN.test(q.id + q.text));
 }
 
 let cached: ListQuestion[] | null = null;
