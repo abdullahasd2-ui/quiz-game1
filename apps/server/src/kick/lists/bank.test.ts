@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest';
+import { listBank } from './bank';
+import { EVERYDAY } from './data/everyday';
+
+describe('«عدّها» bank', () => {
+  it('has the everyday questions at their set level, mostly easy', () => {
+    const bank = listBank();
+    const ev = bank.filter((q) => q.id.startsWith('ev-'));
+    expect(ev).toHaveLength(Object.keys(EVERYDAY).length);
+    for (const [k, v] of Object.entries(EVERYDAY)) expect(bank.find((q) => q.id === `ev-${k}`)).toMatchObject({ cat: v.cat, level: v.level, text: v.text });
+    expect(ev.filter((q) => q.level === 'easy').length).toBeGreaterThan(ev.length * 0.7);
+  });
+
+  it('leaves out lists few players in the region know, and keeps «players at two clubs» from being easy', () => {
+    const ids = listBank().map((q) => q.id);
+    for (const gone of ['ex-pwriters-eg', 'ex-pmosques-iq', 'ex-pfilms-dz', 'ex-pactors-tn', 'ex-aruni']) expect(ids).not.toContain(gone);
+    expect(ids).toContain('ex-pmosques-sa');
+    expect(listBank().some((q) => /^fb-(pair|lpair|region)-/.test(q.id) && q.level === 'easy')).toBe(false);
+  });
+});
