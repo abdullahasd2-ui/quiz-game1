@@ -67,7 +67,18 @@ type Props = {
   portrait?: boolean;
   /** File name when saved; with it the window shows «حفظ الفيديو» (to post it anywhere). */
   saveAs?: string;
+  /** «chip» (small, default), «hero» (a card that looks like a video, for the stream page before starting) or «pill» (top bar). */
+  look?: 'chip' | 'hero' | 'pill';
 };
+
+/** A play triangle (original SVG), nudged right so it looks centred in its circle. */
+function PlayMark({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden style={{ marginInlineStart: size * 0.15 }}>
+      <path d="M5 3.2 17 10 5 16.8Z" fill="currentColor" strokeLinejoin="round" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  );
+}
 
 /** «[video icon] شاهد الشرح»: opens a video in a window over the page (Esc or a tap outside closes it). */
 export function VideoGuideButton({
@@ -78,6 +89,7 @@ export function VideoGuideButton({
   caption = 'كيف تبدأ البث وتلعب «جاوب أو بادل» مع الشات. والتفاصيل كاملة في «طريقة اللعب».',
   portrait = false,
   saveAs = `jawab-badel-${src.split('/').pop()}`,
+  look = 'chip',
 }: Props) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -88,14 +100,41 @@ export function VideoGuideButton({
   }, [open]);
   return (
     <>
-      <button
-        type="button"
-        data-qa="guide-video"
-        onClick={() => setOpen(true)}
-        className={cn('rounded-full border-[1.5px] border-q-gold/40 bg-q-gold/10 px-4 py-1.5 text-[13px] font-bold text-q-gold transition-colors hover:border-q-gold hover:bg-q-gold/20', className)}
-      >
-        {iconize(label)}
-      </button>
+      {look === 'hero' ? (
+        <button type="button" data-qa="guide-video" onClick={() => setOpen(true)} className={cn('q-guide', className)} aria-label="شاهد الشرح: كيف تشغل البث وتلعب مع الشات">
+          <span className="q-guide-in">
+            <span className="q-guide-screen" aria-hidden>
+              <span className="q-guide-play">
+                <PlayMark size={18} />
+              </span>
+              <span className="q-guide-tag">فيديو</span>
+            </span>
+            <span className="min-w-0 leading-snug">
+              <span className="q-guide-must">مهم قبل لا تبدأ</span>
+              <span className="block text-[17px] font-black text-white">شاهد الشرح</span>
+              <span className="block text-[12px] font-bold text-white/65">كيف تشغل البث، وكيف الشات يدخل ويلعب معك، خطوة بخطوة.</span>
+            </span>
+          </span>
+        </button>
+      ) : look === 'pill' ? (
+        <button type="button" data-qa="guide-video" onClick={() => setOpen(true)} className={cn('q-guide-pill', className)} aria-label="شاهد الشرح">
+          <span className="q-guide-pill-in">
+            <span className="q-guide-play" aria-hidden>
+              <PlayMark size={10} />
+            </span>
+            {label.replace(/^🎬\s*/, '')}
+          </span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          data-qa="guide-video"
+          onClick={() => setOpen(true)}
+          className={cn('rounded-full border-[1.5px] border-q-gold/40 bg-q-gold/10 px-4 py-1.5 text-[13px] font-bold text-q-gold transition-colors hover:border-q-gold hover:bg-q-gold/20', className)}
+        >
+          {iconize(label)}
+        </button>
+      )}
       {open && createPortal(
         // On <body> (above every page layer and corner button), inside the iPhone/Android safe areas.
         <div
