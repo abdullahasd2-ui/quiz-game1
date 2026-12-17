@@ -55,8 +55,8 @@ export function StreamQuick(p: StreamQuickProps) {
       id: 'go',
       title: '🔴 البث',
       items: [
-        { id: 'live', icon: '🔴', title: 'ابدأ البث', hint: 'يتصل بشات Kick', run: () => p.start!(false) },
-        { id: 'test', icon: '🧪', title: 'تجربة بدون Kick', hint: 'تكتب رسائل الشات بنفسك', run: () => p.start!(true) },
+        { id: 'live', icon: '🔴', title: 'ابدأ البث', hint: 'يتصل بشات Kick و Twitch', run: () => p.start!(false) },
+        { id: 'test', icon: '🧪', title: 'تجربة بدون Kick أو Twitch', hint: 'تكتب رسائل الشات بنفسك', run: () => p.start!(true) },
       ],
     });
   }

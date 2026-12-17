@@ -9,6 +9,7 @@ import {
   DUEL_ROUND_CHOICES,
   DUEL_WIN_CHOICES,
   KICK_CHANNEL_RE,
+  twitchName,
   POINTS,
   duelCaptain,
   duelChat,
@@ -39,6 +40,7 @@ import { cn } from '@/lib/utils';
 import { Background3D } from '@/game/fx/Background3D';
 import { DuelArena, TEAM } from './DuelParts';
 import { useKickChat } from './useKickChat';
+import { useTwitchChat } from './useTwitchChat';
 
 const randomId = (n: number) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 const MAX_CATEGORIES = 8;
@@ -53,6 +55,9 @@ async function fetchQuestion(category: number, points: number): Promise<DuelQues
 export function DuelPage() {
   const [channelA, setChannelA] = useState('');
   const [channelB, setChannelB] = useState('');
+  /** Optional: each team can also bring its Twitch chat (read next to the Kick one). */
+  const [twitchA, setTwitchA] = useState('');
+  const [twitchB, setTwitchB] = useState('');
   const [test, setTest] = useState(false);
   /** «بث واحد»: one channel, its chat split in two (the streamer picks the red captain). */
   const [single, setSingle] = useState(false);
@@ -85,6 +90,10 @@ export function DuelPage() {
   // In «بث واحد» the red team is in the same chat (channels.b is then the captain's name, not a channel).
   const statusB = useKickChat(state?.single ? '' : (state?.channels.b ?? ''), on, useCallback((u: string, t: string) => chat('b', u, t), [chat]));
 
+  // Twitch chats (optional) join the same teams as the Kick chats. In «بث واحد» there is one chat, so one Twitch box.
+  const tStatusA = useTwitchChat(twitchA, on, useCallback((u: string, t: string) => chat('a', u, t), [chat]));
+  const tStatusB = useTwitchChat(state?.single ? '' : twitchB, on, useCallback((u: string, t: string) => chat('b', u, t), [chat]));
+
   // Publish to the broadcast page on every change and every few seconds (a late-opened screen catches up).
   const latest = useRef<DuelState | null>(null);
   latest.current = state;
@@ -115,6 +124,7 @@ export function DuelPage() {
     setError('');
     if (!validA || !validB) return setError(single ? 'اكتب اسم قناتك مثل ما يطلع في رابطها: kick.com/الاسم' : 'اكتب اسم القناتين مثل ما يطلع في رابطها: kick.com/الاسم');
     if (!test && !single && channelA.trim().toLowerCase() === channelB.trim().toLowerCase()) return setError('القناتين لازم يكونون مختلفين');
+    if (!test && ((twitchA.trim() && !twitchName(twitchA)) || (!single && twitchB.trim() && !twitchName(twitchB)))) return setError('اسم قناة Twitch غلط: اكتبه مثل ما يطلع في رابطها (حروف إنجليزية وأرقام وشرطة سفلية)');
     if (picked.length < 2) return setError('اختر فئتين على الأقل');
     used.current.clear();
     const a = test ? channelA.trim() || 'قناتك' : channelA.trim();
@@ -198,6 +208,14 @@ export function DuelPage() {
                     placeholder="kick channel name"
                     className="w-full rounded-xl border border-white/15 bg-q-bg/70 px-3 py-2 font-bold outline-none focus:border-q-gold"
                   />
+                  <input
+                    dir="ltr"
+                    value={t === 'a' ? twitchA : twitchB}
+                    onChange={(e) => (t === 'a' ? setTwitchA : setTwitchB)(e.target.value)}
+                    placeholder="twitch channel (اختياري)"
+                    aria-label="قناة Twitch (اختياري)"
+                    className="mt-2 w-full rounded-xl border border-white/15 bg-q-bg/70 px-3 py-2 text-sm font-bold outline-none focus:border-q-gold"
+                  />
                 </label>
               ))}
             </section>
@@ -278,8 +296,8 @@ export function DuelPage() {
               </div>
               {!state.test && (
                 <div className={cn('mt-2 grid gap-2 text-xs', !state.single && 'grid-cols-2')}>
-                  <ChatStatus t="a" name={state.channels.a} st={statusA} />
-                  {!state.single && <ChatStatus t="b" name={state.channels.b} st={statusB} />}
+                  <ChatStatus t="a" name={state.channels.a} st={statusA} twitch={twitchName(twitchA)} tst={tStatusA} />
+                  {!state.single && <ChatStatus t="b" name={state.channels.b} st={statusB} twitch={twitchName(twitchB)} tst={tStatusB} />}
                 </div>
               )}
             </div>
@@ -377,13 +395,18 @@ function Choice<T extends number>({ label, value, options, unit, onPick }: { lab
   );
 }
 
-function ChatStatus({ t, name, st }: { t: DuelTeam; name: string; st: KickStatus | null }) {
+function ChatStatus({ t, name, st, twitch, tst }: { t: DuelTeam; name: string; st: KickStatus | null; twitch?: string; tst?: KickStatus | null }) {
   const live = st?.state === 'live';
   return (
     <div className={cn('rounded-xl border px-2 py-1', TEAM[t].ring)}>
       <span className={cn('font-black', TEAM[t].text)} dir="ltr">
         {name}
       </span>{' '}
+      {twitch && (
+        <span className="me-2 inline-block">
+          <b dir="ltr">Twitch: {twitch}</b> {tst?.state === 'live' ? <span className="text-q-green">متصل</span> : tst?.state === 'error' ? <span className="text-q-red">{tst.detail ?? 'تعذّر الاتصال'}</span> : <span className="text-white/60">{tst?.detail ?? 'جاري الاتصال...'}</span>}
+        </span>
+      )}
       {live ? <span className="text-q-green"><BrandIcon name="check" /> متصل بالشات</span> : st?.state === 'error' ? <span className="text-q-red"><BrandIcon name="live" /> {st.detail ?? 'تعذّر الاتصال'}</span> : <span className="text-white/60"><BrandIcon name="time" /> {st?.detail ?? 'جاري الاتصال...'}</span>}
     </div>
   );

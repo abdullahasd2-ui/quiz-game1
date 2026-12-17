@@ -28,6 +28,7 @@ import {
   type StreamVariant,
   streamLabels,
   kickSlugs,
+  twitchName,
   connectKickChat,
   kickPusherUrl,
   type KickPusher,
@@ -60,6 +61,7 @@ import { QuizHowToButton, QuizHowToModal } from './QuizHowTo';
 import { ModeHowPill } from '@/game/screens/HomeScreen';
 import { VideoGuideButton } from './VideoGuide';
 import { findChatroom } from './useKickChat';
+import { useTwitchChat } from './useTwitchChat';
 import { CreativeBadge, HotBadge, usePopular } from '@/game/popular';
 import { StreamQuick } from '@/quick/StreamQuick';
 import { useCardSpotlight } from '@/lib/spotlight';
@@ -113,6 +115,27 @@ function ControlDock({ phase, counter, joined, answered, left, go }: { phase: st
       )}
     </div>
   );
+}
+
+/** One chat connection in the header: a coloured dot and «متصل بالشات» (or what is wrong); the name shows when two chats are read. */
+function ChatDot({ name, st }: { name: string; st: KickStatus }) {
+  const dot = st.state === 'live' ? 'bg-q-green' : st.state === 'error' ? 'bg-q-red' : 'bg-q-gold';
+  return (
+    <span className="flex items-center gap-1.5">
+      <span className={cn('size-2 rounded-full', dot)} />
+      {name && <b>{name}:</b>}
+      {st.state === 'live' ? (name ? 'متصل' : 'متصل بالشات') : st.detail ?? 'جاري الاتصال...'}
+    </span>
+  );
+}
+
+const TWITCH_KEY = 'jab:twitch:channel';
+function rememberedTwitch(): string {
+  try {
+    return localStorage.getItem(TWITCH_KEY) ?? '';
+  } catch {
+    return '';
+  }
 }
 
 const LINK_KEY = 'jab:kick:linked';
@@ -183,6 +206,8 @@ export function KickQuizPage() {
   const [linked, setLinked] = useState(() => rememberedLink(params.get('linked')));
   const [canLink, setCanLink] = useState(false);
   const [channel, setChannel] = useState(linked);
+  /** Optional second chat: a Twitch channel read at the same time as Kick's (remembered on this device). */
+  const [twitch, setTwitch] = useState(rememberedTwitch);
   const [cats, setCats] = useState<PublicCategory[]>([]);
   const [chosen, setChosen] = useState<number[]>([]);
   const [test, setTest] = useState(false);
@@ -259,6 +284,9 @@ export function KickQuizPage() {
   }, []);
 
   const playing = state !== null;
+  /** Kick is read when a channel (or a linked account) is given: Twitch can be used alone or next to it. */
+  const kickOn = Boolean(linked) || kickSlugs(channel).length > 0;
+  const twitchStatus = useTwitchChat(twitch, playing && !test, onChat);
   useEffect(() => {
     if (!playing) return;
     const t = setInterval(() => {
@@ -315,7 +343,7 @@ export function KickQuizPage() {
   }, [state]);
 
   useEffect(() => {
-    if (!playing || test) return;
+    if (!playing || test || !kickOn) return;
     let gone = false;
     let stopBrowser: (() => void) | null = null;
     let socket: KickSocket | null = null;
@@ -375,7 +403,7 @@ export function KickQuizPage() {
       stopBrowser?.();
       socket?.disconnect();
     };
-  }, [playing, test, channel, linked, onChat]);
+  }, [playing, test, kickOn, channel, linked, onChat]);
 
   /**
    * Logs the linked Kick account out of this page: the link only lives in the address (?linked=…, set after Kick's
@@ -399,8 +427,19 @@ export function KickQuizPage() {
   function start(testMode: boolean) {
     // «@name», a kick.com link or the name itself; the shown name drops the link and the @.
     const typed = channel.trim().replace(/^https?:\/\/(www\.)?kick\.com\//i, '').replace(/^(www\.)?kick\.com\//i, '').replace(/^@/, '').split(/[/?#\s]/)[0] ?? '';
-    const name = typed || 'الستريمر';
-    if (!testMode && !kickSlugs(channel).length) return setError('اكتب اسم قناتك في Kick مثل ما يطلع في رابطها (حروف إنجليزية وأرقام)');
+    const twitchLogin = twitchName(twitch);
+    const name = typed || twitchLogin || 'الستريمر';
+    if (!testMode) {
+      if (channel.trim() && !kickSlugs(channel).length) return setError('اسم قناتك في Kick غلط: اكتبه مثل ما يطلع في رابطها (حروف إنجليزية وأرقام)');
+      if (twitch.trim() && !twitchLogin) return setError('اسم قناتك في Twitch غلط: اكتبه مثل ما يطلع في رابطها (حروف إنجليزية وأرقام وشرطة سفلية)');
+      if (!channel.trim() && !twitchLogin) return setError('اكتب اسم قناتك في Kick أو في Twitch (أو الاثنين مع بعض)');
+      try {
+        if (twitchLogin) localStorage.setItem(TWITCH_KEY, twitchLogin);
+        else localStorage.removeItem(TWITCH_KEY);
+      } catch {
+        // Private mode: not remembered.
+      }
+    }
     setTest(testMode);
     setStatus({ state: 'connecting' });
     setError('');
@@ -600,12 +639,14 @@ export function KickQuizPage() {
                 <input className="q-input mb-3" dir="ltr" value={channel} onChange={(e) => setChannel(e.target.value)} placeholder="streamer_name" />
               </>
             )}
+            <label className="mb-1 block text-xs text-white/60">اسم قناتك في Twitch (اختياري: يشتغل مع Kick بنفس الوقت)</label>
+            <input className="q-input mb-3" dir="ltr" value={twitch} onChange={(e) => setTwitch(e.target.value)} placeholder="twitch_name" />
             {error && <div className="mb-2 text-center text-sm text-q-red">{error}</div>}
             <button type="button" className="q-btn-gold" onClick={() => start(false)}>
               <BrandIcon name="live" /> ابدأ البث
             </button>
             <button type="button" className="mt-2 w-full text-xs text-white/50 underline" onClick={() => start(true)}>
-              تجربة بدون Kick (تكتب رسائل الشات بنفسك)
+              تجربة بدون Kick أو Twitch (تكتب رسائل الشات بنفسك)
             </button>
           </div>
         </div>
@@ -619,7 +660,6 @@ export function KickQuizPage() {
   const r = state.round;
   const q = r?.question;
   const left = state.deadline ? Math.max(0, Math.ceil((state.deadline - now) / 1000)) : null;
-  const dot = status.state === 'live' ? 'bg-q-green' : status.state === 'error' ? 'bg-q-red' : 'bg-q-gold';
     const result = state.result;
   const swappers = r ? Object.values(r.choices).filter((c) => c === 'swap' || c === 'reverse').length : 0;
   const answerers = r ? Object.values(r.choices).filter((c) => c === 'answer').length : 0;
@@ -634,7 +674,16 @@ export function KickQuizPage() {
       <div className="mx-auto mb-2 flex max-w-5xl items-center justify-between text-xs">
         <span className="flex items-center gap-2 text-white/70">{state.phase === 'lobby' ? 'قبل بداية اللعبة' : `اللعب: ${state.used.length} من ${state.totalCells} ${state.variant === 'hide' ? 'جولة' : 'سؤال'}${state.pack ? ` · ${state.pack.name}` : ''}`} <QuizHowToButton forStreamer pack={Boolean(state.pack)} variant={state.phase === 'lobby' ? undefined : (state.variant ?? 'swap')} className="px-2.5 py-0.5 text-[11px]" /> <VideoGuideButton look="pill" label="شاهد الشرح" /> <CornerTools onHelp={() => setHelp(true)} className="[&_button]:size-7 [&_button]:text-sm" /></span>
         <span className="flex items-center gap-2">
-          {iconize(test ? '🧪 وضع التجربة' : <><span className={cn('size-2 rounded-full', dot)} />{status.state === 'live' ? 'متصل بالشات' : status.detail ?? 'جاري الاتصال...'}</>)}
+          {iconize(
+            test ? (
+              '🧪 وضع التجربة'
+            ) : (
+              <>
+                {kickOn && <ChatDot name={twitchStatus ? 'Kick' : ''} st={status} />}
+                {twitchStatus && <ChatDot name="Twitch" st={twitchStatus} />}
+              </>
+            ),
+          )}
         </span>
       </div>
       <div id="st-room" className="mx-auto mb-2 max-w-5xl rounded-xl border border-q-line bg-q-panel px-3 py-2 text-xs text-white/70">
