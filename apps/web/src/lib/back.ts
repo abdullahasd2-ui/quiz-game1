@@ -12,6 +12,9 @@ export function runBack(): boolean {
   return false;
 }
 
+/** True while some screen or window has a step to go back to (the browser's back gesture then goes there first). */
+export const hasBackSteps = () => handlers.length > 0;
+
 /** Registers a back step while `active`. The latest `fn` is used, so it may read the component's current state. */
 export function useBack(fn: () => boolean, active = true) {
   const ref = useRef(fn);

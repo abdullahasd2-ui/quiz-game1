@@ -39,6 +39,8 @@ import { SERVER_URL } from '@/lib/server';
 import { cn } from '@/lib/utils';
 import { Background3D } from '@/game/fx/Background3D';
 import { DuelArena, TEAM } from './DuelParts';
+import { BackButton } from '@/components/BackButton';
+import { useBack } from '@/lib/back';
 import { useKickChat } from './useKickChat';
 import { useTwitchChat } from './useTwitchChat';
 
@@ -115,6 +117,16 @@ export function DuelPage() {
   }, [sync]);
   useEffect(() => publishNow.current(), [state]);
 
+  // «رجوع»: from a challenge back to the settings (asking first when it is running or players joined), then to the stream page.
+  useBack(() => {
+    if (!state) return false;
+    const running = state.phase !== 'lobby' && state.phase !== 'over';
+    const waiting = state.phase === 'lobby' && Object.keys(state.players).length > 0;
+    if ((running || waiting) && !window.confirm(running ? 'تبي ترجع للإعدادات؟ التحدي الحالي بينتهي.' : 'تبي ترجع للإعدادات؟ اللي دخلوا اللوبي بيطلعون.')) return true;
+    setState(null);
+    return true;
+  }, state !== null);
+
   const screenUrl = `${window.location.origin}/kick/duel/screen?code=${sync.code}`;
   const validA = test || KICK_CHANNEL_RE.test(channelA.trim());
   const validB = test || single || KICK_CHANNEL_RE.test(channelB.trim());
@@ -164,9 +176,7 @@ export function DuelPage() {
       <Background3D />
       <main className="relative mx-auto max-w-5xl px-4 py-6">
         <div className="mb-5 flex items-center justify-between gap-2">
-          <a href="/kick/quiz" className="text-sm text-white/60 hover:text-white">
-            → صفحة البث
-          </a>
+          <BackButton to="/kick/quiz" label={state ? 'رجوع' : 'صفحة البث'} />
           <h1 className="q-display text-3xl">
             <BrandIcon name="challenge" full size="1.2em" /> <span className="bg-linear-to-l from-sky-300 to-rose-300 bg-clip-text text-transparent">تحدي القنوات</span>
           </h1>

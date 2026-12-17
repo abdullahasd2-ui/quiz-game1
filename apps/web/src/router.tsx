@@ -19,45 +19,51 @@ import { KickQuizPage } from './kick/KickQuizPage';
 import { PrivacyPage } from './legal/PrivacyPage';
 import { TermsPage } from './legal/TermsPage';
 import { SupportPage } from './legal/SupportPage';
+import { RootLayout } from './lib/RootLayout';
 
 function KickRedirect() {
   return <Navigate to={`/kick/quiz${window.location.search}`} replace />;
 }
 
 export const router = createBrowserRouter([
-  { path: '/', element: <GamePage /> },
-  // The old picture-puzzle page is gone; its link (and Kick's redirect to it) goes to the stream quiz.
-  { path: '/kick', element: <KickRedirect /> },
-  { path: '/kick/quiz', element: <KickQuizPage /> },
-  { path: '/kick/quiz/screen', element: <KickQuizScreen /> },
-  { path: '/kick/duel', element: <DuelPage /> },
-  { path: '/kick/duel/screen', element: <DuelScreen /> },
-  { path: '/privacy', element: <PrivacyPage /> },
-  { path: '/support', element: <SupportPage /> },
-  { path: '/terms', element: <TermsPage /> },
-  // Sound and effects gallery for developers; `import.meta.env.DEV` is false in builds, so this route and its code never ship.
-  ...(import.meta.env.DEV ? [{ path: '/fx-demo', lazy: async () => ({ Component: (await import('./game/fx/FxDemo')).FxDemo }) }] : []),
-  { path: '/admin/login', element: <LoginPage /> },
   {
-    path: '/admin',
-    element: <RequireAdmin />,
+    element: <RootLayout />,
     children: [
-      {
-        element: <AdminLayout />,
-        children: [
-          { index: true, element: <OverviewPage /> },
-          { path: 'questions', element: <QuestionsPage /> },
-          { path: 'questions/new', element: <QuestionEditPage /> },
-          { path: 'questions/:id', element: <QuestionEditPage /> },
-          { path: 'bank', element: <BankPage /> },
-          { path: 'categories', element: <CategoriesPage /> },
-          { path: 'import', element: <ImportPage /> },
-          { path: 'stats', element: <StatsPage /> },
-          { path: 'kick', element: <KickStatsPage /> },
-          { path: 'admins', element: <AdminsPage /> },
-        ],
-      },
+    { path: '/', element: <GamePage /> },
+    // The old picture-puzzle page is gone; its link (and Kick's redirect to it) goes to the stream quiz.
+    { path: '/kick', element: <KickRedirect /> },
+    { path: '/kick/quiz', element: <KickQuizPage /> },
+    { path: '/kick/quiz/screen', element: <KickQuizScreen /> },
+    { path: '/kick/duel', element: <DuelPage /> },
+    { path: '/kick/duel/screen', element: <DuelScreen /> },
+    { path: '/privacy', element: <PrivacyPage /> },
+    { path: '/support', element: <SupportPage /> },
+    { path: '/terms', element: <TermsPage /> },
+    // Sound and effects gallery for developers; `import.meta.env.DEV` is false in builds, so this route and its code never ship.
+    ...(import.meta.env.DEV ? [{ path: '/fx-demo', lazy: async () => ({ Component: (await import('./game/fx/FxDemo')).FxDemo }) }] : []),
+    { path: '/admin/login', element: <LoginPage /> },
+    {
+      path: '/admin',
+      element: <RequireAdmin />,
+      children: [
+        {
+          element: <AdminLayout />,
+          children: [
+            { index: true, element: <OverviewPage /> },
+            { path: 'questions', element: <QuestionsPage /> },
+            { path: 'questions/new', element: <QuestionEditPage /> },
+            { path: 'questions/:id', element: <QuestionEditPage /> },
+            { path: 'bank', element: <BankPage /> },
+            { path: 'categories', element: <CategoriesPage /> },
+            { path: 'import', element: <ImportPage /> },
+            { path: 'stats', element: <StatsPage /> },
+            { path: 'kick', element: <KickStatsPage /> },
+            { path: 'admins', element: <AdminsPage /> },
+          ],
+        },
+      ],
+    },
+    { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
-  { path: '*', element: <Navigate to="/" replace /> },
 ]);
