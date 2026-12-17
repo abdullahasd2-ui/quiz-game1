@@ -59,6 +59,8 @@ import { LetterGrid, ListLive, ListResult, UnknownAnswers, usedLetters } from '.
 import { QuizHowToButton, QuizHowToModal } from './QuizHowTo';
 import { ModeHowPill } from '@/game/screens/HomeScreen';
 import { VideoGuideButton } from './VideoGuide';
+import { BackButton } from '@/components/BackButton';
+import { useBack } from '@/lib/back';
 import { findChatroom } from './useKickChat';
 import { CreativeBadge, HotBadge, usePopular } from '@/game/popular';
 import { StreamQuick } from '@/quick/StreamQuick';
@@ -410,6 +412,18 @@ export function KickQuizPage() {
 
   pickRef.current = pick;
 
+  // «رجوع» (the button, the browser's back and Android's back): a letter grid closes first, then the game goes back
+  // to the start page, asking before it drops a game in progress or players who already joined.
+  useBack(() => {
+    if (!state) return false;
+    if (pickingLetter) return setPickingLetter(false), true;
+    const inGame = state.phase !== 'lobby' && state.phase !== 'over';
+    const waiting = state.phase === 'lobby' && state.joined.length > 0;
+    if ((inGame || waiting) && !window.confirm(inGame ? 'تبي ترجع لصفحة البداية؟ اللعبة الحالية بتنتهي.' : 'تبي ترجع لصفحة البداية؟ اللي دخلوا اللوبي بيطلعون.')) return true;
+    playAgain();
+    return true;
+  }, state !== null);
+
   /** Back to the start page; the broadcast screen goes back to waiting. */
   function playAgain() {
     ref.current = null;
@@ -558,6 +572,7 @@ export function KickQuizPage() {
         <Background3D />
         {quick}
         <div className="mx-auto max-w-md">
+          <BackButton to="/" label="الرئيسية" className="mb-3" />
           <h1 className="q-display flex items-center justify-center gap-2.5 text-6xl leading-tight">
             <Logo />
             <span className="bg-linear-to-l from-q-purple to-q-pink bg-clip-text text-transparent">جاوب</span>
@@ -632,7 +647,7 @@ export function KickQuizPage() {
       {quick}
       <HotkeysHelp open={help} onClose={() => setHelp(false)} rows={STREAM_KEYS} title="اختصارات الستريمر" />
       <div className="mx-auto mb-2 flex max-w-5xl items-center justify-between text-xs">
-        <span className="flex items-center gap-2 text-white/70">{state.phase === 'lobby' ? 'قبل بداية اللعبة' : `اللعب: ${state.used.length} من ${state.totalCells} ${state.variant === 'hide' ? 'جولة' : 'سؤال'}${state.pack ? ` · ${state.pack.name}` : ''}`} <QuizHowToButton forStreamer pack={Boolean(state.pack)} variant={state.phase === 'lobby' ? undefined : (state.variant ?? 'swap')} className="px-2.5 py-0.5 text-[11px]" /> <VideoGuideButton look="pill" label="شاهد الشرح" /> <CornerTools onHelp={() => setHelp(true)} className="[&_button]:size-7 [&_button]:text-sm" /></span>
+        <span className="flex items-center gap-2 text-white/70"><BackButton compact label="رجوع" />{state.phase === 'lobby' ? 'قبل بداية اللعبة' : `اللعب: ${state.used.length} من ${state.totalCells} ${state.variant === 'hide' ? 'جولة' : 'سؤال'}${state.pack ? ` · ${state.pack.name}` : ''}`} <QuizHowToButton forStreamer pack={Boolean(state.pack)} variant={state.phase === 'lobby' ? undefined : (state.variant ?? 'swap')} className="px-2.5 py-0.5 text-[11px]" /> <VideoGuideButton look="pill" label="شاهد الشرح" /> <CornerTools onHelp={() => setHelp(true)} className="[&_button]:size-7 [&_button]:text-sm" /></span>
         <span className="flex items-center gap-2">
           {iconize(test ? '🧪 وضع التجربة' : <><span className={cn('size-2 rounded-full', dot)} />{status.state === 'live' ? 'متصل بالشات' : status.detail ?? 'جاري الاتصال...'}</>)}
         </span>

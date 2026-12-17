@@ -3,6 +3,7 @@
 import { STREAM_ANSWER_CHOICES, STREAM_CHOOSE_CHOICES, streamLabels, type PublicCategory, type StreamState, type StreamVariant } from '@quiz/shared';
 import { toast } from 'sonner';
 import { toggleFullscreen } from '@/lib/hotkeys';
+import { go } from '@/lib/nav';
 import { QuickAccess, spotlight, type QaItem, type QaSection } from './QuickAccess';
 
 const VARIANT_ICON: Record<StreamVariant, string> = { swap: '🔄', flip: '🔀', triple: '↩️', hide: '📦', list: '⏱️' };
@@ -157,8 +158,8 @@ export function StreamQuick(p: StreamQuickProps) {
       { id: 'howto', icon: '📖', title: 'طريقة اللعب', hint: 'للستريمر والمشاهدين', run: howto },
       { id: 'keys', icon: '⌨️', title: 'اختصارات لوحة المفاتيح', badge: '؟', run: p.onKeys },
       { id: 'full', icon: '⛶', title: 'ملء الشاشة', badge: 'F', run: () => void toggleFullscreen() },
-      { id: 'duel', icon: '⚔️', title: 'تحدي القنوات', hint: 'بثين ضد بعض، أو شاتك ينقسم فريقين', keywords: 'duel castle تحدي قلعة', run: () => window.location.assign('/kick/duel') },
-      { id: 'home', icon: '🏠', title: 'اللعبة الأساسية', hint: 'جاوب أو بادل بين فريقين', run: () => window.location.assign('/') },
+      { id: 'duel', icon: '⚔️', title: 'تحدي القنوات', hint: 'بثين ضد بعض، أو شاتك ينقسم فريقين', keywords: 'duel castle تحدي قلعة', run: () => go('/kick/duel') },
+      { id: 'home', icon: '🏠', title: 'اللعبة الأساسية', hint: 'جاوب أو بادل بين فريقين', run: () => go('/') },
     ],
   });
 
