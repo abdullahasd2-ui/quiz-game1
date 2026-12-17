@@ -398,7 +398,7 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
           {/* The iPhone/Android app has nothing of Kick: the stream mode lives on the website only. */}
           {!isNative() && (
             <a className="q-chip" {...streamLink()}>
-              <BrandIcon name="check" /> العب مع شات Kick
+              <BrandIcon name="check" /> العب مع شات Kick و Twitch
             </a>
           )}
         </div>
@@ -444,7 +444,7 @@ export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: 
         >
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#53fc18]/15 text-xl"><BrandIcon name="time" /></span>
           <span className="flex-1">
-            <span className="block text-sm font-black">أطوار البث مع شات Kick</span>
+            <span className="block text-sm font-black">أطوار البث مع شات Kick و Twitch</span>
             <span className="block text-[11px] text-white/60">في صفحة الستريمر: الشات يلعب معك، ومنها «عدّها» و«خبّي أو اكشف»</span>
           </span>
           <span className="text-white/40" aria-hidden>
