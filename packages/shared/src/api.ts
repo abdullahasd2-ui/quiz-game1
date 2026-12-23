@@ -140,19 +140,25 @@ export type KickStats = {
     realStreams: number;
     gamesStarted: number;
     finished: number;
-    /** Participants (viewers who joined with «دخول»), summed over all sessions, test mode included; how many of them in test mode; and the most in one session. */
+    /** Participants from Kick's chat (viewers who joined with «دخول»), summed over all sessions, test mode included; how many of them in test mode; and the most in one session. */
     joins: number;
     testJoins: number;
-    /** How many of the joiners came from the Twitch chat (real sessions), and in how many sessions Twitch was used. */
-    twitchJoins: number;
-    twitchStreams: number;
     maxPlayers: number;
     rounds: number;
   };
-  byDay: { day: string; streams: number; joins: number; links: number }[];
+  /** `joins` are the viewers who came from Kick's chat; Twitch's are kept apart in `twitchJoins` and `twitch`. */
+  byDay: { day: string; streams: number; joins: number; twitchJoins: number; links: number }[];
   variants: { variant: string; streams: number }[];
   topChannels: { channel: string; streams: number; joins: number; lastAt: string }[];
   recent: { channel: string; variant: string | null; test: boolean; players: number; twitchPlayers: number; rounds: number; startedAt: string; finishedAt: string | null }[];
+  /** Twitch chat on its own: sessions that read a Twitch channel, and the viewers who joined from it. */
+  twitch: {
+    streams: number;
+    joins: number;
+    maxPlayers: number;
+    topChannels: { channel: string; streams: number; joins: number; lastAt: string }[];
+    recent: { channel: string; kickChannel: string; variant: string | null; players: number; startedAt: string; finishedAt: string | null }[];
+  };
   live: KickLiveStream[];
   /** «تحدي القنوات». */
   duels?: DuelStats;

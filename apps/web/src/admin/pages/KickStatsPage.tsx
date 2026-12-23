@@ -1,4 +1,4 @@
-import type { DuelLive, DuelStats, KickLiveStream } from '@quiz/shared';
+import type { DuelLive, DuelStats, KickLiveStream, KickStats } from '@quiz/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useState } from 'react';
@@ -35,7 +35,7 @@ export function KickStatsPage() {
 
   return (
     <>
-      <PageHeader title="بث Kick" description="الستريمرز اللي ربطوا حساباتهم، البثوث، والمشاهدين اللي دخلوا اللعب" />
+      <PageHeader title="بث Kick" description="الستريمرز اللي ربطوا حساباتهم، البثوث، والمشاهدين اللي دخلوا اللعب من شات Kick (شات Twitch في قسمه تحت)" />
 
       <section className="mb-10">
         <div className="mb-3 flex items-center gap-2">
@@ -63,7 +63,7 @@ export function KickStatsPage() {
           </Select>
         </div>
 
-        <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
           <Stat label="ربط حساب Kick" value={t?.links} hint={t && `${num.format(t.channels)} قناة مختلفة`} loading={loading} />
           <Stat label="بثوث بدأت" value={t?.realStreams} hint={t && `+${num.format(t.streams - t.realStreams)} بوضع التجربة`} loading={loading} />
           <Stat
@@ -72,7 +72,6 @@ export function KickStatsPage() {
             hint={t && `اللي كتبوا «دخول» · أكثر بث: ${num.format(t.maxPlayers)}${t.testJoins ? ` · منهم ${num.format(t.testJoins)} بالتجربة` : ''}`}
             loading={loading}
           />
-          <Stat label="من Twitch" value={t?.twitchJoins} hint={t && `${num.format(t.twitchStreams)} بث استخدم شات Twitch · الباقي من Kick`} loading={loading} />
           <Stat label="ألعاب اكتملت" value={t?.finished} hint={t && `${num.format(t.gamesStarted)} بدأت · ${num.format(t.rounds)} جولة`} loading={loading} />
         </div>
 
@@ -127,7 +126,7 @@ export function KickStatsPage() {
                         {r.channel} {r.test && <Badge variant="outline" className="ms-1">تجربة</Badge>}
                       </TableCell>
                       <TableCell>{r.variant ? VARIANT[r.variant] ?? r.variant : '—'}</TableCell>
-                      <TableCell className="tabular-nums">{num.format(r.players)}{r.twitchPlayers > 0 && <span className="ms-1 text-xs text-muted-foreground">({num.format(r.twitchPlayers)} من Twitch)</span>}</TableCell>
+                      <TableCell className="tabular-nums">{num.format(r.players - r.twitchPlayers)}</TableCell>
                       <TableCell className="tabular-nums">{num.format(r.rounds)}</TableCell>
                       <TableCell className="text-xs text-muted-foreground">{when.format(new Date(r.startedAt))}</TableCell>
                       <TableCell>{r.finishedAt ? <Badge>اكتملت</Badge> : r.variant ? <Badge variant="secondary">ما كمّلت</Badge> : <Badge variant="outline">ما بدأت</Badge>}</TableCell>
@@ -140,8 +139,78 @@ export function KickStatsPage() {
         </Card>
       </section>
 
+      <TwitchSection k={k} loading={loading} />
+
       <DuelSection d={k?.duels} loading={loading} />
     </>
+  );
+}
+
+/** Twitch's chat on its own (read next to Kick's or alone): kept apart so the two platforms can be compared. */
+function TwitchSection({ k, loading }: { k?: KickStats; loading: boolean }) {
+  const tw = k?.twitch;
+  return (
+    <section className="mt-10">
+      <div className="mb-3">
+        <h2 className="text-lg font-semibold">🟣 Twitch</h2>
+        <p className="text-xs text-muted-foreground">البثوث اللي انقرأ فيها شات Twitch، واللي دخلوا من Twitch فقط (بدون وضع التجربة)</p>
+      </div>
+      <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-3">
+        <Stat label="بثوث فيها Twitch" value={tw?.streams} hint="جلسات انقرأ فيها شات Twitch" loading={loading} />
+        <Stat label="المشاركين من Twitch" value={tw?.joins} hint={tw && `أكثر بث: ${num.format(tw.maxPlayers)}`} loading={loading} />
+        <Stat label="كيك مقابل Twitch" value={k && k.totals.joins + (tw?.joins ?? 0) > 0 ? `${Math.round(((tw?.joins ?? 0) / (k.totals.joins + (tw?.joins ?? 0))) * 100)}٪` : '—'} hint="نسبة اللي دخلوا من Twitch من كل المشاركين" loading={loading} />
+      </div>
+      <div className="mb-4 grid gap-4 lg:grid-cols-2">
+        <ChartCard title="المشاركين من Twitch باليوم" description="بدون وضع التجربة" loading={loading}>
+          <DailyBars days={k?.byDay ?? []} value={(d) => d.twitchJoins} unit="مشارك" />
+        </ChartCard>
+        <ChartCard title="أكثر قنوات Twitch" description="حسب عدد المشاركين" loading={loading}>
+          <BarList
+            rows={(tw?.topChannels ?? []).map((c) => ({ key: c.channel, label: `${c.channel} · ${num.format(c.streams)} بث`, value: c.joins }))}
+            empty="ما فيه بثوث Twitch للحين"
+            share={false}
+          />
+        </ChartCard>
+      </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>آخر بثوث Twitch</CardTitle>
+          <CardDescription>آخر 15 جلسة</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <Skeleton className="h-24 w-full" />
+          ) : !tw?.recent.length ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">ما فيه بثوث Twitch للحين</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>قناة Twitch</TableHead>
+                  <TableHead>قناة Kick</TableHead>
+                  <TableHead>الطور</TableHead>
+                  <TableHead>من Twitch</TableHead>
+                  <TableHead>البداية</TableHead>
+                  <TableHead>الحالة</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {tw.recent.map((r, i) => (
+                  <TableRow key={i}>
+                    <TableCell className="font-medium" dir="ltr">{r.channel}</TableCell>
+                    <TableCell dir="ltr">{r.kickChannel}</TableCell>
+                    <TableCell>{r.variant ? VARIANT[r.variant] ?? r.variant : '—'}</TableCell>
+                    <TableCell className="tabular-nums">{num.format(r.players)}</TableCell>
+                    <TableCell className="text-xs text-muted-foreground">{when.format(new Date(r.startedAt))}</TableCell>
+                    <TableCell>{r.finishedAt ? <Badge>اكتملت</Badge> : r.variant ? <Badge variant="secondary">ما كمّلت</Badge> : <Badge variant="outline">ما بدأت</Badge>}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+    </section>
   );
 }
 

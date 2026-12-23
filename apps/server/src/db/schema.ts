@@ -144,6 +144,8 @@ export const kickStreams = pgTable(
     players: integer('players').notNull().default(0),
     /** How many of the players joined from the Twitch chat (the rest from Kick). */
     twitchPlayers: integer('twitch_players').notNull().default(0),
+    /** The streamer's Twitch channel when that chat was read too. */
+    twitchChannel: varchar('twitch_channel', { length: 32 }),
     rounds: smallint('rounds').notNull().default(0),
     startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
     gameStartedAt: timestamp('game_started_at', { withTimezone: true }),

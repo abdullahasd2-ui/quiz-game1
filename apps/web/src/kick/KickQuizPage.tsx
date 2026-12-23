@@ -452,7 +452,7 @@ export function KickQuizPage() {
     setStatus({ state: 'connecting' });
     setError('');
     // The lobby: chat connects and viewers join; categories and the answer time are picked there.
-    set({ ...newStream(name, 0), test: testMode });
+    set({ ...newStream(name, 0), test: testMode, twitchChannel: !testMode && twitchLogin ? twitchLogin : undefined });
   }
 
   pickRef.current = pick;

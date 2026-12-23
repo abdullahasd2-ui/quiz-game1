@@ -31,6 +31,7 @@ export function createStreamRecorder(log: (err: unknown) => void) {
           test: Boolean(st.test),
           players: now.players,
           twitchPlayers: now.twitch,
+          twitchChannel: st.twitchChannel?.slice(0, 32) ?? null,
           rounds: now.rounds,
           gameStartedAt: inGame ? new Date() : null,
           finishedAt: over ? new Date() : null,
