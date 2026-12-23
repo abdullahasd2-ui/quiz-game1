@@ -21,6 +21,15 @@ describe('stream quiz', () => {
     expect(s.scores).toMatchObject({ abdullah: 300, ali: 300 });
   });
 
+  it('remembers who joined from Twitch (once), so the stats can tell the chats apart', () => {
+    let s = begin('Ali');
+    s = chatMessage(s, 'Kickuser', 'دخول', 0);
+    s = chatMessage(s, 'Twuser', 'دخول', 0, 'twitch');
+    s = chatMessage(s, 'Twuser', 'دخول', 0, 'twitch');
+    expect(s.joined).toEqual(['ali', 'kickuser', 'twuser']);
+    expect(s.twitch).toEqual(['twuser']);
+  });
+
   it('the streamer answers first and his choice stays unscored until the round ends', () => {
     let s = begin('Ali');
     expect(s.phase).toBe('streamer');

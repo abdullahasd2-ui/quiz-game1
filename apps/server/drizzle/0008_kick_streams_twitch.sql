@@ -1,0 +1,1 @@
+ALTER TABLE "kick_streams" ADD COLUMN "twitch_players" integer DEFAULT 0 NOT NULL;

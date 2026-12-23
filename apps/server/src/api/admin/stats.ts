@@ -121,6 +121,8 @@ export async function adminStatsRoutes(
         select count(*)::int as "streams", count(*) filter (where not test)::int as "realStreams",
           count(game_started_at) filter (where not test)::int as "gamesStarted", count(finished_at) filter (where not test)::int as "finished",
           coalesce(sum(players), 0)::int as "joins", coalesce(sum(players) filter (where test), 0)::int as "testJoins",
+          coalesce(sum(twitch_players) filter (where not test), 0)::int as "twitchJoins",
+          count(*) filter (where twitch_players > 0 and not test)::int as "twitchStreams",
           coalesce(max(players), 0)::int as "maxPlayers",
           coalesce(sum(rounds) filter (where not test), 0)::int as "rounds"
         from kick_streams where ${day('started_at')} >= ${since}`),
@@ -138,7 +140,7 @@ export async function adminStatsRoutes(
         from kick_streams where not test and ${day('started_at')} >= ${since}
         group by channel order by 3 desc, 2 desc limit 10`),
       rows<KickStats['recent'][number]>(sql`
-        select channel, variant, test, players, rounds, started_at::text as "startedAt", finished_at::text as "finishedAt"
+        select channel, variant, test, players, twitch_players as "twitchPlayers", rounds, started_at::text as "startedAt", finished_at::text as "finishedAt"
         from kick_streams order by started_at desc limit 15`),
       rows<DuelStats['totals']>(sql`
         select count(*)::int as "duels", count(*) filter (where not test)::int as "real",
@@ -167,6 +169,8 @@ export async function adminStatsRoutes(
         finished: t?.finished ?? 0,
         joins: t?.joins ?? 0,
         testJoins: t?.testJoins ?? 0,
+        twitchJoins: t?.twitchJoins ?? 0,
+        twitchStreams: t?.twitchStreams ?? 0,
         maxPlayers: t?.maxPlayers ?? 0,
         rounds: t?.rounds ?? 0,
       },

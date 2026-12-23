@@ -142,6 +142,8 @@ export type StreamState = {
   scores: Record<string, number>;
   /** Everyone who typed «دخول»: the players. */
   joined: string[];
+  /** Which of them joined from the Twitch chat (the rest came from Kick), for the stats. */
+  twitch?: string[];
   /** Players the streamer kicked out: «دخول» no longer lets them back in. */
   kicked?: string[];
   phase: StreamPhase;
@@ -244,7 +246,7 @@ function fold(text: string): string {
     .replace(/[\s\p{P}\p{S}]/gu, '');
 }
 
-export function chatMessage(state: StreamState, user: string, text: string, now = 0): StreamState {
+export function chatMessage(state: StreamState, user: string, text: string, now = 0, from?: 'twitch'): StreamState {
   const key = user.toLowerCase();
   if (key === state.streamer) return state;
   const t = normalize(text).toLowerCase();
@@ -254,6 +256,7 @@ export function chatMessage(state: StreamState, user: string, text: string, now 
     s = clone(s);
     s.names[key] = user;
     s.joined.push(key);
+    if (from === 'twitch') s.twitch = [...(s.twitch ?? []), key];
     s.scores[key] ??= 0;
     return s;
   }
