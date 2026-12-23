@@ -57,6 +57,13 @@
       "when": 1796494877381,
       "tag": "0007_logos_drop_saudi",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798040037590,
+      "tag": "0008_kick_streams_twitch",
+      "breakpoints": true
     }
   ]
 }

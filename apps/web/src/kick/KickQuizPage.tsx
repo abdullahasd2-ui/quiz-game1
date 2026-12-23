@@ -275,6 +275,12 @@ export function KickQuizPage() {
     },
     [set],
   );
+  const onTwitchChat = useCallback(
+    (user: string, text: string) => {
+      if (ref.current) set(chatMessage(ref.current, user, text, Date.now(), 'twitch'));
+    },
+    [set],
+  );
   const act = (a: StreamerAct) => ref.current && set(streamerAct(ref.current, a, Date.now()));
 
   useEffect(() => {
@@ -288,7 +294,7 @@ export function KickQuizPage() {
   const playing = state !== null;
   /** Kick is read when a channel (or a linked account) is given: Twitch can be used alone or next to it. */
   const kickOn = Boolean(linked) || kickSlugs(channel).length > 0;
-  const twitchStatus = useTwitchChat(twitch, playing && !test, onChat);
+  const twitchStatus = useTwitchChat(twitch, playing && !test, onTwitchChat);
   useEffect(() => {
     if (!playing) return;
     const t = setInterval(() => {

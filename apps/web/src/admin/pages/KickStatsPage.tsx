@@ -63,7 +63,7 @@ export function KickStatsPage() {
           </Select>
         </div>
 
-        <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
           <Stat label="ربط حساب Kick" value={t?.links} hint={t && `${num.format(t.channels)} قناة مختلفة`} loading={loading} />
           <Stat label="بثوث بدأت" value={t?.realStreams} hint={t && `+${num.format(t.streams - t.realStreams)} بوضع التجربة`} loading={loading} />
           <Stat
@@ -72,6 +72,7 @@ export function KickStatsPage() {
             hint={t && `اللي كتبوا «دخول» · أكثر بث: ${num.format(t.maxPlayers)}${t.testJoins ? ` · منهم ${num.format(t.testJoins)} بالتجربة` : ''}`}
             loading={loading}
           />
+          <Stat label="من Twitch" value={t?.twitchJoins} hint={t && `${num.format(t.twitchStreams)} بث استخدم شات Twitch · الباقي من Kick`} loading={loading} />
           <Stat label="ألعاب اكتملت" value={t?.finished} hint={t && `${num.format(t.gamesStarted)} بدأت · ${num.format(t.rounds)} جولة`} loading={loading} />
         </div>
 
@@ -126,7 +127,7 @@ export function KickStatsPage() {
                         {r.channel} {r.test && <Badge variant="outline" className="ms-1">تجربة</Badge>}
                       </TableCell>
                       <TableCell>{r.variant ? VARIANT[r.variant] ?? r.variant : '—'}</TableCell>
-                      <TableCell className="tabular-nums">{num.format(r.players)}</TableCell>
+                      <TableCell className="tabular-nums">{num.format(r.players)}{r.twitchPlayers > 0 && <span className="ms-1 text-xs text-muted-foreground">({num.format(r.twitchPlayers)} من Twitch)</span>}</TableCell>
                       <TableCell className="tabular-nums">{num.format(r.rounds)}</TableCell>
                       <TableCell className="text-xs text-muted-foreground">{when.format(new Date(r.startedAt))}</TableCell>
                       <TableCell>{r.finishedAt ? <Badge>اكتملت</Badge> : r.variant ? <Badge variant="secondary">ما كمّلت</Badge> : <Badge variant="outline">ما بدأت</Badge>}</TableCell>

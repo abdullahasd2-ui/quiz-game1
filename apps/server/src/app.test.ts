@@ -308,7 +308,7 @@ describe('kick stats', () => {
 
     let st: import('@quiz/shared').StreamState = { ...newStream('Abdullah', 0), session: 'sess-1' };
     await record(st);
-    st = chatMessage(chatMessage(st, 'Ali', 'دخول'), 'Sara', 'دخول');
+    st = chatMessage(chatMessage(chatMessage(st, 'Ali', 'دخول'), 'Sara', 'دخول', 0, 'twitch'), 'Sara', 'دخول', 0, 'twitch'); // Sara joins from Twitch (twice: counted once)
     await record(st);
     st = toBoard({ ...st, totalCells: 10, variant: 'flip' as const });
     await record({ ...st, used: ['1:100', '1:200'] });
@@ -320,10 +320,11 @@ describe('kick stats', () => {
     const res = await app.inject({ method: 'GET', url: '/api/admin/stats/kick?days=7', headers: { cookie } });
     expect(res.statusCode).toBe(200);
     const k = res.json();
-    expect(k.totals).toEqual({ links: 3, channels: 2, streams: 2, realStreams: 1, gamesStarted: 1, finished: 1, joins: 3, testJoins: 1, maxPlayers: 2, rounds: 3 });
+    expect(k.totals).toEqual({ links: 3, channels: 2, streams: 2, realStreams: 1, gamesStarted: 1, finished: 1, joins: 3, testJoins: 1, twitchJoins: 1, twitchStreams: 1, maxPlayers: 2, rounds: 3 });
     expect(k.variants).toEqual([{ variant: 'flip', streams: 1 }]);
     expect(k.topChannels[0]).toMatchObject({ channel: 'Abdullah', streams: 1, joins: 2 });
     expect(k.recent).toHaveLength(2);
+    expect(k.recent.find((r: { channel: string }) => r.channel === 'Abdullah')).toMatchObject({ players: 2, twitchPlayers: 1 });
     expect(k.live).toEqual([]);
     expect(k.byDay.at(-1)).toMatchObject({ streams: 1, joins: 3, links: 3 });
 
