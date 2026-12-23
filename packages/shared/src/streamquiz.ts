@@ -144,6 +144,8 @@ export type StreamState = {
   joined: string[];
   /** Which of them joined from the Twitch chat (the rest came from Kick), for the stats. */
   twitch?: string[];
+  /** The streamer's Twitch channel when that chat is read too (for the stats). */
+  twitchChannel?: string;
   /** Players the streamer kicked out: «دخول» no longer lets them back in. */
   kicked?: string[];
   phase: StreamPhase;

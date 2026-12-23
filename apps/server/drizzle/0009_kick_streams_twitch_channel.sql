@@ -1,0 +1,1 @@
+ALTER TABLE "kick_streams" ADD COLUMN "twitch_channel" varchar(32);

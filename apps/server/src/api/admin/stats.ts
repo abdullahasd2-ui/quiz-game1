@@ -114,34 +114,42 @@ export async function adminStatsRoutes(
     const since = sql`(${statsToday} - ${days - 1}::int)`;
     const day = (col: string) => sql.raw(`(${col} at time zone '${STATS_TIMEZONE}')::date`);
     const rows = <T>(q: ReturnType<typeof sql>) => db.execute(q) as unknown as Promise<T[]>;
-    const [links, streams, byDay, variants, topChannels, recent, duelTotals, duelModes, duelRecent] = await Promise.all([
+    const [links, streams, byDay, variants, topChannels, recent, twitchTotals, twitchTop, twitchRecent, duelTotals, duelModes, duelRecent] = await Promise.all([
       rows<{ links: number; channels: number }>(sql`
         select count(*)::int as "links", count(distinct lower(channel))::int as "channels" from kick_links where ${day('linked_at')} >= ${since}`),
       rows<KickStats['totals']>(sql`
         select count(*)::int as "streams", count(*) filter (where not test)::int as "realStreams",
           count(game_started_at) filter (where not test)::int as "gamesStarted", count(finished_at) filter (where not test)::int as "finished",
-          coalesce(sum(players), 0)::int as "joins", coalesce(sum(players) filter (where test), 0)::int as "testJoins",
-          coalesce(sum(twitch_players) filter (where not test), 0)::int as "twitchJoins",
-          count(*) filter (where twitch_players > 0 and not test)::int as "twitchStreams",
-          coalesce(max(players), 0)::int as "maxPlayers",
+          coalesce(sum(players - twitch_players), 0)::int as "joins", coalesce(sum(players - twitch_players) filter (where test), 0)::int as "testJoins",
+          coalesce(max(players - twitch_players), 0)::int as "maxPlayers",
           coalesce(sum(rounds) filter (where not test), 0)::int as "rounds"
         from kick_streams where ${day('started_at')} >= ${since}`),
       rows<KickStats['byDay'][number]>(sql`
-        select to_char(d, 'YYYY-MM-DD') as "day", coalesce(s.streams, 0) as "streams", coalesce(s.joins, 0) as "joins", coalesce(l.links, 0) as "links"
+        select to_char(d, 'YYYY-MM-DD') as "day", coalesce(s.streams, 0) as "streams", coalesce(s.joins, 0) as "joins", coalesce(s.twitch_joins, 0) as "twitchJoins", coalesce(l.links, 0) as "links"
         from generate_series(${since}, ${statsToday}, interval '1 day') as d
-        left join (select ${day('started_at')} as day, count(*) filter (where not test)::int as streams, sum(players)::int as joins from kick_streams group by 1) s on s.day = d::date
+        left join (select ${day('started_at')} as day, count(*) filter (where not test)::int as streams, sum(players - twitch_players)::int as joins, sum(twitch_players)::int as twitch_joins from kick_streams group by 1) s on s.day = d::date
         left join (select ${day('linked_at')} as day, count(*)::int as links from kick_links group by 1) l on l.day = d::date
         order by d`),
       rows<KickStats['variants'][number]>(sql`
         select variant, count(*)::int as "streams" from kick_streams where variant is not null and not test and ${day('started_at')} >= ${since}
         group by variant order by 2 desc`),
       rows<KickStats['topChannels'][number]>(sql`
-        select channel, count(*)::int as "streams", coalesce(sum(players), 0)::int as "joins", max(started_at)::text as "lastAt"
+        select channel, count(*)::int as "streams", coalesce(sum(players - twitch_players), 0)::int as "joins", max(started_at)::text as "lastAt"
         from kick_streams where not test and ${day('started_at')} >= ${since}
         group by channel order by 3 desc, 2 desc limit 10`),
       rows<KickStats['recent'][number]>(sql`
         select channel, variant, test, players, twitch_players as "twitchPlayers", rounds, started_at::text as "startedAt", finished_at::text as "finishedAt"
         from kick_streams order by started_at desc limit 15`),
+      rows<KickStats['twitch']>(sql`
+        select count(*)::int as "streams", coalesce(sum(twitch_players), 0)::int as "joins", coalesce(max(twitch_players), 0)::int as "maxPlayers"
+        from kick_streams where not test and twitch_channel is not null and ${day('started_at')} >= ${since}`),
+      rows<KickStats['twitch']['topChannels'][number]>(sql`
+        select twitch_channel as channel, count(*)::int as "streams", coalesce(sum(twitch_players), 0)::int as "joins", max(started_at)::text as "lastAt"
+        from kick_streams where not test and twitch_channel is not null and ${day('started_at')} >= ${since}
+        group by twitch_channel order by 3 desc, 2 desc limit 10`),
+      rows<KickStats['twitch']['recent'][number]>(sql`
+        select twitch_channel as channel, channel as "kickChannel", variant, twitch_players as "players", started_at::text as "startedAt", finished_at::text as "finishedAt"
+        from kick_streams where not test and twitch_channel is not null order by started_at desc limit 15`),
       rows<DuelStats['totals']>(sql`
         select count(*)::int as "duels", count(*) filter (where not test)::int as "real",
           count(game_started_at) filter (where not test)::int as "started", count(finished_at) filter (where not test)::int as "finished",
@@ -169,8 +177,6 @@ export async function adminStatsRoutes(
         finished: t?.finished ?? 0,
         joins: t?.joins ?? 0,
         testJoins: t?.testJoins ?? 0,
-        twitchJoins: t?.twitchJoins ?? 0,
-        twitchStreams: t?.twitchStreams ?? 0,
         maxPlayers: t?.maxPlayers ?? 0,
         rounds: t?.rounds ?? 0,
       },
@@ -178,6 +184,7 @@ export async function adminStatsRoutes(
       variants,
       topChannels,
       recent,
+      twitch: { streams: twitchTotals[0]?.streams ?? 0, joins: twitchTotals[0]?.joins ?? 0, maxPlayers: twitchTotals[0]?.maxPlayers ?? 0, topChannels: twitchTop, recent: twitchRecent },
       live: opts.kickLive?.() ?? [],
       duels: {
         totals: duelTotals[0] ?? { duels: 0, real: 0, started: 0, finished: 0, single: 0, players: 0, maxPlayers: 0, rounds: 0 },
