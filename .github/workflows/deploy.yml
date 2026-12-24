@@ -87,10 +87,16 @@ jobs:
           ssh -fN prod
 
       - name: Free disk space on server
+        # Housekeeping only: a failure here must not stop the deploy (the copy and restart steps fail by themselves,
+        # with their own message, if the server really is unreachable or full).
+        continue-on-error: true
         run: |
           # Old image versions (one per deploy) and leftovers from a broken copy fill the disk; the images the
           # running containers use are kept.
-          ssh prod "rm -f '$DEPLOY_DIR/quiz-game.tar.gz.part' '$DEPLOY_DIR/quiz-game.tar.gz'; docker image prune -af > /dev/null; docker builder prune -af > /dev/null 2>&1 || true; df -h / | tail -1"
+          rc=0
+          ssh prod "rm -f '$DEPLOY_DIR/quiz-game.tar.gz.part' '$DEPLOY_DIR/quiz-game.tar.gz'; docker image prune -af > /dev/null; docker builder prune -af > /dev/null 2>&1 || true; df -h / | tail -1" || rc=$?
+          echo "cleanup exit code: $rc"
+          exit $rc
 
       - name: Copy image to server
         run: |
