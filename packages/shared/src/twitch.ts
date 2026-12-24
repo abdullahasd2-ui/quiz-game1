@@ -26,6 +26,9 @@ function unescapeTag(v: string): string {
   return v.replace(/\\(.)/g, (_, c: string) => (c === 's' ? ' ' : c === ':' ? ';' : c === 'n' ? '\n' : c === 'r' ? '\r' : c));
 }
 
+/** Characters that show nothing: Twitch's duplicate-message tag characters, zero-width spaces and direction marks. */
+const INVISIBLE = /[\u{E0000}-\u{E007F}\u200B\u200E\u200F\u2060\uFEFF\u202A-\u202E]/gu;
+
 export type TwitchLine = { send?: string; live?: true; message?: KickMessage; error?: string; reconnect?: true };
 
 /** What to do with one IRC line: answer a PING, «the chat is open», a chat message, or a problem to show. */
@@ -57,7 +60,14 @@ export function handleTwitchLine(line: string, channel: string): TwitchLine {
     const m = /^#(\S+) :(.*)$/s.exec(after);
     if (!m || m[1]!.toLowerCase() !== channel.toLowerCase()) return {};
     // «/me text» arrives as ACTION: it is still the viewer's words.
-    const text = m[2]!.replace(/^\u0001ACTION /, '').replace(/\u0001$/, '').trim();
+    let text = m[2]!.replace(/^\u0001ACTION /, '').replace(/\u0001$/, '');
+    // Twitch adds an invisible tag character (U+E0000) to a message sent twice within 30 seconds, and viewers' tools add
+    // zero-width marks: «1» typed twice would no longer count as «1».
+    text = text.replace(INVISIBLE, '');
+    // A reply («@name 2») starts with the person replied to: that is not part of the answer.
+    const replyTo = tags['reply-parent-user-login'];
+    if (replyTo) text = text.replace(new RegExp(`^@${replyTo.replace(/[^\w]/g, '\\$&')}\\s+`, 'i'), '');
+    text = text.trim();
     const login = prefix.split('!')[0] ?? '';
     const user = (tags['display-name'] || login).trim();
     return text && user ? { message: { user, text } } : {};
