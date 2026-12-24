@@ -30,6 +30,15 @@ describe('handleTwitchLine', () => {
     expect(handleTwitchLine(chat('', '\u0001ACTION بادل\u0001'), 'room').message?.text).toBe('بادل');
     expect(handleTwitchLine(chat('', 'hi'), 'other')).toEqual({});
   });
+  it('ignores the invisible mark Twitch adds to a message sent twice in a row', () => {
+    expect(handleTwitchLine(chat('', '1 \u{E0000}'), 'room').message?.text).toBe('1');
+    expect(handleTwitchLine(chat('', '\u200Bدخول\u200B'), 'room').message?.text).toBe('دخول');
+  });
+  it('drops the «@name» a reply starts with, so the answer still counts', () => {
+    expect(handleTwitchLine(chat('reply-parent-user-login=streamer', '@Streamer 2'), 'room').message?.text).toBe('2');
+    // Without a reply tag a typed «@» word is left alone.
+    expect(handleTwitchLine(chat('', '@Streamer 2'), 'room').message?.text).toBe('@Streamer 2');
+  });
   it('answers PING, announces the joined room, reports a refused login', () => {
     expect(handleTwitchLine('PING :tmi.twitch.tv', 'room')).toEqual({ send: 'PONG :tmi.twitch.tv' });
     expect(handleTwitchLine(':justinfan1.tmi.twitch.tv 366 justinfan1 #room :End of /NAMES list', 'room')).toEqual({ live: true });
