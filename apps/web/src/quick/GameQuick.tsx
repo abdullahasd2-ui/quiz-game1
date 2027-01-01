@@ -80,7 +80,7 @@ function StatsCard() {
   );
 }
 
-export function GameQuick({ view, leave, onKeys }: { view: RoomView | null; leave: () => void; onKeys: () => void }) {
+export function GameQuick({ view, leave, onKeys, raised = false }: { view: RoomView | null; leave: () => void; onKeys: () => void; raised?: boolean }) {
   const sound = useSoundEnabled();
   const atHome = !view;
   const inLobby = view?.status === 'lobby';
@@ -169,5 +169,5 @@ export function GameQuick({ view, leave, onKeys }: { view: RoomView | null; leav
   const startTile: QaItem[] = inLobby && isHost && view?.teams[0] && view.teams[1] ? [{ id: 'start', icon: '🚀', title: 'ابدأ اللعبة', run: () => document.querySelector<HTMLButtonElement>('[data-hotkey="go"]')?.click() }] : [];
   const tiles = !view ? pick('create', 'join', 'tv', 'how') : inLobby ? [...startTile, ...pick('invite', 'sound', 'leave')] : pick('sound', 'keys', 'leave');
 
-  return <QuickAccess site="game" sections={sections} header={!view || view.status === 'done' ? <StatsCard /> : undefined} context={context} tiles={tiles} compact={view?.status === 'playing'} />;
+  return <QuickAccess site="game" sections={sections} header={!view || view.status === 'done' ? <StatsCard /> : undefined} context={context} tiles={tiles} compact={view?.status === 'playing'} raised={raised} />;
 }

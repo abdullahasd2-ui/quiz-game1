@@ -102,9 +102,9 @@ export function KickQuizScreen() {
   const answered = r ? Object.keys(r.picks).length : 0;
 
   return (
-    <div className="min-h-dvh bg-q-bg p-4 font-sans text-white relative isolate" dir="rtl" onPointerDown={unlockAudio} onPointerMove={() => !mouse && setMouse(true)}>
+    <div className="min-h-dvh bg-q-bg pt-[calc(var(--sat)+1rem)] pb-[calc(var(--sab)+1rem)] pr-[calc(var(--sar)+1rem)] pl-[calc(var(--sal)+1rem)] font-sans text-white relative isolate" dir="rtl" onPointerDown={unlockAudio} onPointerMove={() => !mouse && setMouse(true)}>
       <Background3D />
-      <CornerTools className={cn('fixed top-3 left-3 z-40 transition-opacity duration-500', mouse ? 'opacity-100' : 'pointer-events-none opacity-0')} />
+      <CornerTools className={cn('fixed top-[calc(var(--sat)+0.75rem)] left-[calc(var(--sal)+0.75rem)] z-40 transition-opacity duration-500', mouse ? 'opacity-100' : 'pointer-events-none opacity-0')} />
       <SoundToggle />
       {/* Fastest right answer of the round flies across the screen. */}
       {state.phase === 'result' && state.result?.fastest && (
@@ -449,7 +449,7 @@ function ScoreCard({ state, who }: { state: StreamState; who: string }) {
   const me = all[rank - 1];
   if (!me) return null;
   return (
-    <div className="pointer-events-none fixed bottom-6 left-1/2 z-30 -translate-x-1/2 motion-safe:animate-toast-in">
+    <div className="pointer-events-none fixed bottom-[calc(var(--sab)+1.5rem)] left-1/2 z-30 -translate-x-1/2 motion-safe:animate-toast-in">
       <div className="flex items-center gap-4 rounded-2xl border-2 border-q-cyan/60 bg-q-bg/90 px-7 py-4 shadow-[0_0_40px_-8px_rgba(56,189,248,0.85)]">
         <span className="text-4xl"><BrandIcon name="stats" /></span>
         <div>
@@ -467,7 +467,7 @@ function ScoreCard({ state, who }: { state: StreamState; who: string }) {
 /** The App Store QR in the bottom right corner once the game is on: viewers can grab the app from the stream. */
 function AppQr() {
   return (
-    <div className="pointer-events-none fixed right-4 bottom-4 z-20 hidden flex-col lg:flex items-center gap-1.5 rounded-2xl border border-white/15 bg-q-bg/85 p-3.5 shadow-lg backdrop-blur">
+    <div className="pointer-events-none fixed right-[calc(var(--sar)+1rem)] bottom-[calc(var(--sab)+1rem)] z-20 hidden flex-col lg:flex items-center gap-1.5 rounded-2xl border border-white/15 bg-q-bg/85 p-3.5 shadow-lg backdrop-blur">
       <img src={serverUrl('/app-qr.svg')} alt="" className="size-42 rounded-lg bg-white p-2" />
       <div className="text-base font-black text-white/85"><BrandIcon name="phone" /> حمّل اللعبة</div>
       <div className="text-sm font-bold text-white/50">App Store</div>

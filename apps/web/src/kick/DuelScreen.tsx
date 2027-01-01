@@ -43,7 +43,7 @@ export function DuelScreen() {
   }, [code]);
   const s = view?.state ?? null;
   return (
-    <div className="relative isolate min-h-dvh overflow-hidden bg-q-bg p-6 text-white" dir="rtl">
+    <div className="relative isolate min-h-dvh overflow-hidden bg-q-bg pt-[calc(var(--sat)+1.5rem)] pb-[calc(var(--sab)+1.5rem)] pr-[calc(var(--sar)+1.5rem)] pl-[calc(var(--sal)+1.5rem)] text-white" dir="rtl">
       <div className="q-aurora" aria-hidden />
       <Background3D />
       <div className="relative grid min-h-[calc(100dvh-3rem)] place-items-center">
@@ -60,7 +60,7 @@ export function DuelScreen() {
       </div>
       {/* The app's QR, always in the corner (small, out of the game's way). */}
       {wide && (
-        <div className="fixed bottom-4 left-4 z-20 rounded-2xl border border-white/15 bg-black/60 p-2 backdrop-blur">
+        <div className="fixed bottom-[calc(var(--sab)+1rem)] left-[calc(var(--sal)+1rem)] z-20 rounded-2xl border border-white/15 bg-black/60 p-2 backdrop-blur">
           <QrCode text={APP_STORE_URL} label="📱 حمّل تطبيق جاوب أو بادل" className="w-32" />
         </div>
       )}

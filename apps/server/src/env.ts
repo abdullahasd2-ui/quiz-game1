@@ -21,6 +21,12 @@ const schema = z.object({
     .transform((s) => s.split(',').map((o) => o.trim()).filter(Boolean)),
   // Kick developer app (Settings → Developer). Without them the "link your Kick account" button is off.
   KICK_CLIENT_ID: z.string().optional(),
+  // Player sign-in with Google. It works only when both id and secret are set; without them the
+  // button shows as not enabled and guest play is unaffected. The redirect URI defaults to
+  // PUBLIC_ORIGIN + /api/auth/google/callback.
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  GOOGLE_REDIRECT_URI: z.url().optional(),
   KICK_CLIENT_SECRET: z.string().optional(),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
 });

@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { send } from '../connection';
 import { Modal, TEAM_TINT, teamName } from '../ui';
+import { CosmeticName, cosmeticsOf } from '../economy/cosmetics';
 
 /** Removes a player (host only) after a confirmation; the server bans the device from rejoining. */
 export async function kickPlayer(member: MemberView) {
@@ -24,13 +25,13 @@ export function PlayersList({ view }: { view: RoomView }) {
       {([0, 1] as const).map((t) => (
         <div key={t} className={cn('rounded-xl border p-3', TEAM_TINT[t])}>
           <div className="mb-1.5 text-xs font-bold text-white/80">
-            {teamName(view, t)} ({view.teams[t]?.members.length ?? 0})
+            <CosmeticName name={teamName(view, t)} cosmetics={cosmeticsOf(view.teams[t])} /> ({view.teams[t]?.members.length ?? 0})
           </div>
           {(view.teams[t]?.members ?? []).map((m) => (
             <div key={m.id} className="flex items-center justify-between gap-2 py-1 text-sm">
               <span className={cn('truncate', !m.connected && 'opacity-40')}>
                 {iconize(m.captain ? '👑 ' : '• ')}
-                {m.name}
+                <CosmeticName name={m.name} cosmetics={cosmeticsOf(m)} />
               </span>
               {view.canKick && !isSelf(view, t, m) && (
                 <button type="button" onClick={() => kickPlayer(m)} className="rounded-full border border-q-red/40 px-2.5 py-0.5 text-[11px] text-q-red">
@@ -39,7 +40,7 @@ export function PlayersList({ view }: { view: RoomView }) {
               )}
             </div>
           ))}
-          {!view.teams[t] && <div className="text-xs text-white/40">لا أحد بعد</div>}
+          {!view.teams[t] && <div className="text-xs text-white/65">لا أحد بعد</div>}
         </div>
       ))}
     </div>
@@ -71,7 +72,7 @@ export function SoloPlayersButton({ view }: { view: SoloView }) {
             <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-q-line bg-q-bg/60 px-3 py-2 text-sm">
               <span className={cn('truncate font-bold', !p.connected && 'opacity-40')}>
                 {iconize(p.host ? '👑 ' : '🙋 ')}
-                {p.name}
+                <CosmeticName name={p.name} cosmetics={cosmeticsOf(p)} />
               </span>
               <div className="flex items-center gap-2">
                 {p.id !== view.you && (

@@ -21,6 +21,8 @@ import {
   type ClientToServerEvents,
   type LiveStats,
   type ServerToClientEvents,
+  soloWinFlags,
+  teamWinFlags,
 } from '@quiz/shared';
 import type { FastifyInstance } from 'fastify';
 import { Server, type Socket } from 'socket.io';
@@ -34,8 +36,11 @@ type AnyRoom = GameRoom | SoloRoom;
 const SOLO_ONLY_TEAMS = 'هذا الخيار للعب بفريقين فقط';
 import { LIST_CATEGORIES, listBank, weightedPick } from '../kick/lists/bank';
 import { UsageLog } from './usage';
+import { chargeMatchStart, cosmeticsForDevices, newMatchKey, rewardCompletedMatch, type EconomyIdentity } from '../economy';
+import { playerUserFromCookieHeader } from '../auth/player';
+import { env as serverEnv } from '../env';
 
-type SocketData = { deviceId: string; code: string | null };
+type SocketData = { deviceId: string; code: string | null; userId: number | null };
 type GameSocket = Socket<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>;
 export type GameServer = Server<ClientToServerEvents, ServerToClientEvents, Record<string, never>, SocketData>;
 
@@ -62,6 +67,29 @@ export function attachGameServer(app: FastifyInstance, opts: GameServerOptions =
   const io: GameServer = new Server(app.server, { serveClient: false, cors: { origin: env.NODE_ENV === 'production' ? env.APP_ORIGINS : true } });
   const rooms = new Map<string, AnyRoom>();
   const usage = new UsageLog(app.log);
+  const identities = new Map<string, EconomyIdentity>();
+  const identityOf = (deviceId: string): EconomyIdentity => identities.get(deviceId) ?? { deviceId, userId: null };
+  const participantsOf = (room: AnyRoom): (EconomyIdentity & { team?: number; pid?: string })[] =>
+    room instanceof SoloRoom
+      ? room.players.map((p) => ({ ...identityOf(p.deviceId), pid: p.pid }))
+      : ([0, 1] as const).flatMap((t) => [
+          ...(room.teams[t] ? [{ ...identityOf(room.teams[t]!.deviceId), team: t }] : []),
+          ...room.members[t].map((m) => ({ ...identityOf(m.deviceId), team: t })),
+        ]);
+  async function rewardIfDone(room: AnyRoom) {
+    if (room.status !== 'done' || !room.economyMatchKey) return;
+    const key = room.economyMatchKey;
+    room.economyMatchKey = null;
+    try {
+      const parts = participantsOf(room).map((p) => {
+        const won = room instanceof SoloRoom
+          ? soloWinFlags(room.players.map((x) => x.score))[room.players.findIndex((x) => x.pid === p.pid)]!
+          : teamWinFlags([room.teams[0]?.score ?? 0, room.teams[1]?.score ?? 0], [p.team ?? -1])[0]!;
+        return { ...p, won, swapSuccess: room.swapSuccessDevices.has(p.deviceId) };
+      });
+      await rewardCompletedMatch(key, parts);
+    } catch (err) { app.log.error(err); }
+  }
 
   function newCode() {
     let code: string;
@@ -73,6 +101,8 @@ export function attachGameServer(app: FastifyInstance, opts: GameServerOptions =
 
   /** Every device gets its own view (hidden info differs per seat). */
   async function broadcast(room: AnyRoom) {
+    const deviceIds = room instanceof SoloRoom ? room.players.map((p) => p.deviceId) : [0,1].flatMap((t) => [room.teams[t as 0|1]?.deviceId, ...room.members[t as 0|1].map((m) => m.deviceId)]).filter(Boolean) as string[];
+    room.cosmeticsByDevice = await cosmeticsForDevices(deviceIds);
     for (const s of await io.in(channel(room.code)).fetchSockets()) {
       if (room instanceof SoloRoom) {
         const seat = room.seatOf(s.data.deviceId);
@@ -155,11 +185,17 @@ export function attachGameServer(app: FastifyInstance, opts: GameServerOptions =
     };
   }
 
-  io.use((socket, next) => {
+  io.use(async (socket, next) => {
     const parsed = deviceIdSchema.safeParse(socket.handshake.auth?.deviceId);
     if (!parsed.success) return next(new Error('missing device id'));
     socket.data.deviceId = parsed.data;
     socket.data.code = null;
+    socket.data.userId = null;
+    try {
+      const u = await playerUserFromCookieHeader(socket.handshake.headers.cookie);
+      socket.data.userId = u?.id ?? null;
+      identities.set(parsed.data, { deviceId: parsed.data, userId: u?.id ?? null });
+    } catch { identities.set(parsed.data, { deviceId: parsed.data, userId: null }); }
     usage.visit(parsed.data, platformSchema.parse(socket.handshake.auth?.platform));
     next();
   });
@@ -236,10 +272,19 @@ export function attachGameServer(app: FastifyInstance, opts: GameServerOptions =
       handle(startGameInput, async ({ categoryIds, actionSeconds, listCategories }) => {
         const solo = soloRoom(socket);
         const { room, seat } = solo ?? currentRoom(socket);
+        const hostIdentity = room.mode === 'tv' ? identityOf(socket.data.deviceId) : identityOf(room instanceof SoloRoom ? room.players[0]!.deviceId : room.teams[0]!.deviceId);
+        const charge = async () => {
+          if (room.status !== 'lobby') throw new GameError('اللعبة بدأت بالفعل!');
+          if (room instanceof SoloRoom) { if (room.players.length < 2) throw new GameError('في انتظار لاعبين على الأقل'); }
+          else if (!room.teams[0] || !room.teams[1]) throw new GameError('في انتظار الفريق الثاني');
+          if (serverEnv.NODE_ENV !== 'test') await chargeMatchStart(participantsOf(room), room.variant, hostIdentity);
+          room.economyMatchKey = newMatchKey(room.code);
+        };
         if (room.variant === 'list') {
           // «عدّها»: the list categories (football, geo… «حروف»), no board.
           const cats = LIST_CATEGORIES.filter((c) => listCategories?.includes(c.id)).map(({ id, name, icon }) => ({ id, name, icon }));
           if (!cats.length) throw new GameError('اختر فئة وحدة على الأقل');
+          await charge();
           if (room instanceof SoloRoom) room.start(seat as string, [], actionSeconds, cats);
           else room.start(seat as never, [], actionSeconds, cats);
           usage.started(room);
@@ -253,6 +298,7 @@ export function attachGameServer(app: FastifyInstance, opts: GameServerOptions =
         if (notReady) throw new GameError(`فئة «${notReady.name}» ليس فيها أسئلة كافية`);
         // Keep the order the host picked them in.
         const byId = new Map(found.map((c) => [c.id, { id: c.id, name: c.name, icon: c.icon }]));
+        await charge();
         if (room instanceof SoloRoom) room.start(seat as string, categoryIds.map((id) => byId.get(id)!), actionSeconds);
         else room.start(seat as never, categoryIds.map((id) => byId.get(id)!), actionSeconds);
         usage.started(room);
@@ -404,7 +450,7 @@ export function attachGameServer(app: FastifyInstance, opts: GameServerOptions =
         const { room, seat } = solo ?? currentRoom(socket);
         if (room instanceof SoloRoom) room.next(seat as string);
         else room.next(seat as never);
-        if (room.status === 'done') usage.ended(room);
+        if (room.status === 'done') { usage.ended(room); if (serverEnv.NODE_ENV !== 'test') await rewardIfDone(room); }
         return { data: null, room };
       }),
     );

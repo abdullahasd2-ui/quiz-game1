@@ -10,7 +10,7 @@ export function LegalLayout({ title, children }: { title: string; children: Reac
 
   return (
     <div className="dark min-h-dvh bg-q-bg font-sans text-white" dir="rtl">
-      <main className="mx-auto max-w-[720px] px-4 pt-8 pb-12">
+      <main className="mx-auto max-w-[720px] pr-[calc(var(--sar)+1rem)] pl-[calc(var(--sal)+1rem)] pt-[calc(var(--sat)+2rem)] pb-[calc(var(--sab)+3rem)]">
         <BackButton to="/" label="رجوع" className="mb-5" />
         <h1 className="mb-5 text-[30px] font-black">
           <span className="text-q-purple">جاوب</span> <span className="text-[22px]">أو</span> <span className="text-q-cyan">بادل</span>

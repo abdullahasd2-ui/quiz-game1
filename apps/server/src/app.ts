@@ -18,6 +18,8 @@ import { appUpdateRoutes } from './api/public/app-update';
 import { publicCategoryRoutes } from './api/public/categories';
 import { popularRoutes } from './api/public/popular';
 import { authPlugin } from './auth/plugin';
+import { registerPlayerAuth } from './auth/player';
+import { registerEconomy } from './economy';
 import { env } from './env';
 import { errorHandler } from './lib/errors';
 import { adminAccountRoutes } from './api/admin/admins';
@@ -107,6 +109,8 @@ export async function buildApp(gameOptions: GameServerOptions = {}) {
     },
   });
 
+  await registerPlayerAuth(app);
+  await registerEconomy(app);
   await app.register(adminAuthRoutes, { prefix: '/api/admin' });
   await app.register(
     async (admin) => {

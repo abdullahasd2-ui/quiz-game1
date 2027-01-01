@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { POINTS, type Action, type Variant } from './rules';
 import type { QuestionType } from './schemas';
 import type { SoloView } from './solo';
+import type { PublicCosmetics } from './economy';
 
 // Live game protocol shared by the Socket.IO server and the web client.
 
@@ -50,8 +51,8 @@ export type RoomStatus = 'lobby' | 'playing' | 'done';
 export type GamePhase = 'board' | 'action' | 'answer' | 'result' | 'hide' | 'guess' | 'hint' | 'list';
 
 /** `id` is a public handle for the host's kick button — never the device id, which is the player's secret. */
-export type MemberView = { id: string; name: string; connected: boolean; captain: boolean };
-export type TeamView = { name: string; score: number; connected: boolean; members: MemberView[] };
+export type MemberView = { id: string; name: string; connected: boolean; captain: boolean; cosmetics?: PublicCosmetics };
+export type TeamView = { name: string; score: number; connected: boolean; members: MemberView[]; cosmetics?: PublicCosmetics };
 /** Captain decides for the team; members only vote (the tv hosts and never plays). */
 export type Role = 'captain' | 'member' | 'tv';
 /**

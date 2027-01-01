@@ -14,6 +14,7 @@ import { takePreselected, useBus } from '@/quick/bus';
 import { Steps, teamName } from '../ui';
 import { isSelf, kickPlayer } from './PlayersPanel';
 import { HotBadge, usePopular } from '../popular';
+import { CosmeticName, Framed, cosmeticsOf, type ViewCosmetics } from '../economy/cosmetics';
 
 function Slot({
   avatar,
@@ -25,6 +26,7 @@ function Slot({
   members,
   onKick,
   canKick,
+  cosmetics,
 }: {
   avatar: string;
   name: string | null;
@@ -36,13 +38,23 @@ function Slot({
   /** Host only: shows a remove button next to each player. */
   onKick?: (m: MemberView) => void;
   canKick?: (m: MemberView) => boolean;
+  /** The captain's equipped cosmetics, if the server sent them on the team. */
+  cosmetics?: ViewCosmetics;
 }) {
   return (
     <div className={cn('rounded-xl border-2 bg-q-panel p-3.5 text-center transition-colors', connected ? 'border-q-green' : tone)}>
-      <div className="mb-1 text-3xl">{iconize(avatar)}</div>
-      <div className="truncate text-[13px] font-bold">{name ?? 'في انتظار...'}</div>
+      <div className="mb-1 flex justify-center text-3xl">
+        <Framed cosmetics={cosmetics} className="p-1">
+          {cosmetics?.avatarUrl ? (
+            <img src={cosmetics.avatarUrl} alt="" className="size-12 rounded-full object-cover" referrerPolicy="no-referrer" />
+          ) : (
+            iconize(avatar)
+          )}
+        </Framed>
+      </div>
+      <div className="truncate text-[13px] font-bold">{name ? <CosmeticName name={name} cosmetics={cosmetics} /> : 'في انتظار...'}</div>
       {role && <div className="mt-0.5 text-[10px] font-bold text-q-purple">{role}</div>}
-      <div className="mt-1 flex items-center justify-center gap-1 text-[11px] text-white/50">
+      <div className="mt-1 flex items-center justify-center gap-1 text-[11px] text-white/70">
         <span className={cn('inline-block size-1.5 rounded-full', connected ? 'bg-q-green' : 'animate-blink bg-q-gold')} />
         {connected ? (you ? 'أنت' : 'متصل') : name ? 'انقطع الاتصال' : 'ينتظر'}
       </div>
@@ -56,7 +68,7 @@ function Slot({
               <li key={m.id} className={cn('flex items-center justify-between gap-1', !m.connected && 'opacity-40')}>
                 <span className="truncate">
                   {iconize(m.captain ? '👑 ' : '• ')}
-                  {m.name}
+                  <CosmeticName name={m.name} cosmetics={cosmeticsOf(m)} />
                 </span>
                 {onKick && canKick?.(m) && (
                   <button type="button" onClick={() => onKick(m)} aria-label={`طرد ${m.name}`} className="shrink-0 rounded-full border border-q-red/40 px-1.5 text-[10px] text-q-red">
@@ -98,7 +110,7 @@ export function LobbyScreen({ view }: { view: RoomView }) {
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 pt-4 pb-2.5 text-center">
         <div>
           {isTv && <div className="mb-1.5 text-[13px] font-bold text-q-purple"><BrandIcon name="tv" /> وضع التلفاز</div>}
-          <div className="mb-1.5 text-xs text-white/50">كود الغرفة — شاركه مع {isTv ? 'الفريقين' : 'صديقك'}</div>
+          <div className="mb-1.5 text-xs text-white/70">كود الغرفة — شاركه مع {isTv ? 'الفريقين' : 'صديقك'}</div>
           <div
             className="my-1.5 inline-block rounded-2xl bg-linear-to-l from-q-orange to-q-gold px-6 py-3 text-[32px] font-black tracking-[0.3em] text-black"
             dir="ltr"
@@ -107,7 +119,7 @@ export function LobbyScreen({ view }: { view: RoomView }) {
             {view.code}
           </div>
           <div>
-            <button type="button" onClick={copyLink} className="text-xs text-white/50 underline-offset-4 hover:text-q-gold hover:underline">
+            <button type="button" onClick={copyLink} className="min-h-11 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-sm font-bold text-white/80 underline-offset-4 hover:border-q-gold/60 hover:text-q-gold">
               <BrandIcon name="link" /> نسخ رابط الدعوة
             </button>
           </div>
@@ -127,6 +139,7 @@ export function LobbyScreen({ view }: { view: RoomView }) {
             connected={Boolean(view.teams[t]?.connected)}
             you={view.you === t}
             members={view.teams[t]?.members}
+            cosmetics={cosmeticsOf(view.teams[t])}
             onKick={view.canKick ? kickPlayer : undefined}
             canKick={(m) => !isSelf(view, t, m)}
             tone={t === 0 ? 'border-q-blue/40' : 'border-q-red/40'}
@@ -139,10 +152,13 @@ export function LobbyScreen({ view }: { view: RoomView }) {
           أنت عضو في {teamName(view, view.you as 0 | 1)} — تصوّت مع فريقك والرئيس يقرر
         </div>
       )}
-      {isHost && ready ? (
-        view.variant === 'list' ? <ListPicker tv={isTv} /> : <CategoryPicker tv={isTv} variant={view.variant} />
+      {isHost ? (
+        <>
+          {view.variant === 'list' ? <ListPicker tv={isTv} canStart={ready} /> : <CategoryPicker tv={isTv} variant={view.variant} canStart={ready} />}
+          {!ready && <div className="p-3 text-center text-sm text-white/60">{iconize('⏳ جهّز الفئات من الحين، والبدء يفتح لما ينضم الفريق الثاني...')}</div>}
+        </>
       ) : (
-        <div className="p-4 text-center text-sm text-white/50">
+        <div className="p-4 text-center text-sm text-white/60">
           {iconize(!ready ? '⏳ في انتظار انضمام الفريق الثاني...' : `⏳ في انتظار ${isTv ? 'المضيف (التلفاز)' : 'المضيف'} لبدء اللعبة...`)}
         </div>
       )}
@@ -152,7 +168,7 @@ export function LobbyScreen({ view }: { view: RoomView }) {
 
 const actionWord = (v: Variant) => (v === 'flip' ? 'جاوب أو اقلب' : v === 'triple' ? 'جاوب أو بادل أو اعكس' : 'جاوب أو بادل');
 
-export function CategoryPicker({ tv, variant }: { tv: boolean; variant: Variant }) {
+export function CategoryPicker({ tv, variant, canStart = true }: { tv: boolean; variant: Variant; canStart?: boolean }) {
   const { data: categories, isLoading, isError } = useQuery({ queryKey: ['public-categories'], queryFn: api.publicCategories });
   // Categories the player picked from the shortcuts before making the room start selected.
   const [selected, setSelected] = useState<number[]>(() => takePreselected().slice(0, MAX_BOARD_CATEGORIES));
@@ -185,8 +201,8 @@ export function CategoryPicker({ tv, variant }: { tv: boolean; variant: Variant 
 
   return (
     <div>
-      <div className="mb-2.5 text-center text-xs text-white/50">
-        اختار الفئات ({MIN_BOARD_CATEGORIES} على الأقل) — مختار {selected.length}
+      <div className="mb-2.5 text-center text-xs text-white/70">
+        اختار الفئات ({MIN_BOARD_CATEGORIES} إلى {MAX_BOARD_CATEGORIES}) — مختار {selected.length}/{MAX_BOARD_CATEGORIES}
       </div>
       {isError && <div className="mb-2 text-center text-sm text-q-red">تعذر تحميل الفئات</div>}
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -211,7 +227,7 @@ export function CategoryPicker({ tv, variant }: { tv: boolean; variant: Variant 
               {hotCats.includes(c.id) && c.playable && <HotBadge small />}
               <div className="mb-1 text-2xl">{iconize(c.icon)}</div>
               <div className="text-[11px] font-bold">{c.name}</div>
-              {!c.playable && <div className="mt-0.5 text-[9px] text-white/50">غير مكتملة</div>}
+              {!c.playable && <div className="mt-0.5 text-[9px] text-white/70">غير مكتملة</div>}
             </button>
           );
         })}
@@ -237,8 +253,8 @@ export function CategoryPicker({ tv, variant }: { tv: boolean; variant: Variant 
           </div>
         </div>
       )}
-      <button type="button" data-hotkey="go" className={cn('mt-3', tv ? 'q-btn-tv' : 'q-btn-gold')} onClick={start} disabled={starting}>
-        {iconize(starting ? 'جاري البدء...' : '🚀 ابدأ اللعبة!')}
+      <button type="button" data-hotkey="go" className={cn('mt-3', tv ? 'q-btn-tv' : 'q-btn-gold')} onClick={start} disabled={starting || !canStart}>
+        {iconize(starting ? 'جاري البدء...' : canStart ? '🚀 ابدأ اللعبة!' : '⏳ بانتظار اكتمال اللاعبين')}
         <Kbd k="Enter" />
       </button>
     </div>
@@ -246,7 +262,7 @@ export function CategoryPicker({ tv, variant }: { tv: boolean; variant: Variant 
 }
 
 /** «عدّها»: the list categories (the same as the stream's, «حروف» included) and the time to answer. */
-export function ListPicker({ tv, solo = false }: { tv: boolean; solo?: boolean }) {
+export function ListPicker({ tv, solo = false, canStart = true }: { tv: boolean; solo?: boolean; canStart?: boolean }) {
   const { data: cats, isError } = useQuery({
     queryKey: ['list-categories'],
     queryFn: async () => (await (await fetch(serverUrl('/api/kick/lists/categories'))).json()) as { id: string; name: string; icon: string }[],
@@ -270,8 +286,8 @@ export function ListPicker({ tv, solo = false }: { tv: boolean; solo?: boolean }
 
   return (
     <div>
-      <div className="mb-2.5 text-center text-xs text-white/50">
-        فئات «عدّها» — {solo ? 'اللاعب' : 'الفريق'} اللي دوره يختار منها كل جولة · مختار {selected.length}
+      <div className="mb-2.5 text-center text-xs text-white/70">
+        فئات «عدّها» — {solo ? 'اللاعب' : 'الفريق'} اللي دوره يختار منها كل جولة · مختار {selected.length}{cats ? `/${cats.length}` : ''} (وحدة على الأقل)
       </div>
       {isError && <div className="mb-2 text-center text-sm text-q-red">تعذر تحميل الفئات</div>}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -292,7 +308,7 @@ export function ListPicker({ tv, solo = false }: { tv: boolean; solo?: boolean }
           );
         })}
       </div>
-      <p className="mt-2 text-center text-[11px] text-white/50">الأسئلة من السهلة للمتوسطة · كل جواب صح نقطة، {solo ? 'وأكثر ثلاثة لاعبين ياخذون +5 و+3 و+2' : 'والفريق اللي يلقى أكثر ياخذ +5'}</p>
+      <p className="mt-2 text-center text-[11px] text-white/70">الأسئلة من السهلة للمتوسطة · كل جواب صح نقطة، {solo ? 'وأكثر ثلاثة لاعبين لقوا جوابًا صح ياخذون +5 و+3 و+2، والتعادل بمن وصل أول' : 'والفريق اللي يلقى أكثر ياخذ +5'}</p>
       <div className="mt-4">
         <div className="mb-1.5 text-center text-xs text-white/60"><BrandIcon name="time" /> وقت الكتابة لكل سؤال</div>
         <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="وقت الكتابة">
@@ -310,8 +326,8 @@ export function ListPicker({ tv, solo = false }: { tv: boolean; solo?: boolean }
           ))}
         </div>
       </div>
-      <button type="button" data-hotkey="go" className={cn('mt-3', tv ? 'q-btn-tv' : 'q-btn-gold')} onClick={start} disabled={starting}>
-        {iconize(starting ? 'جاري البدء...' : '🚀 ابدأ اللعبة!')}
+      <button type="button" data-hotkey="go" className={cn('mt-3', tv ? 'q-btn-tv' : 'q-btn-gold')} onClick={start} disabled={starting || !canStart}>
+        {iconize(starting ? 'جاري البدء...' : canStart ? '🚀 ابدأ اللعبة!' : '⏳ بانتظار اكتمال اللاعبين')}
         <Kbd k="Enter" />
       </button>
     </div>
