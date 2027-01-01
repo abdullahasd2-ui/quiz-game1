@@ -79,7 +79,7 @@ export function HideScreen({ view, deadline }: { view: RoomView; deadline: numbe
   return (
     <div className="animate-fade-up">
       <Scorebar view={view} highlightTurn />
-      <div className="mb-1 text-center text-[11px] text-white/40">
+      <div className="mb-1 text-center text-[11px] text-white/65">
         الجولة {hide.round} من {hide.totalRounds} · {hide.points} نقطة
       </div>
       {phase !== 'result' && <Countdown deadline={deadline} total={total} />}
@@ -89,7 +89,7 @@ export function HideScreen({ view, deadline }: { view: RoomView; deadline: numbe
 
       {phase === 'hint' && q ? (
         <div className="q-card mb-3">
-          <div className="mb-1 text-center text-[11px] text-white/40"><BrandIcon name="hint" /> سؤال التلميح</div>
+          <div className="mb-1 text-center text-[11px] text-white/65"><BrandIcon name="hint" /> سؤال التلميح</div>
           <div className="mb-3 text-center text-[15px] leading-relaxed font-black">{q.text}</div>
           <div className="grid grid-cols-2 gap-2">
             {q.options.map((opt, i) => (
@@ -137,7 +137,7 @@ export function HideScreen({ view, deadline }: { view: RoomView; deadline: numbe
                   )}
                 >
                   {out ? <BrandIcon name="close" /> : <BrandIcon name={mine ? 'hide' : 'box'} full size="1.2em" />}
-                  <span className="absolute start-1 top-0.5 text-[10px] text-white/50">{i + 1}</span>
+                  <span className="absolute start-1 top-0.5 text-[10px] text-white/70">{i + 1}</span>
                   {n > 0 && <span className="absolute inset-x-0 bottom-0.5 text-[10px] font-bold text-q-cyan"><BrandIcon name="vote" /> {n}</span>}
                 </button>
               );
@@ -175,7 +175,7 @@ export function HideScreen({ view, deadline }: { view: RoomView; deadline: numbe
       )}
 
       {phase !== 'result' && !mayAct && (
-        <div className="p-2 text-center text-xs text-white/50">
+        <div className="p-2 text-center text-xs text-white/70">
           <WaitDots /> {onHiders || onGuessers ? 'في انتظار الفريق الثاني...' : 'اللعب على جوالات الفرق'}
         </div>
       )}
@@ -220,8 +220,8 @@ function HideResultModal({ view, guesserName, hiderName }: { view: RoomView; gue
       <div className="mb-3.5 grid grid-cols-2 gap-2.5">
         {([0, 1] as const).map((t) => (
           <div key={t} className={cn('rounded-xl border px-2 py-3', TEAM_TINT[t])}>
-            <div className="mb-1 truncate text-[11px] text-white/50">{teamName(view, t)}</div>
-            <div className={cn('text-xl font-black tabular-nums', r.deltas[t] > 0 ? 'text-q-gold' : 'text-white/50')}>
+            <div className="mb-1 truncate text-[11px] text-white/70">{teamName(view, t)}</div>
+            <div className={cn('text-xl font-black tabular-nums', r.deltas[t] > 0 ? 'text-q-gold' : 'text-white/70')}>
               <bdi dir="ltr">
                 <CountUp to={r.deltas[t]} />
               </bdi>{' '}
@@ -236,7 +236,7 @@ function HideResultModal({ view, guesserName, hiderName }: { view: RoomView; gue
           <Kbd k="Enter" />
         </button>
       ) : (
-        <div className="text-xs text-white/50">
+        <div className="text-xs text-white/70">
           <WaitDots /> {view.mode === 'tv' ? 'التلفاز ينتقل للجولة التالية...' : 'في انتظار الانتقال...'}
         </div>
       )}

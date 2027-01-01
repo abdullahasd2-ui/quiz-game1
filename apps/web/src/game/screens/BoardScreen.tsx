@@ -32,7 +32,7 @@ export function BoardScreen({ view }: { view: RoomView }) {
   return (
     <div className="animate-fade-up">
       <Scorebar view={view} highlightTurn />
-      <div className="mb-2.5 text-center text-[13px] text-white/50">
+      <div className="mb-2.5 text-center text-[13px] text-white/70">
         {view.you === view.turn && isMember ? (
           <>
             <b className="text-q-gold">دور فريقك!</b> صوّت على السؤال — والرئيس يقرر
@@ -40,7 +40,7 @@ export function BoardScreen({ view }: { view: RoomView }) {
         ) : view.you === view.turn ? (
           <>
             <b className="text-q-gold">دورك!</b> اختار سؤالاً
-            {view.votes && Object.keys(view.votes.counts).length > 0 && <span className="text-white/50"> (الأرقام = أصوات فريقك)</span>}
+            {view.votes && Object.keys(view.votes.counts).length > 0 && <span className="text-white/70"> (الأرقام = أصوات فريقك)</span>}
           </>
         ) : (
           <>
@@ -109,7 +109,7 @@ export function WaitingForPick({ view }: { view: RoomView }) {
       <Scorebar view={view} highlightTurn />
       <div className="px-5 py-10 text-center">
         <div className="mb-3 text-5xl"><BrandIcon name="jim" full size="1.6em" /></div>
-        <p className="text-sm leading-loose text-white/50">
+        <p className="text-sm leading-loose text-white/70">
           دور <span className="font-bold text-q-gold">{teamName(view, view.turn)}</span> في اختيار السؤال
           <br />
           رئيس الفريق يختار السؤال وبيظهر على التلفاز...

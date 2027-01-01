@@ -136,6 +136,10 @@ export class GameRoom {
   private deadline: number | null = null;
   /** Set while a cell's question is being fetched so a double tap can't deal twice. */
   picking = false;
+  /** Economy: devices whose team stole successfully this match. */
+  readonly swapSuccessDevices = new Set<string>();
+  cosmeticsByDevice = new Map<string, import('@quiz/shared').PublicCosmetics>();
+  economyMatchKey: string | null = null;
   lastActivity = Date.now();
   private timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -819,6 +823,12 @@ export class GameRoom {
     const answers = round.answers as [number, number];
     const correct = answers.map((a) => a === round.question.correctIndex) as [boolean, boolean];
     round.deltas = computeScores(round.points, actions, correct, this.variant);
+    ([0, 1] as const).forEach((t) => {
+      if (actions[t] === 'steal' && round.deltas![t] > 0) {
+        if (this.teams[t]) this.swapSuccessDevices.add(this.teams[t]!.deviceId);
+        this.members[t].forEach((m) => this.swapSuccessDevices.add(m.deviceId));
+      }
+    });
     // Streak: a team that answers right three times in a row gets the third one doubled, then starts again.
     // A wrong answer breaks it; a round where the team swapped/reversed instead of answering leaves it as it was.
     const bonus: [boolean, boolean] = [false, false];
@@ -967,9 +977,10 @@ export class GameRoom {
       name: p.name,
       score: p.score,
       connected: p.connected,
+      cosmetics: this.cosmeticsByDevice.get(p.deviceId),
       members: [
-        { id: p.pid, name: p.nick, connected: p.connected, captain: true },
-        ...this.members[t].map((m) => ({ id: m.pid, name: m.name, connected: m.connected, captain: false })),
+        { id: p.pid, name: p.nick, connected: p.connected, captain: true, cosmetics: this.cosmeticsByDevice.get(p.deviceId) },
+        ...this.members[t].map((m) => ({ id: m.pid, name: m.name, connected: m.connected, captain: false, cosmetics: this.cosmeticsByDevice.get(m.deviceId) })),
       ],
     };
   }

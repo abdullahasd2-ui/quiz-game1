@@ -5,7 +5,7 @@ import { Kbd } from '@/lib/hotkeys';
 import { cn } from '@/lib/utils';
 import { send } from '../connection';
 import { BrandIcon, iconize } from '@/brand/BrandIcon';
-import { actionInfo, actionLabel, Countdown, QuestionImage, Scorebar, TEAM_TINT, teamName, WaitDots } from '../ui';
+import { actionInfo, actionLabel, Countdown, decisionOutcome, QuestionImage, Scorebar, TEAM_TINT, teamName, WaitDots } from '../ui';
 
 function useCategory(view: RoomView) {
   return view.categories.find((c) => c.id === view.question?.categoryId);
@@ -83,7 +83,7 @@ export function QuestionScreen({ view, deadline }: { view: RoomView; deadline: n
       {view.phase === 'action' &&
         (view.myAction === null && (isMember || sent !== 'action') ? (
           <>
-            <div className="mb-2 text-center text-[13px] text-white/50">
+            <div className="mb-2 text-center text-[13px] text-white/70">
               {isMember ? (
                 <>
                   صوّت لفريقك — <b className="text-white">الرئيس يقرر</b>
@@ -108,7 +108,7 @@ export function QuestionScreen({ view, deadline }: { view: RoomView; deadline: n
                 {lbl.icon} {lbl.short}
                 <Kbd k="S" />
                 {count('steal') > 0 && <span className="ms-1.5 rounded-full bg-black/30 px-2 py-0.5 text-[11px]"><BrandIcon name="vote" /> {count('steal')}</span>}
-                <small className="block text-[10px] opacity-80">{lbl.desc}</small>
+                <small className="block text-[11px] leading-snug font-bold opacity-90">{decisionOutcome(view.variant, 'steal', q.points)}</small>
               </button>
               <button
                 type="button"
@@ -122,7 +122,7 @@ export function QuestionScreen({ view, deadline }: { view: RoomView; deadline: n
                 <BrandIcon name="answer" /> جاوب
                 <Kbd k="A" />
                 {count('answer') > 0 && <span className="ms-1.5 rounded-full bg-black/30 px-2 py-0.5 text-[11px]"><BrandIcon name="vote" /> {count('answer')}</span>}
-                <small className="block text-[10px] opacity-80">أجاوب بنفسي</small>
+                <small className="block text-[11px] leading-snug font-bold opacity-90">{decisionOutcome(view.variant, 'answer', q.points, view.streaks?.[team] ?? 0)}</small>
               </button>
               {triple && (
                 <button
@@ -137,7 +137,7 @@ export function QuestionScreen({ view, deadline }: { view: RoomView; deadline: n
                   <BrandIcon name="reverse" /> اعكس
                   <Kbd k="D" />
                   {count('reverse') > 0 && <span className="ms-1.5 rounded-full bg-black/30 px-2 py-0.5 text-[11px]"><BrandIcon name="vote" /> {count('reverse')}</span>}
-                  <small className="block text-[10px] opacity-80">صح = ينقص منك، غلط = يزيد لك</small>
+                  <small className="block text-[11px] leading-snug font-bold opacity-90">{decisionOutcome(view.variant, 'reverse', q.points)}</small>
                 </button>
               )}
             </div>
@@ -149,7 +149,7 @@ export function QuestionScreen({ view, deadline }: { view: RoomView; deadline: n
               {isMember ? 'قرر رئيس الفريق: ' : ''}
               {view.myAction === 'answer' ? 'اخترت الإجابة!' : mine ? `اخترت ال${mine.full}!` : 'قرارك محفوظ!'}
             </div>
-            <div className="mt-1 text-[11px] text-white/50">
+            <div className="mt-1 text-[11px] text-white/70">
               <WaitDots /> {view.decided[other] ? 'الفريق الثاني اختار — لحظات...' : 'في انتظار قرار الفريق الثاني'}
             </div>
           </div>
@@ -157,7 +157,7 @@ export function QuestionScreen({ view, deadline }: { view: RoomView; deadline: n
 
       {view.phase !== 'action' && (
         <>
-          <div className="mb-2 text-center text-[13px] text-white/50">
+          <div className="mb-2 text-center text-[13px] text-white/70">
             {view.phase === 'result' ? (
               <b className="text-white">النتيجة</b>
             ) : stole ? (
@@ -193,7 +193,7 @@ export function QuestionScreen({ view, deadline }: { view: RoomView; deadline: n
             ))}
           </div>
           {view.phase === 'answer' && !canAnswer && (
-            <div className="p-2.5 text-center text-xs text-white/50">
+            <div className="p-2.5 text-center text-xs text-white/70">
               <WaitDots /> في انتظار إجابة الفريق الثاني...
             </div>
           )}

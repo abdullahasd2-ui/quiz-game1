@@ -154,7 +154,7 @@ export function ListGameScreen({ view, deadline }: { view: RoomView; deadline: n
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-white/50">اكتبوا بسرعة! كل لاعب في الفريق يقدر يكتب، وأجوبة الفريق الثاني ما تبان لكم إلا في النتيجة.</p>
+                <p className="text-xs text-white/70">اكتبوا بسرعة! كل لاعب في الفريق يقدر يكتب، وأجوبة الفريق الثاني ما تبان لكم إلا في النتيجة.</p>
               )}
             </div>
           </>
@@ -217,7 +217,7 @@ export function ListGameScreen({ view, deadline }: { view: RoomView; deadline: n
             <Kbd k="Enter" />
           </button>
         ) : (
-          <div className="p-3 text-center text-xs text-white/50">
+          <div className="p-3 text-center text-xs text-white/70">
             <WaitDots /> في انتظار الجولة التالية…
           </div>
         )}

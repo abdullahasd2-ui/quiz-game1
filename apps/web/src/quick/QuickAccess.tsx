@@ -62,6 +62,7 @@ export function QuickAccess({
   context,
   tiles = [],
   compact = false,
+  raised = false,
   className,
 }: {
   /** Which site's favourites and recents (they are kept apart). */
@@ -75,6 +76,8 @@ export function QuickAccess({
   tiles?: QaItem[];
   /** Just the round [bolt icon] (during play, so it covers less of the game). */
   compact?: boolean;
+  /** Sit above the bottom navigation bar (home/store/account) instead of over it. */
+  raised?: boolean;
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -222,7 +225,9 @@ export function QuickAccess({
         onClick={show}
         data-silent
         className={cn(
-          'group fixed right-[calc(var(--sar)+0.75rem)] bottom-[calc(var(--sab)+0.75rem)] z-40 flex items-center gap-2 rounded-full p-1.5 text-sm font-black text-white shadow-[0_10px_30px_-8px_rgba(168,85,247,0.7)] transition-transform hover:-translate-y-0.5 active:scale-95 sm:right-4 sm:bottom-[calc(var(--sab)+1rem)]',
+          raised
+            ? 'group fixed right-[calc(var(--sar)+0.75rem)] bottom-[calc(var(--sab)+6.25rem)] z-40 flex items-center gap-2 rounded-full p-1.5 text-sm font-black text-white shadow-[0_10px_30px_-8px_rgba(168,85,247,0.7)] transition-transform hover:-translate-y-0.5 active:scale-95'
+            : 'group fixed right-[calc(var(--sar)+0.75rem)] bottom-[calc(var(--sab)+0.75rem)] z-40 flex items-center gap-2 rounded-full p-1.5 text-sm font-black text-white shadow-[0_10px_30px_-8px_rgba(168,85,247,0.7)] transition-transform hover:-translate-y-0.5 active:scale-95 sm:right-[calc(var(--sar)+1rem)] sm:bottom-[calc(var(--sab)+1rem)]',
           compact ? 'opacity-90 hover:opacity-100' : 'pe-4',
           'bg-linear-to-l from-q-purple via-[#7c3aed] to-q-cyan',
           className,
@@ -236,8 +241,8 @@ export function QuickAccess({
         </span>
         <span className={compact ? 'sr-only' : 'max-sm:sr-only'}>الاختصارات</span>
       </button>
-      {tip && !open && (
-        <div role="status" className="fixed right-[calc(var(--sar)+1rem)] bottom-[calc(var(--sab)+4.75rem)] z-40 w-64 rounded-2xl border border-q-gold/40 bg-q-panel/95 p-3 text-start text-xs leading-relaxed shadow-2xl backdrop-blur motion-safe:animate-pop-in">
+      {tip && !open && !raised && (
+        <div role="status" className={cn('fixed right-[calc(var(--sar)+1rem)] z-40 w-64 rounded-2xl border border-q-gold/40 bg-q-panel/95 p-3 text-start text-xs leading-relaxed shadow-2xl backdrop-blur motion-safe:animate-pop-in', raised ? 'bottom-[calc(var(--sab)+10.25rem)]' : 'bottom-[calc(var(--sab)+4.75rem)]')}>
           <b className="mb-0.5 block text-sm text-q-gold"><BrandIcon name="bolt" /> جديد: مركز الاختصارات</b>
           كل أقسام {site === 'stream' ? 'البث' : 'اللعبة'} في مكان واحد: ابحث، وثبّت اللي تستخدمه بـ <BrandIcon name="star" />.
           <span className="pointer-coarse:hidden"> افتحه من أي مكان بـ Ctrl+K.</span>
@@ -252,7 +257,7 @@ export function QuickAccess({
         <div className="fixed inset-0 z-[90]" role="dialog" aria-modal aria-label="مركز الاختصارات" dir="rtl">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm motion-safe:animate-fade-up" onClick={close} />
           <aside
-            className="q-glass absolute inset-y-2 left-2 flex w-[min(26rem,calc(100vw-1rem))] flex-col overflow-hidden rounded-3xl motion-safe:animate-sheet-in"
+            className="q-glass absolute top-[calc(var(--sat)+0.5rem)] bottom-[calc(var(--sab)+0.5rem)] left-[calc(var(--sal)+0.5rem)] flex w-[min(26rem,calc(100vw-var(--sal)-var(--sar)-1rem))] flex-col overflow-hidden rounded-3xl motion-safe:animate-sheet-in"
             onKeyDown={onListKey}
           >
             <div className="flex items-center gap-2 border-b border-white/8 p-3">

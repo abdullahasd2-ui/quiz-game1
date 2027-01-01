@@ -6,6 +6,7 @@ import { imageSrc, serverUrl } from '@/lib/server';
 import { cn } from '@/lib/utils';
 import { play } from './fx/sound';
 import { BrandIcon, iconize } from '@/brand/BrandIcon';
+import { CosmeticName, Framed, cosmeticsOf } from './economy/cosmetics';
 
 export function actionLabel(variant: Variant) {
   return variant === 'flip'
@@ -18,6 +19,18 @@ export function actionInfo(variant: Variant, action: Action) {
   if (action === 'answer') return { icon: <BrandIcon name="answer" />, short: 'جاوب', full: 'إجابة', desc: 'أجاوب بنفسي' };
   if (action === 'reverse') return { icon: <BrandIcon name="reverse" />, short: 'اعكس', full: 'عكس', desc: 'جاوب صح = ينقص منك، غلط = يزيد لك' };
   return actionLabel(variant);
+}
+
+/**
+ * Gain and loss shown on a decision button, from the same matrix as computeScores.
+ * `streak` is the decider's current streak: a third correct «جاوب» doubles, so the
+ * button must promise the doubled value, not the base one.
+ */
+export function decisionOutcome(variant: Variant, action: Action, points: number, streak = 0, who = 'الخصم'): string {
+  if (action === 'answer') return streak >= 2 ? `جوابك صح +${points * 2} دبل · غلط 0` : `جوابك صح +${points} · غلط 0`;
+  if (action === 'reverse') return `جواب ${who} صح −${points} عليك · غلط +${points} لك`;
+  if (variant === 'flip') return `جواب ${who} صح −${points} عليه · غلط +${points} له · لك 0`;
+  return `جواب ${who} صح +${points * 2} لك · غلط −${points} عليك`;
 }
 
 export const TEAM_TEXT = ['text-q-blue', 'text-q-red'] as const;
@@ -90,11 +103,17 @@ export function Scorebar({ view, highlightTurn = false }: { view: RoomView; high
             >
               {turn && <div className="absolute inset-x-0 top-0 bg-q-gold py-px text-[10px] font-black text-black"><BrandIcon name="target" /> دوره يختار</div>}
               <div className={cn('flex items-center justify-center gap-1.5 truncate text-[12px] font-bold text-white/75', turn && 'mt-3')}>
-                <span className="text-base" aria-hidden>
-                  {iconize(look.avatar)}
-                </span>
+                <Framed cosmetics={cosmeticsOf(view.teams[t])} className="p-0.5">
+                  {cosmeticsOf(view.teams[t]).avatarUrl ? (
+                    <img src={cosmeticsOf(view.teams[t]).avatarUrl!} alt="" className="size-6 rounded-full object-cover" referrerPolicy="no-referrer" />
+                  ) : (
+                    <span className="text-base leading-none" aria-hidden>
+                      {iconize(look.avatar)}
+                    </span>
+                  )}
+                </Framed>
                 {view.teams[t] && !view.teams[t].connected && <span title="غير متصل"><BrandIcon name="none" /></span>}
-                <span className="truncate">{teamName(view, t)}</span>
+                <CosmeticName name={teamName(view, t)} cosmetics={cosmeticsOf(view.teams[t])} className="min-w-0" />
               </div>
               {/* Keyed by the score so a change replays the bump. */}
               <div key={view.teams[t]?.score ?? 0} className={cn('q-display text-4xl leading-tight tabular-nums motion-safe:animate-fx-bump', TEAM_TEXT[t])}>
@@ -104,7 +123,7 @@ export function Scorebar({ view, highlightTurn = false }: { view: RoomView; high
               {(view.streaks?.[t] ?? 0) > 0 && (
                 <div className={cn('text-[11px] font-black', view.streaks![t] >= 2 ? 'text-q-orange motion-safe:animate-streak' : 'text-white/60')} title="إجابات صحيحة ورا بعض">
                   {iconize('🔥'.repeat(view.streaks![t]))}
-                  {view.streaks![t] >= 2 && ' الجاية دبل!'}
+                  {view.streaks![t] >= 2 && ' الجاية دبل إذا بقيت لكم!'}
                 </div>
               )}
             </div>
@@ -181,7 +200,7 @@ export function QuestionImage({ url, type, revealed = false, large = false }: { 
   return (
     <div className="mt-2.5 mb-1 flex flex-col items-center justify-center overflow-hidden rounded-xl bg-q-bg p-2.5">
       <PictureWithRetry key={url} url={url} className={cn('max-w-full rounded-lg object-contain transition-[filter] duration-500', large ? 'max-h-64' : 'max-h-44', blurred && 'blur-lg')} />
-      {!revealed && <div className="mt-1.5 text-[11px] text-white/50"><BrandIcon name="search" /> {blurred ? 'اكتشف الصورة المغبشة!' : 'اكتشف الصورة!'}</div>}
+      {!revealed && <div className="mt-1.5 text-[11px] text-white/70"><BrandIcon name="search" /> {blurred ? 'اكتشف الصورة المغبشة!' : 'اكتشف الصورة!'}</div>}
     </div>
   );
 }
@@ -244,7 +263,7 @@ export function Modal({
   // On <body>, above the corner buttons (sound, «للستريمر», shortcuts), which would otherwise cover its close button.
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 px-3 pt-[calc(var(--sat)+0.75rem)] pb-[calc(var(--sab)+0.75rem)] backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 pr-[calc(var(--sar)+0.75rem)] pl-[calc(var(--sal)+0.75rem)] pt-[calc(var(--sat)+0.75rem)] pb-[calc(var(--sab)+0.75rem)] backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal
@@ -270,12 +289,12 @@ export function Steps({ at, labels = ['الطور', 'الغرفة', 'اللعب'
           <span
             className={cn(
               'grid size-5 place-items-center rounded-full text-[10px] transition-all',
-              i < at ? 'bg-q-green text-black' : i === at ? 'bg-q-gold text-black ring-4 ring-q-gold/25' : 'bg-white/10 text-white/50',
+              i < at ? 'bg-q-green text-black' : i === at ? 'bg-q-gold text-black ring-4 ring-q-gold/25' : 'bg-white/10 text-white/70',
             )}
           >
             {iconize(i < at ? '✓' : i + 1)}
           </span>
-          <span className={i === at ? 'text-white' : 'text-white/50'}>{l}</span>
+          <span className={i === at ? 'text-white' : 'text-white/70'}>{l}</span>
           {i < labels.length - 1 && <span className={cn('h-px w-6 sm:w-10', i < at ? 'bg-q-green' : 'bg-white/15')} aria-hidden />}
         </li>
       ))}

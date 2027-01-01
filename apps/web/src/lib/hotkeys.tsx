@@ -114,8 +114,8 @@ export function HotkeysHelp({ open, onClose, rows, title = 'اختصارات ل�
   if (!open) return null;
   const all: HotkeyRow[] = [...rows, ...(fullscreen ? [['F', 'ملء الشاشة أو الخروج منه'] as HotkeyRow] : []), ['؟', 'فتح هذي النافذة أو إغلاقها']];
   return (
-    <div data-hotkeys-help className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onClick={onClose} role="dialog" aria-modal aria-label={title}>
-      <div className="w-full max-w-md rounded-2xl border border-q-gold/40 bg-q-panel p-5 shadow-2xl motion-safe:animate-pop-in" onClick={(e) => e.stopPropagation()} dir="rtl">
+    <div data-hotkeys-help className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 pr-[calc(var(--sar)+1rem)] pl-[calc(var(--sal)+1rem)] pt-[calc(var(--sat)+1rem)] pb-[calc(var(--sab)+1rem)] backdrop-blur-sm" onClick={onClose} role="dialog" aria-modal aria-label={title}>
+      <div className="max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-q-gold/40 bg-q-panel p-5 shadow-2xl motion-safe:animate-pop-in" onClick={(e) => e.stopPropagation()} dir="rtl">
         <div className="mb-1 flex items-center justify-between">
           <div className="text-lg font-black text-q-gold">⌨️ {title}</div>
           <button type="button" className="rounded-lg px-2 text-white/60 hover:text-white" onClick={onClose} aria-label="إغلاق">
