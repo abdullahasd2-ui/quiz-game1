@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { BrandIcon } from '@/brand/BrandIcon';
 import { useSearchParams } from 'react-router';
 import { play, resumeAudioIfNeeded, unlockAudio } from './fx/sound';
@@ -20,12 +20,6 @@ import { ResultOverlay } from './screens/ResultOverlay';
 import { SoloGame } from './screens/SoloScreens';
 import { Background3D } from '@/game/fx/Background3D';
 import { useRoom } from './useRoom';
-import { EntryScreen, PlayerAuthProvider, usePlayerAuth } from './PlayerAuth';
-import { BottomNav, type MainTab } from './economy/BottomNav';
-import { StoreScreen } from './economy/StoreScreen';
-import { AccountScreen } from './economy/AccountScreen';
-import { cn } from '@/lib/utils';
-import { savedRoom } from './connection';
 import { GameQuick } from '@/quick/GameQuick';
 import { GameStart } from './fx/GameStart';
 import { useCardSpotlight } from '@/lib/spotlight';
@@ -45,25 +39,7 @@ const GAME_KEYS: HotkeyRow[] = [
 ];
 
 export function GamePage() {
-  return (
-    <PlayerAuthProvider>
-      <GamePageInner />
-    </PlayerAuthProvider>
-  );
-}
-
-function GamePageInner() {
-  const auth = usePlayerAuth();
   const { view, solo, deadline, connected, resuming, leave } = useRoom();
-  // اللعب / المتجر / حسابي: one page, three tabs (the bottom bar). A room always returns to «اللعب».
-  const [tab, setTab] = useState<MainTab>('play');
-  const goTab = (t: MainTab) => {
-    setTab(t);
-    window.scrollTo({ top: 0 });
-  };
-  useEffect(() => {
-    if (view || solo) setTab('play');
-  }, [view, solo]);
   const [params] = useSearchParams();
   useGameFx(view);
   useCardSpotlight();
@@ -96,7 +72,6 @@ function GamePageInner() {
   const leaveGame = () => {
     if (window.confirm('تبي تطلع من اللعبة؟ تقدر ترجع لها بنفس كود الغرفة.')) void leave();
   };
-  useBack(() => (goTab('play'), true), !view && !solo && tab !== 'play');
   useBack(() => {
     if (status === 'lobby') backToRoom();
     else if (status === 'playing') leaveGame();
@@ -109,24 +84,15 @@ function GamePageInner() {
     screen = (
       <div className="flex min-h-[60dvh] flex-col items-center justify-center gap-3.5">
         <div className="size-11 animate-spin rounded-full border-4 border-q-line border-t-q-gold" />
-        <div className="text-sm text-white/70">جاري استرجاع الغرفة...</div>
+        <div className="text-sm text-white/50">جاري استرجاع الغرفة...</div>
       </div>
     );
   } else if (solo) {
     screen = <SoloGame view={solo} deadline={deadline} onPlayAgain={leave} />;
   } else if (!view) {
     const code = params.get('code')?.toUpperCase() ?? '';
-    // First entry: Google or guest. An invite link or a saved room goes straight in, as before.
-    if (!auth.entered && !code && !savedRoom.get()) {
-      screen = <EntryScreen />;
-    } else if (tab === 'store') {
-      screen = <StoreScreen />;
-    } else if (tab === 'account') {
-      screen = <AccountScreen onOpenStore={() => goTab('store')} />;
-    } else {
-      // Keyed so an invite link opened while on the home screen refills the form.
-      screen = <HomeScreen key={code} initialCode={code} initialSolo={params.get('solo') === '1'} onOpenStore={() => goTab('store')} />;
-    }
+    // Keyed so an invite link opened while on the home screen refills the form.
+    screen = <HomeScreen key={code} initialCode={code} initialSolo={params.get('solo') === '1'} />;
   } else if (view.status === 'lobby') {
     screen = <LobbyScreen view={view} />;
   } else if (view.status === 'done') {
@@ -145,7 +111,7 @@ function GamePageInner() {
   const screenKey = solo
     ? `solo-${solo.status}-${solo.phase === 'board' ? 'board' : 'q'}-${solo.used.length}-${solo.list?.round ?? 0}`
     : !view
-    ? `home-${tab}`
+    ? 'home'
     : view.status !== 'playing'
       ? view.status
       : view.variant === 'list' && view.list
@@ -153,10 +119,6 @@ function GamePageInner() {
         : view.variant === 'hide' && view.hide
         ? `hide-${view.hide.round}`
         : `${view.phase === 'board' ? 'board' : 'q'}-${view.used.length}`;
-
-  // The bottom bar lives on the home/store/account screens only — never in the lobby or mid-game.
-  const entryShowing = !view && !solo && !auth.entered && !params.get('code') && !savedRoom.get();
-  const showNav = !view && !solo && !resuming && !entryShowing;
 
   return (
     <div
@@ -170,14 +132,14 @@ function GamePageInner() {
     >
       <Intro />
       <div className="q-aurora" aria-hidden />
-      <div className="q-topfade" aria-hidden />
+      {(view || solo) && <div className="q-topfade" aria-hidden />}
       <Background3D />
       <SoundToggle />
       <CornerTools fullscreen={false} onHelp={() => setHelp(true)} className="fixed top-[calc(var(--sat)+0.625rem)] right-[calc(var(--sar)+3.25rem)] z-40" />
       <HotkeysHelp open={help} onClose={() => setHelp(false)} rows={GAME_KEYS} fullscreen={false} />
-      {!solo && auth.entered && (view || tab === 'play') && <GameQuick view={view} leave={leave} onKeys={() => setHelp(true)} raised={showNav} />}
+      {!solo && <GameQuick view={view} leave={leave} onKeys={() => setHelp(true)} />}
       <GameStart status={view?.status ?? null} />
-      {!view && !solo && tab === 'play' && auth.entered && !isNative() && <StreamerLink />}
+      {!view && !solo && !isNative() && <StreamerLink />}
       {status === 'lobby' && (
         <button
           type="button"
@@ -203,13 +165,12 @@ function GamePageInner() {
           انقطع الاتصال — جاري إعادة الاتصال...
         </div>
       )}
-      <main className={cn('relative z-10 mx-auto max-w-[960px] pr-[calc(var(--sar)+1rem)] pl-[calc(var(--sal)+1rem)] pt-[calc(var(--sat)+3.5rem)] sm:pr-[calc(var(--sar)+1.5rem)] sm:pl-[calc(var(--sal)+1.5rem)]', showNav ? 'pb-[calc(9.5rem+var(--sab))]' : 'pb-[calc(6rem+var(--sab))]')}>
+      <main className="relative z-10 mx-auto max-w-[960px] px-4 pt-14 pb-24 sm:px-6">
         <div key={screenKey} className="motion-safe:animate-screen-in">
           {screen}
         </div>
       </main>
       {view?.status === 'playing' && view.phase === 'result' && <ResultOverlay view={view} />}
-      {showNav && <BottomNav tab={tab} onTab={goTab} />}
     </div>
   );
 }

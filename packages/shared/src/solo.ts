@@ -2,7 +2,6 @@
 // picks one of the players to swap with. Each question every player decides in secret: answer, or swap / flip /
 // reverse one player they pick from the list. Every mode of the main game except «خبّي أو اكشف».
 import { LIST_BONUS } from './listquiz';
-import type { PublicCosmetics } from './economy';
 import type { Action, Variant } from './rules';
 import { STREAK_FOR_DOUBLE, type BoardCategory, type GamePhase, type QuestionView, type RoomMode, type RoomStatus } from './game';
 
@@ -128,7 +127,7 @@ export function soloListScores(found: Record<string, { count: number; at: number
   return out;
 }
 
-export type SoloPlayerView = { id: string; name: string; score: number; connected: boolean; host: boolean; streak: number; cosmetics?: PublicCosmetics };
+export type SoloPlayerView = { id: string; name: string; score: number; connected: boolean; host: boolean; streak: number };
 
 /** Everything one device needs to render a solo room. Other players' choices stay hidden until the result. */
 export type SoloView = {

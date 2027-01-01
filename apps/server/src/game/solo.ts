@@ -47,9 +47,6 @@ export class SoloRoom {
   /** Index into `players` of the one who picks next. */
   private turnAt = 0;
   picking = false;
-  readonly swapSuccessDevices = new Set<string>();
-  cosmeticsByDevice = new Map<string, import('@quiz/shared').PublicCosmetics>();
-  economyMatchKey: string | null = null;
   lastActivity = Date.now();
   private deadline: number | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -304,7 +301,6 @@ export class SoloRoom {
       choices[p.pid] = { action: c.action, target: c.target, pick: c.action === 'answer' ? (round.answers[p.pid] ?? -1) : -1 };
     }
     round.rows = soloScores(round.points, this.variant, choices, round.question.correctIndex, this.runs);
-    for (const p of this.players) if (choices[p.pid]?.action === 'steal' && (round.rows[p.pid]?.delta ?? 0) > 0) this.swapSuccessDevices.add(p.deviceId);
     this.applyRows(round.rows);
     this.phase = 'result';
   }
@@ -429,7 +425,7 @@ export class SoloRoom {
       status: this.status,
       you: seat,
       host: seat === this.hostPid,
-      players: this.players.map((p) => ({ id: p.pid, name: p.name, score: p.score, connected: p.connected, host: p.pid === this.hostPid, streak: this.runs[p.pid] ?? 0, cosmetics: this.cosmeticsByDevice.get(p.deviceId) })),
+      players: this.players.map((p) => ({ id: p.pid, name: p.name, score: p.score, connected: p.connected, host: p.pid === this.hostPid, streak: this.runs[p.pid] ?? 0 })),
       tvConnected: Boolean(this.tv?.connected),
       categories: this.categories,
       used: [...this.used],

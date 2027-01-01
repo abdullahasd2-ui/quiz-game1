@@ -206,7 +206,6 @@ function UsageSection() {
       <div className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
         <Stat label="الزوار" value={t?.visitors} hint={t && `${num.format(t.newVisitors)} منهم جدد`} loading={usage.isPending} />
         <Stat label="الزيارات" value={t?.visits} hint="فتح اللعبة، بعد غياب 30 دقيقة على الأقل" loading={usage.isPending} />
-        <Stat label="حسابات اللاعبين" value={u?.players.total} hint={u && `${num.format(u.players.newInPeriod)} حساب جديد في هذي الفترة (تسجيل Google)`} loading={usage.isPending} />
         <Stat label="ألعاب بدأت" value={t?.gamesStarted} hint={t && `من ${num.format(t.gamesCreated)} غرفة أُنشئت`} loading={usage.isPending} />
         <Stat label="ألعاب اكتملت" value={t?.gamesFinished} hint={completion === null ? undefined : `${completion}٪ من التي بدأت`} loading={usage.isPending} />
         <Stat

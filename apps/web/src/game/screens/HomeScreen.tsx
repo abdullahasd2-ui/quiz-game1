@@ -14,10 +14,6 @@ import { clearBackToRoom, peekBackToRoom, useBack } from '@/lib/back';
 import { isNative, streamLink } from '@/lib/links';
 import { GAME_VIDEO, VideoGuideButton } from '@/kick/VideoGuide';
 import { Tour } from '../tour/Tour';
-import { usePlayerAuth } from '../PlayerAuth';
-import { Logo } from '../Logo';
-import { TRIPLE_UNLOCK_PRICE, fmt, useEconomy } from '../economy/economy';
-import { EconomyStrip, Price } from '../economy/parts';
 
 /** Each mode's own look: colours, an emblem that shows the idea in motion, and its rule in one line. */
 const MODE_LOOK: Record<Variant, { from: string; to: string; ring: string; text: string; emblem: ReactNode; tag: string }> = {
@@ -117,51 +113,45 @@ const EXTRA_MODES: { id: Variant; title: string; desc: string }[] = [
 ];
 
 export function ModeHowPill({ onOpen }: { onOpen: () => void }) {
+  const open = (e: { stopPropagation: () => void; preventDefault: () => void }) => (e.stopPropagation(), e.preventDefault(), onOpen());
   return (
-    <button type="button" className="q-mode-how" onClick={onOpen}>
+    <span role="button" tabIndex={0} className="q-mode-how" onClick={open} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && open(e)}>
       <BrandIcon name="guide" /> طريقة اللعب
-    </button>
+    </span>
   );
 }
 
-function ModeCard({ id, title, desc, selected, hot, locked, lockPrice, onClick, onHow }: { id: Variant; title: string; desc: string; selected: boolean; hot: boolean; locked?: boolean; lockPrice?: number; onClick: () => void; onHow: () => void }) {
+function ModeCard({ id, title, desc, selected, hot, onClick, onHow }: { id: Variant; title: string; desc: string; selected: boolean; hot: boolean; onClick: () => void; onHow: () => void }) {
   const look = MODE_LOOK[id];
   return (
-    <div
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
       className={cn(
         'q-spot group relative flex min-h-44 snap-center flex-col overflow-hidden rounded-3xl bg-linear-to-br p-4 text-start transition-all duration-300 max-sm:w-[78vw] max-sm:shrink-0',
         look.from,
         look.to,
-        locked
-          ? 'opacity-90 ring-1 ring-q-gold/50 hover:-translate-y-1'
-          : selected ? cn('ring-2 ring-offset-2 ring-offset-q-bg', look.ring, 'scale-[1.02] shadow-[0_18px_50px_-20px_rgba(0,0,0,0.9)]') : 'opacity-80 ring-1 ring-white/10 hover:-translate-y-1 hover:opacity-100',
+        selected ? cn('ring-2 ring-offset-2 ring-offset-q-bg', look.ring, 'scale-[1.02] shadow-[0_18px_50px_-20px_rgba(0,0,0,0.9)]') : 'opacity-80 ring-1 ring-white/10 hover:-translate-y-1 hover:opacity-100',
       )}
     >
-      {/* Selection is its own button covering the card; «طريقة اللعب» stays a sibling button above it,
-          never nested inside it, so keyboard and screen-reader order is select, then how-to. */}
-      <button type="button" onClick={onClick} aria-pressed={locked ? undefined : selected} aria-label={locked ? `${title} — مقفل، افتحه من المتجر بـ${lockPrice} نقطة` : title} className="absolute inset-0 z-0 cursor-pointer rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q-gold" />
       {/* The mode's own light, brighter when chosen. */}
       <span aria-hidden className={cn('pointer-events-none absolute -top-16 -left-10 size-48 rounded-full bg-white/10 blur-3xl transition-opacity', selected ? 'opacity-100' : 'opacity-40')} />
       {hot && <HotBadge className="top-2.5" />}
-      {id === 'triple' && !locked && <CreativeBadge className={hot ? 'top-13' : 'top-2.5'} />}
-      {locked && (
-        <span className="pointer-events-none absolute top-2.5 start-2.5 z-10 flex items-center gap-1.5 rounded-full bg-q-gold px-3 py-1 text-[12px] font-black text-black shadow-[0_8px_24px_-6px_rgba(247,201,72,0.9)]">
-          <BrandIcon name="lock" size="1.3em" /> افتحه بـ<Price amount={lockPrice ?? TRIPLE_UNLOCK_PRICE} />
-        </span>
-      )}
-      <div className="pointer-events-none relative z-10 flex items-start justify-between gap-2">
+      {id === 'triple' && <CreativeBadge className={hot ? 'top-13' : 'top-2.5'} />}
+      <div className="flex items-start justify-between gap-2">
         <span className={cn('rounded-full bg-black/25 px-2.5 py-0.5 text-[10px] font-black', look.text)}>{look.tag}</span>
         <span className={cn('grid size-6 place-items-center rounded-full border text-xs transition-all', selected ? 'border-transparent bg-white text-black' : 'border-white/30 text-transparent')} aria-hidden>
           <BrandIcon name="check" />
         </span>
       </div>
-      <div className={cn('pointer-events-none relative z-10 my-2 flex justify-center', id === 'triple' && hot && !locked && 'mt-12', locked && 'mt-8 opacity-45 saturate-50')}>{look.emblem}</div>
-      <div className="relative z-10 flex items-center justify-between gap-2">
-        <div className="pointer-events-none q-display text-2xl leading-tight text-white">{title}</div>
-        {selected && !locked && <ModeHowPill onOpen={onHow} />}
+      <div className={cn('my-2 flex justify-center', id === 'triple' && hot && 'mt-12')}>{look.emblem}</div>
+      <div className="flex items-center justify-between gap-2">
+        <div className="q-display text-2xl leading-tight text-white">{title}</div>
+        {selected && <ModeHowPill onOpen={onHow} />}
       </div>
-      <div className="pointer-events-none relative z-10 mt-1 text-[12px] leading-relaxed text-white/80">{locked ? 'طور مقفل — اضغط وافتحه من المتجر بالنقاط اللي تكسبها من اللعب.' : iconize(desc)}</div>
-    </div>
+      <div className="mt-1 text-[12px] leading-relaxed text-white/70">{iconize(desc)}</div>
+    </button>
   );
 }
 
@@ -185,7 +175,7 @@ function SectionTitle({ kicker, title }: { kicker: string; title: string }) {
   );
 }
 
-export function HomeScreen({ initialCode, initialSolo = false, onOpenStore }: { initialCode: string; initialSolo?: boolean; onOpenStore?: () => void }) {
+export function HomeScreen({ initialCode, initialSolo = false }: { initialCode: string; initialSolo?: boolean }) {
   // Back from the lobby («رجوع»): the room step again, with the mode that was chosen.
   const [back] = useState(() => {
     const b = initialCode ? null : peekBackToRoom();
@@ -209,29 +199,10 @@ export function HomeScreen({ initialCode, initialSolo = false, onOpenStore }: { 
     return false;
   });
   const [tab, setTab] = useState<'create' | 'join'>(initialCode ? 'join' : 'create');
-  // Points economy: «اعكس» stays locked until bought; today's games gate creating a room.
-  // While the economy is unknown (loading / unreachable) the game behaves exactly as before.
-  const { data: eco } = useEconomy();
-  const tripleLocked = eco !== undefined && !eco.tripleUnlocked;
-  const triplePrice = eco?.catalog.find((i) => i.id === 'triple-unlock')?.price ?? TRIPLE_UNLOCK_PRICE;
-  const outOfGames = eco !== undefined && eco.gamesToday.totalRemaining <= 0;
-  useEffect(() => {
-    if (tripleLocked && variant === 'triple') setVariant('swap');
-  }, [tripleLocked, variant]);
-  const pickVariant = (v: Variant) => {
-    if (v === 'triple' && tripleLocked) {
-      toast('طور «جاوب أو بادل أو اعكس» مقفل — افتحه من المتجر', { icon: <BrandIcon name="lock" /> });
-      onOpenStore?.();
-      return;
-    }
-    setVariant(v);
-  };
-  // A signed-in player's name is the default in the name fields; they can still change it.
-  const accountName = usePlayerAuth().user?.displayName.slice(0, TEAM_NAME_MAX) ?? '';
-  const [createName, setCreateName] = useState(accountName);
+  const [createName, setCreateName] = useState('');
   const [joinName, setJoinName] = useState('');
   const [joinTeam, setJoinTeam] = useState<TeamIndex | null>(null);
-  const [playerName, setPlayerName] = useState(accountName);
+  const [playerName, setPlayerName] = useState('');
   const [code, setCode] = useState(initialCode);
   const [busy, setBusy] = useState<'create' | 'join' | null>(null);
   const [howOpen, setHowOpen] = useState(false);
@@ -241,7 +212,7 @@ export function HomeScreen({ initialCode, initialSolo = false, onOpenStore }: { 
 
   // The shortcuts center drives this screen.
   useBus('home:variant', (v) => {
-    pickVariant(v);
+    setVariant(v);
     if (EXTRA_MODES.some((m) => m.id === v)) setExtra(true);
   });
   useBus('home:mode', setMode);
@@ -254,12 +225,6 @@ export function HomeScreen({ initialCode, initialSolo = false, onOpenStore }: { 
     if (solo && variant === 'hide') {
       setBusy(null);
       return toast.error('«خبّي أو اكشف» للعب بفريقين فقط — اختر طور ثاني أو العب بفريقين');
-    }
-    if (variant === 'triple' && tripleLocked) {
-      setBusy(null);
-      toast.error(`طور «اعكس» مقفل — افتحه من المتجر بـ${fmt(triplePrice)} نقطة`);
-      onOpenStore?.();
-      return;
     }
     const res = await send(
       'room:create',
@@ -439,30 +404,17 @@ export function HomeScreen({ initialCode, initialSolo = false, onOpenStore }: { 
         </div>
       </section>
 
-      {/* ── Points & today's games ── */}
-      {eco && (
-        <section className="pb-5">
-          <EconomyStrip eco={eco} onOpenStore={onOpenStore} />
-          {!eco.signedIn && <p className="mt-2 text-center text-[12px] font-bold text-q-gold/90">سجّل بـGoogle عشان تنحفظ نقاطك — من «حسابي» تحت</p>}
-          {outOfGames && (
-            <p className="mt-2 text-center text-[12px] leading-relaxed font-bold text-white/60">
-              خلصت ألعابك اليوم وترجع بكرا — تقدر تنشئ غرفة وتنتظر في اللوبي، وبدء مباراة يحتاج لعبة إضافية من المتجر.
-            </p>
-          )}
-        </section>
-      )}
-
       {/* ── Modes ── */}
       <section id="modes" className="scroll-mt-16 pb-4">
         <SectionTitle kicker="اختر الطور" title="كل طور له لعبته" />
         <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pt-1 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0">
           {MODES.map((m) => (
-            <ModeCard key={m.id} {...m} hot={hot === m.id} selected={variant === m.id} locked={m.id === 'triple' && tripleLocked} lockPrice={triplePrice} onClick={() => pickVariant(m.id)} onHow={() => (setHowMode(m.id), setHowOpen(true))} />
+            <ModeCard key={m.id} {...m} hot={hot === m.id} selected={variant === m.id} onClick={() => setVariant(m.id)} onHow={() => (setHowMode(m.id), setHowOpen(true))} />
           ))}
           {extra &&
             EXTRA_MODES.map((m) => (
               <div key={m.id} className="motion-safe:animate-pop-in max-sm:shrink-0 sm:col-span-2 sm:mx-auto sm:w-1/2">
-                <ModeCard {...m} hot={hot === m.id} selected={variant === m.id} onClick={() => pickVariant(m.id)} onHow={() => (setHowMode(m.id), setHowOpen(true))} />
+                <ModeCard {...m} hot={hot === m.id} selected={variant === m.id} onClick={() => setVariant(m.id)} onHow={() => (setHowMode(m.id), setHowOpen(true))} />
               </div>
             ))}
         </div>
@@ -495,7 +447,7 @@ export function HomeScreen({ initialCode, initialSolo = false, onOpenStore }: { 
             <span className="block text-sm font-black">أطوار البث مع شات Kick و Twitch</span>
             <span className="block text-[11px] text-white/60">في صفحة الستريمر: الشات يلعب معك، ومنها «عدّها» و«خبّي أو اكشف»</span>
           </span>
-          <span className="text-white/65" aria-hidden>
+          <span className="text-white/40" aria-hidden>
             ←
           </span>
         </a>
@@ -565,8 +517,8 @@ export function HomeScreen({ initialCode, initialSolo = false, onOpenStore }: { 
           <div className="grid grid-cols-2 gap-2">
             {(
               [
-                ['mobile', '📱', 'جوال', solo ? 'كل لاعب على جواله' : 'كل لاعب على جواله، حتى 10 في الفريق'],
-                ['tv', '📺', 'تلفاز', solo ? 'التلفاز يعرض وكل لاعب على جواله' : 'التلفاز يعرض، وكل لاعب على جواله'],
+                ['mobile', '📱', 'جوال', solo ? 'كل لاعب على جواله' : 'جهازين — كل فريق على جهازه'],
+                ['tv', '📺', 'تلفاز', solo ? 'التلفاز يعرض وكل لاعب على جواله' : '3 أجهزة — التلفاز يعرض والفريقين على جوالاتهم'],
               ] as const
             ).map(([id, icon, title, desc]) => (
               <button
@@ -595,7 +547,7 @@ export function HomeScreen({ initialCode, initialSolo = false, onOpenStore }: { 
               <span className="text-lg">{MODE_ICON[variant]}</span>
               <span className="text-white/60">الطور:</span>
               <b className={MODE_LOOK[variant].text}>{chosen.title}</b>
-              <button type="button" className="ms-auto text-white/70 underline-offset-4 hover:text-q-gold hover:underline" onClick={goPlay}>
+              <button type="button" className="ms-auto text-white/50 underline-offset-4 hover:text-q-gold hover:underline" onClick={goPlay}>
                 تغيير
               </button>
             </div>
@@ -664,7 +616,7 @@ export function HomeScreen({ initialCode, initialSolo = false, onOpenStore }: { 
             [
               ['1', '🎮', 'أنشئ غرفة', 'اختر الطور وطريقة اللعب، وشارك الكود أو رمز QR مع الفريق الثاني.'],
               ['2', '🤫', 'اختار سراً', 'في كل سؤال كل فريق يقرر بدون ما يشوف الثاني: يجاوب بنفسه أو يبادل أو يقلب.'],
-              ['3', '🏆', 'اجمع النقاط', 'جاوب صح ثلاث مرات ورا بعض باختيار «جاوب» ونقاط الثالثة تصير دبل إذا بقيت لكم، والأعلى نقاط في النهاية يفوز.'],
+              ['3', '🏆', 'اجمع النقاط', 'جاوب صح ثلاث مرات ورا بعض وتاخذ دبل، والأعلى نقاط في النهاية يفوز.'],
             ] as const
           ).map(([n, icon, title, text]) => (
             <li key={n} className="q-card relative overflow-hidden">
@@ -684,7 +636,7 @@ export function HomeScreen({ initialCode, initialSolo = false, onOpenStore }: { 
         </div>
       </section>
 
-      <nav className="mt-6 flex justify-center gap-4 pb-16 text-xs text-white/65" aria-label="روابط">
+      <nav className="mt-6 flex justify-center gap-4 pb-16 text-xs text-white/40" aria-label="روابط">
         <a href={serverUrl('/privacy')} target="_blank" rel="noopener noreferrer" className="hover:text-q-gold">
           سياسة الخصوصية
         </a>
@@ -701,7 +653,19 @@ export function HomeScreen({ initialCode, initialSolo = false, onOpenStore }: { 
   );
 }
 
-export { Logo } from '../Logo';
+export function Logo() {
+  return (
+    <svg width="46" height="46" viewBox="0 0 60 60" aria-hidden>
+      <circle cx="26" cy="34" r="20" fill="#111" stroke="#333" strokeWidth="2" />
+      <circle cx="19" cy="26" r="4" fill="rgba(255,255,255,0.1)" />
+      <rect x="23" y="13" width="6" height="6" rx="2" fill="#222" stroke="#444" strokeWidth="1.5" />
+      <path d="M38 18 Q43 12 48 8" stroke="#888" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+      <circle cx="48" cy="8" r="4" fill="#ff6b35" />
+      <circle cx="51" cy="5" r="3" fill="#f7c948" />
+      <circle cx="49" cy="3" r="2" fill="#fff" />
+    </svg>
+  );
+}
 
 export type Tone = 'good' | 'bad' | 'gold' | 'dim';
 const TONE: Record<Tone, string> = { good: 'bg-q-green/20 text-q-green', bad: 'bg-q-red/20 text-q-red', gold: 'bg-q-gold/20 text-q-gold', dim: 'bg-white/10 text-white/60' };
@@ -713,9 +677,9 @@ export function Scenarios({ rows }: { rows: [choice: string, what: string, resul
       {rows.map(([choice, what, result], i) => (
         <div key={i} className="flex flex-wrap items-center gap-1.5 rounded-lg bg-black/25 px-2 py-1.5 text-xs leading-normal">
           <span className="rounded-md bg-white/10 px-2 py-0.5 font-black">{iconize(choice)}</span>
-          <span className="text-white/65">+</span>
+          <span className="text-white/40">+</span>
           <span className="rounded-md border border-white/15 px-2 py-0.5">{what}</span>
-          <span className="text-white/65">←</span>
+          <span className="text-white/40">←</span>
           {result.map(([who, pts, tone]) => (
             <span key={who} className={cn('rounded-md px-2 py-0.5 font-black', TONE[tone])}>
               {who} <bdi dir="ltr">{pts}</bdi>
@@ -740,7 +704,7 @@ function HowSection({ tone, title, children }: { tone: string; title: string; ch
 const MODE_HOW: Record<Variant, ReactNode> = {
   swap: (
     <>
-        <p className="text-center text-xs text-white/70">الأمثلة تحت على سؤال قيمته <b className="text-q-gold">200</b> نقطة</p>
+        <p className="text-center text-xs text-white/50">الأمثلة تحت على سؤال قيمته <b className="text-q-gold">200</b> نقطة</p>
         <HowSection tone="border-q-cyan/30 bg-q-cyan/10 [&>div:first-child]:text-q-cyan" title="🔄 جاوب أو بادل">
           <div><BrandIcon name="answer" /> <b>جاوب:</b> تجاوب بنفسك. إذا جوابك صح تاخذ نقاط السؤال، وإذا جوابك غلط ما تاخذ شي.</div>
           <div><BrandIcon name="swap" /> <b>بادل:</b> تاخذ جواب الفريق الخصم بدال جوابك. إذا جواب الخصم صح تاخذ دبل النقاط والخصم ما ياخذ شي، وإذا جواب الخصم غلط تنقص من نقاطك.</div>
@@ -755,15 +719,15 @@ const MODE_HOW: Record<Variant, ReactNode> = {
           />
         </HowSection>
         <HowSection tone="border-q-orange/35 bg-q-orange/10 [&>div:first-child]:text-q-orange" title="🔥 سلسلة الإجابات (دبل)">
-          <div>• إذا جاوب فريقك صح 3 مرات ورا بعض باختيار «جاوب»، نقاط السؤال الثالث تصير دبل إذا بقيت لكم. وإذا انزرف جوابكم أو انعكس أو انقلب، ما فيه دبل وترجع السلسلة من الصفر.</div>
-          <div>• كل جواب صح باختيار «جاوب» يضيف <BrandIcon name="streak" /> تحت نقاط فريقك، ولما تصير <BrandIcon name="streak" /><BrandIcon name="streak" /> فالجواب الصح الجاي باختيار «جاوب» دبل إذا بقيت نقاطه لكم.</div>
-          <div>• إذا جاوبتوا غلط أو ما جاوبتوا في الوقت ترجع السلسلة من الصفر. واختياركم «بادل» أو «اقلب» أو «اعكس» ما يزيدها ولا يصفّرها.</div>
+          <div>• إذا جاوب فريقك صح 3 مرات ورا بعض، تاخذون دبل نقاط السؤال الثالث.</div>
+          <div>• كل جواب صح يضيف <BrandIcon name="streak" /> تحت نقاط فريقك، ولما تصير <BrandIcon name="streak" /><BrandIcon name="streak" /> فالجواب الصح الجاي دبل.</div>
+          <div>• إذا جاوبتوا غلط ترجع السلسلة من الصفر. واختيار «بادل» أو «اقلب» أو «اعكس» ما يأثر عليها.</div>
         </HowSection>
       </>
   ),
   flip: (
     <>
-        <p className="text-center text-xs text-white/70">الأمثلة تحت على سؤال قيمته <b className="text-q-gold">200</b> نقطة</p>
+        <p className="text-center text-xs text-white/50">الأمثلة تحت على سؤال قيمته <b className="text-q-gold">200</b> نقطة</p>
         <HowSection tone="border-q-purple/30 bg-q-purple/10 [&>div:first-child]:text-q-purple" title="🔀 جاوب أو اقلب">
           <div><BrandIcon name="answer" /> <b>جاوب:</b> تجاوب بنفسك. إذا جوابك صح تاخذ نقاط السؤال، وإذا جوابك غلط ما تاخذ شي.</div>
           <div><BrandIcon name="flip" /> <b>اقلب على الخصم:</b> أنت ما تجاوب، ونتيجة الخصم تنقلب عليه. إذا جواب الخصم صح تنقص نقاطه، وإذا جواب الخصم غلط تزيد نقاطه.</div>
@@ -777,15 +741,15 @@ const MODE_HOW: Record<Variant, ReactNode> = {
           />
         </HowSection>
         <HowSection tone="border-q-orange/35 bg-q-orange/10 [&>div:first-child]:text-q-orange" title="🔥 سلسلة الإجابات (دبل)">
-          <div>• إذا جاوب فريقك صح 3 مرات ورا بعض باختيار «جاوب»، نقاط السؤال الثالث تصير دبل إذا بقيت لكم. وإذا انزرف جوابكم أو انعكس أو انقلب، ما فيه دبل وترجع السلسلة من الصفر.</div>
-          <div>• كل جواب صح باختيار «جاوب» يضيف <BrandIcon name="streak" /> تحت نقاط فريقك، ولما تصير <BrandIcon name="streak" /><BrandIcon name="streak" /> فالجواب الصح الجاي باختيار «جاوب» دبل إذا بقيت نقاطه لكم.</div>
-          <div>• إذا جاوبتوا غلط أو ما جاوبتوا في الوقت ترجع السلسلة من الصفر. واختياركم «بادل» أو «اقلب» أو «اعكس» ما يزيدها ولا يصفّرها.</div>
+          <div>• إذا جاوب فريقك صح 3 مرات ورا بعض، تاخذون دبل نقاط السؤال الثالث.</div>
+          <div>• كل جواب صح يضيف <BrandIcon name="streak" /> تحت نقاط فريقك، ولما تصير <BrandIcon name="streak" /><BrandIcon name="streak" /> فالجواب الصح الجاي دبل.</div>
+          <div>• إذا جاوبتوا غلط ترجع السلسلة من الصفر. واختيار «بادل» أو «اقلب» أو «اعكس» ما يأثر عليها.</div>
         </HowSection>
       </>
   ),
   triple: (
     <>
-        <p className="text-center text-xs text-white/70">الأمثلة تحت على سؤال قيمته <b className="text-q-gold">200</b> نقطة</p>
+        <p className="text-center text-xs text-white/50">الأمثلة تحت على سؤال قيمته <b className="text-q-gold">200</b> نقطة</p>
         <HowSection tone="border-q-gold/25 bg-q-gold/8 [&>div:first-child]:text-q-gold" title="↩️ جاوب أو بادل أو اعكس">
           <div><BrandIcon name="answer" /> <b>جاوب:</b> تجاوب بنفسك. إذا جوابك صح تاخذ نقاط السؤال، وإذا جوابك غلط ما تاخذ شي.</div>
           <div><BrandIcon name="swap" /> <b>بادل:</b> تاخذ جواب الفريق الخصم بدال جوابك. إذا جواب الخصم صح تاخذ دبل النقاط والخصم ما ياخذ شي، وإذا جواب الخصم غلط تنقص من نقاطك.</div>
@@ -801,9 +765,9 @@ const MODE_HOW: Record<Variant, ReactNode> = {
           />
         </HowSection>
         <HowSection tone="border-q-orange/35 bg-q-orange/10 [&>div:first-child]:text-q-orange" title="🔥 سلسلة الإجابات (دبل)">
-          <div>• إذا جاوب فريقك صح 3 مرات ورا بعض باختيار «جاوب»، نقاط السؤال الثالث تصير دبل إذا بقيت لكم. وإذا انزرف جوابكم أو انعكس أو انقلب، ما فيه دبل وترجع السلسلة من الصفر.</div>
-          <div>• كل جواب صح باختيار «جاوب» يضيف <BrandIcon name="streak" /> تحت نقاط فريقك، ولما تصير <BrandIcon name="streak" /><BrandIcon name="streak" /> فالجواب الصح الجاي باختيار «جاوب» دبل إذا بقيت نقاطه لكم.</div>
-          <div>• إذا جاوبتوا غلط أو ما جاوبتوا في الوقت ترجع السلسلة من الصفر. واختياركم «بادل» أو «اقلب» أو «اعكس» ما يزيدها ولا يصفّرها.</div>
+          <div>• إذا جاوب فريقك صح 3 مرات ورا بعض، تاخذون دبل نقاط السؤال الثالث.</div>
+          <div>• كل جواب صح يضيف <BrandIcon name="streak" /> تحت نقاط فريقك، ولما تصير <BrandIcon name="streak" /><BrandIcon name="streak" /> فالجواب الصح الجاي دبل.</div>
+          <div>• إذا جاوبتوا غلط ترجع السلسلة من الصفر. واختيار «بادل» أو «اقلب» أو «اعكس» ما يأثر عليها.</div>
         </HowSection>
       </>
   ),
@@ -851,25 +815,25 @@ function HowToPlay({ open, onClose, variant }: { open: boolean; onClose: () => v
               <div>• أول شي تختارون الطور، وكل طور له طريقة لعب ونقاط خاصة فيه.</div>
               <div>• بعدها تختارون الفئات، والفريقين يتبادلون الدور.</div>
             </HowSection>
-        <HowSection tone="border-q-purple/30 bg-q-purple/10 [&>div:first-child]:text-q-purple" title="📱 وضع الجوال">
-          <div>• لاعب ينشئ غرفة من جواله، والباقي ينضمون بالكود ويختارون فريقهم، وكل لاعب على جواله</div>
+        <HowSection tone="border-q-purple/30 bg-q-purple/10 [&>div:first-child]:text-q-purple" title="📱 وضع الجوال (جهازين)">
+          <div>• جهاز ينشئ غرفة والباقي ينضمون بالكود ويختارون فريقهم</div>
           <div>• أول من يدخل الفريق هو الرئيس، والبقية أعضاء (حتى 10 لكل فريق)</div>
-          <div>• الأعضاء يصوّتون على خانة السؤال والقرار والجواب، والرئيس هو اللي يقفل الاختيار ويقدر يخالف التصويت؛ وإذا خلص الوقت ينحسب أعلى تصويت</div>
-          <div>• رئيس الفريق اللي دوره يختار خانة من اللوحة، وأعضاء فريقه يصوّتون عليها</div>
-          <div>• كل فريق يختار قراره سراً حسب الطور، وبعدها اللي اختار «جاوب» يجاوب على السؤال</div>
+          <div>• الأعضاء يصوّتون على كل خطوة، والرئيس يقرر على حسب التصويت</div>
+          <div>• الفريق الذي دوره يختار من اللوحة</div>
+          <div>• كلاهم يختار سراً جاوب أو بادل ثم يجاوبون</div>
         </HowSection>
-        <HowSection tone="border-q-cyan/30 bg-q-cyan/10 [&>div:first-child]:text-q-cyan" title="📺 وضع التلفاز">
-          <div>• التلفاز: ينشئ الغرفة ويعرض اللعبة، ويبدأ وينتقل بين الجولات، ويقدر يختار خانة السؤال مع رئيس الفريق اللي دوره</div>
-          <div>• الفريق 1 و2: كل لاعب ينضم بالكود من جواله، والرئيس يقرر ويجاوب والأعضاء يصوّتون</div>
+        <HowSection tone="border-q-cyan/30 bg-q-cyan/10 [&>div:first-child]:text-q-cyan" title="📺 وضع التلفاز (3 أجهزة)">
+          <div>• التلفاز: ينشئ الغرفة ويختار الأسئلة ويعرض النتائج</div>
+          <div>• الفريق 1 و2: ينضمون بالكود ويجاوبون على جوالاتهم</div>
         </HowSection>
         <HowSection tone="border-q-cyan/30 bg-q-cyan/10 [&>div:first-child]:text-q-cyan" title="🙋 اللعب الفردي">
           <div>• في اللعب الفردي ما فيه فرق، وكل لاعب يلعب لحاله ونقاطه له بروحه. تقدرون تكونون من لاعبين إلى 12 لاعب.</div>
-          <div>• واحد ينشئ الغرفة ويختار «فردي»، والباقي يدخلون بالكود بدون ما يختارون فريق، والاسم اختياري وله اسم افتراضي.</div>
+          <div>• واحد ينشئ الغرفة ويختار «فردي»، والباقي يدخلون بالكود ويكتبون أسماءهم بس، بدون ما يختارون فريق.</div>
           <div>• اللاعبين يتناوبون على اختيار السؤال من اللوحة، وكل سؤال الكل يختار قراره سرًا في نفس الوقت.</div>
           <div>• إذا اخترت «بادل» أو «اقلب» أو «اعكس» تطلع لك قائمة اللاعبين تحت الخيار، وتختار منها اللاعب اللي تبي تلعب على جوابه{isNative() ? '.' : '، مثل ما الستريمر يختار واحد من المشاركين في البث.'}</div>
           <div>• إذا بادلت جواب لاعب وطلع جوابه صح تاخذ دبل النقاط، وهو ياخذ صفر لأن جوابه انزرف. وإذا طلع جوابه غلط تنقص من نقاطك.</div>
           <div>• إذا اللاعب اللي اخترته ما جاوب بنفسه، لأنه هو بعد اختار بادل أو اقلب أو اعكس، فما تاخذ شي. وإذا اثنين اختاروا بعض فالاثنين ياخذون صفر.</div>
-          <div>• كل الأطوار موجودة في اللعب الفردي ما عدا «خبّي أو اكشف» لأنه يحتاج فريقين. وفي «عدّها» كل لاعب يكتب أجوبته لحاله، وأكثر ثلاثة لاعبين لقوا جوابًا صح ياخذون 5 و3 و2 نقاط زيادة، والتعادل ينكسر بمن وصل لعدده أول.</div>
+          <div>• كل الأطوار موجودة في اللعب الفردي ما عدا «خبّي أو اكشف» لأنه يحتاج فريقين. وفي «عدّها» كل لاعب يكتب أجوبته لحاله، وأكثر ثلاثة لاعبين ياخذون 5 و3 و2 نقاط زيادة.</div>
         </HowSection>
             <p className="rounded-xl border border-white/10 bg-white/5 p-2.5 text-center text-xs text-white/70"><BrandIcon name="hint" /> قواعد كل طور ونقاطه: اختر الطور واضغط «<BrandIcon name="guide" /> طريقة اللعب» اللي يطلع في بطاقته.</p>
           </>

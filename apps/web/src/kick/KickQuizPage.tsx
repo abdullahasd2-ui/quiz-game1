@@ -97,7 +97,7 @@ const PHASE_NAME: Record<StreamState['phase'], string> = {
 function ControlDock({ phase, counter, joined, answered, left, go }: { phase: string; counter: string; joined: number; answered: number | null; left: number | null; go: string | null }) {
   const stat = 'flex items-center gap-1 rounded-lg bg-black/25 px-2 py-1 text-xs font-bold whitespace-nowrap';
   return (
-    <div className="q-glass sticky top-[calc(var(--sat)+0.5rem)] z-30 flex flex-wrap items-center gap-2 px-3 py-2 lg:col-span-2" role="region" aria-label="لوحة التحكم">
+    <div className="q-glass sticky top-2 z-30 flex flex-wrap items-center gap-2 px-3 py-2 lg:col-span-2" role="region" aria-label="لوحة التحكم">
       <span className="flex items-center gap-1.5 text-sm font-black">
         <span className="size-2 rounded-full bg-q-green motion-safe:animate-pulse" aria-hidden />
         {phase}
@@ -612,7 +612,7 @@ export function KickQuizPage() {
 
   if (!state) {
     return (
-      <div className="min-h-dvh bg-q-bg pr-[calc(var(--sar)+1rem)] pl-[calc(var(--sal)+1rem)] pt-[calc(var(--sat)+2rem)] pb-[calc(var(--sab)+2rem)] font-sans text-white relative isolate" dir="rtl">
+      <div className="min-h-dvh bg-q-bg px-4 py-8 font-sans text-white relative isolate" dir="rtl">
         <div className="q-aurora" aria-hidden />
         <Background3D />
         {quick}
@@ -687,7 +687,7 @@ export function KickQuizPage() {
   const answered = r ? Object.keys(r.picks).length : 0;
 
   return (
-    <div className="min-h-dvh bg-q-bg pt-[calc(var(--sat)+0.75rem)] pr-[calc(var(--sar)+0.75rem)] pl-[calc(var(--sal)+0.75rem)] pb-[calc(var(--sab)+7rem)] font-sans text-white relative isolate" dir="rtl">
+    <div className="min-h-dvh bg-q-bg p-3 pb-28 font-sans text-white relative isolate" dir="rtl">
       <div className="q-aurora" aria-hidden />
       <Background3D />
       {quick}
@@ -777,28 +777,30 @@ export function KickQuizPage() {
                   {(pack ? (['swap', 'flip', 'triple'] as const) : (['swap', 'flip', 'triple', 'hide', 'list'] as const)).map((v) => {
                     const l = streamLabels(v);
                     return (
-                      <div
+                      <button
                         key={v}
+                        type="button"
+                        onClick={() => setVariant(v)}
+                        aria-pressed={variant === v}
                         className={cn(
                           'q-spot relative overflow-hidden rounded-2xl bg-linear-to-br p-3 text-center transition-all',
                           STREAM_MODE_BG[v],
                           variant === v ? 'scale-[1.02] ring-2 ring-q-gold ring-offset-2 ring-offset-q-bg' : 'opacity-75 ring-1 ring-white/10 hover:-translate-y-0.5 hover:opacity-100',
                         )}
                       >
-                        <button type="button" onClick={() => setVariant(v)} aria-pressed={variant === v} aria-label={l.title} className="absolute inset-0 z-0 cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q-gold" />
                         {hotStream === v && <HotBadge className="top-1.5" />}
                         {v === 'triple' && <CreativeBadge className={hotStream === v ? 'top-11' : 'top-1.5'} />}
-                        <div className={cn('pointer-events-none relative z-10 text-3xl', (hotStream === v || v === 'triple') && 'mt-8', hotStream === v && v === 'triple' && 'mt-18', variant === v && 'motion-safe:animate-float-y')}>{iconize(l.icon, '1.2em')}</div>
-                        <div className="pointer-events-none relative z-10 q-display text-xl text-white">{l.title}</div>
+                        <div className={cn('text-3xl', (hotStream === v || v === 'triple') && 'mt-8', hotStream === v && v === 'triple' && 'mt-18', variant === v && 'motion-safe:animate-float-y')}>{iconize(l.icon, '1.2em')}</div>
+                        <div className="q-display text-xl text-white">{l.title}</div>
                         {variant === v && (
-                          <div className="relative z-10 my-1.5 flex justify-center">
+                          <div className="my-1.5 flex justify-center">
                             <ModeHowPill onOpen={() => setModeHow(true)} />
                           </div>
                         )}
-                        <div className="pointer-events-none relative z-10 mt-0.5 text-[11px] leading-relaxed text-white/75">
+                        <div className="mt-0.5 text-[11px] text-white/60">
                           {v === 'swap' ? 'تبادل مع الستريمر: إذا جواب الستريمر صح تاخذ دبل النقاط، وإذا جواب الستريمر غلط تنقص نقاطك' : v === 'flip' ? 'تقلب على الستريمر: إذا جواب الستريمر صح تنقص نقاطه، وإذا جواب الستريمر غلط تزيد نقاطه' : v === 'triple' ? 'بادل: إذا جواب الستريمر صح تاخذ دبل، وإذا جواب الستريمر غلط تنقص نقاطك · اعكس: إذا جواب الستريمر صح تنقص نقاطك، وإذا جواب الستريمر غلط تزيد نقاطك' : v === 'list' ? 'سؤال واحد والشات يكتب أكثر عدد أجوبة: كل جواب صح نقطة، والأول +5 والثاني +3 والثالث +2' : 'تخبّي المفتاح في صندوق والشات يخمّن رقم الصندوق من 1 إلى 10'}
                         </div>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>

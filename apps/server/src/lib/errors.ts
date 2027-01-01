@@ -21,8 +21,7 @@ export function errorHandler(err: FastifyError | Error, req: FastifyRequest, rep
   if (err instanceof HttpError) return reply.status(err.statusCode).send({ error: err.message });
   const code = pgCode(err);
   if (code === '23505') return reply.status(409).send({ error: 'Already exists' });
-  // 23503 = FK violation; 23001 = restrict violation (ON DELETE RESTRICT).
-  if (code === '23503' || code === '23001') return reply.status(409).send({ error: 'Still referenced by other records' });
+  if (code === '23503') return reply.status(409).send({ error: 'Still referenced by other records' });
   const status = (err as FastifyError).statusCode;
   if (status && status < 500) return reply.status(status).send({ error: err.message });
   req.log.error(err);

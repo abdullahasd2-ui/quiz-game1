@@ -88,8 +88,6 @@ export type UsageStats = {
   topCategories: { categoryId: number; name: string; games: number }[];
   /** «اكتشف طريقة اللعب»: opened, finished, and «ابدأ اللعب الآن» tapped at its end, in the chosen days. */
   tour: { open: number; finish: number; play: number };
-  /** Player accounts (Google sign-in): total, and created in the chosen days. Guest play has no account. */
-  players: { total: number; newInPeriod: number };
 };
 
 /** A real question from the bank for the interactive tour (the tour shows the right answer after the pick). */

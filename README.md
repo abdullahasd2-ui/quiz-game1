@@ -80,26 +80,20 @@ npm run assets       # إعادة توليد الأيقونات وشاشة ال�
 
 ## اللعب المباشر
 
-السيرفر هو الحكم: يسحب سؤالًا عشوائيًا مفعّلًا لكل خانة من القاعدة، يخلط الخيارات، يدير المؤقتات (وقت القرار 30 أو 45 أو 60 ثانية يختاره المضيف، ووقت الإجابة 30 ثانية)، ويحسب النقاط. الجهاز يرسل اختياره فقط ويستقبل حالة الغرفة الخاصة به، فلا يعرف قرار الخصم ولا الإجابة الصحيحة قبل النتيجة.
+السيرفر هو الحكم: يسحب سؤالًا عشوائيًا مفعّلًا لكل خانة من القاعدة، يخلط الخيارات، يدير المؤقتات (60 ثانية للقرار و60 للإجابة)، ويحسب النقاط. الجهاز يرسل اختياره فقط ويستقبل حالة الغرفة الخاصة به، فلا يعرف قرار الخصم ولا الإجابة الصحيحة قبل النتيجة.
 
 - كل متصفح له معرّف ثابت يحجز مقعده، فالتحديث أو انقطاع النت يرجّعه لنفس الفريق تلقائيًا.
 - الفئة تظهر للاختيار فقط إذا فيها سؤال مفعّل لكل النقاط (100–500).
 - أسئلة نوع «صورة» تظهر مغبّشة حتى النتيجة، و«اكتشف الصورة/الزوم» تعرض صورة الكشف مع النتيجة.
-- الغرف في ذاكرة السيرفر: شغّل نسخة واحدة من السيرفر. فحص دوري يحذف الغرفة بعد أكثر من 30 دقيقة خمول إذا ما فيها جهاز متصل أو اللعبة منتهية؛ الغرفة اللي فيها متصل ما تنحذف بهذا الفحص.
+- الغرف في ذاكرة السيرفر: شغّل نسخة واحدة من السيرفر، والغرف تنحذف بعد 30 دقيقة بدون نشاط.
 
-الأحداث (Socket.IO): `room:create` · `room:solo` · `room:join` · `room:leave` · `room:kick` · `game:start` · `game:pick` · `game:action` · `game:answer` · `game:vote` · `game:hide` · `game:guess` · `game:hint` · `game:next` ← والسيرفر يرسل `room:state` و`room:closed`. أحداث البث وتحدي القنوات منفصلة (`kick:watch` و`kick:message` و`kick:status` و`duel:watch` و`duel:publish` و`duel:view`). الأنواع في `packages/shared/src/game.ts`.
+الأحداث (Socket.IO): `room:create` · `room:join` · `room:leave` · `game:start` · `game:pick` · `game:action` · `game:answer` · `game:next` ← والسيرفر يرسل `room:state` و`room:closed`. الأنواع في `packages/shared/src/game.ts`.
 
 ## الـ API
 
 | المسار | الوصف |
 |---|---|
-| `GET /api/health` | فحص صحة السيرفر |
 | `GET /api/categories` | الفئات المفعّلة، مع `playable` إذا كان فيها سؤال لكل مستوى نقاط |
-| `GET /api/popular` | الأطوار والفئات الأكثر لعبًا |
-| `GET /api/tour/question` · `POST /api/tour/event` | سؤال التجربة التعليمية وأحداثها |
-| `GET /api/kick/status` · `login` · `callback` · `POST /api/kick/webhook` | ربط حساب Kick الرسمي واستقبال رسائل الشات |
-| `GET /api/kick/chatroom/:channel` · `GET /api/kick/pusher` | غرفة شات قناة Kick ومفتاح بث الشات الحالي |
-| `GET /api/kick/question` · `GET /api/kick/lists/categories` · `levels` · `POST /api/kick/lists/next` · `letters` | أسئلة البث وفئات «عدّها» |
 | `POST /api/app/update` · `GET /api/app/bundles/:version.zip` | تحديث تطبيق الجوال عن بعد (OTA) |
 | `POST /api/admin/login` · `logout` · `GET me` | جلسة المشرف (cookie) |
 | `GET/POST /api/admin/categories` · `PATCH/DELETE /:id` | إدارة الفئات |

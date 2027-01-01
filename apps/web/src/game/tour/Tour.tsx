@@ -204,13 +204,13 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
       <div className="tour-vignette pointer-events-none absolute inset-0 -z-[1]" />
       {/* Top: practice label, progress through the seven stages, close. */}
       {stage !== 'intro' && (
-        <div className="relative z-10 mx-auto flex w-full max-w-3xl items-center gap-3 pr-[calc(var(--sar)+1rem)] pl-[calc(var(--sal)+1rem)] pt-[calc(var(--sat)+0.75rem)]">
+        <div className="relative z-10 mx-auto flex w-full max-w-3xl items-center gap-3 px-4 pt-[max(0.75rem,var(--sat))]">
           <span className="tour-badge shrink-0"><BrandIcon name="guide" /> تجربة تعليمية</span>
           <div className="flex flex-1 gap-1.5" aria-label={`المرحلة ${idx + 1} من ${LABELS.length}`}>
             {LABELS.map((l, i) => (
               <div key={l} className="flex-1">
                 <div className={cn('tour-step', i < idx && 'done', i === idx && 'now')} />
-                <div className={cn('mt-1 hidden text-center text-[10px] font-bold sm:block', i === idx ? 'text-q-gold' : 'text-white/65')}>{l}</div>
+                <div className={cn('mt-1 hidden text-center text-[10px] font-bold sm:block', i === idx ? 'text-q-gold' : 'text-white/40')}>{l}</div>
               </div>
             ))}
           </div>
@@ -220,7 +220,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
         </div>
       )}
 
-      <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col overflow-y-auto pr-[calc(var(--sar)+1rem)] pl-[calc(var(--sal)+1rem)] pb-[calc(var(--sab)+1rem)]">
+      <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col overflow-y-auto px-4 pb-[max(1rem,var(--sab))]">
         {stage === 'intro' && <Intro key={runId} onSkip={() => go('start')} />}
 
         {stage === 'start' && (
@@ -338,12 +338,12 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
                   <button type="button" onClick={() => decide('answer')} disabled={!!choice} className={cn('tour-choice green', choice === 'answer' && 'chosen', pr('choice-answer'))}>
                     <span className="text-3xl"><BrandIcon name="answer" /></span>
                     <b className="text-xl">جاوب</b>
-                    <span className="text-[11px] leading-snug font-bold text-white/90">جوابكم صح = +{q.points} · غلط = 0</span>
+                    <span className="text-[11px] font-bold text-white/80">جوابكم صح = +{q.points}</span>
                   </button>
                   <button type="button" onClick={() => decide('swap')} disabled={!!choice} className={cn('tour-choice red', choice === 'swap' && 'chosen', pr('choice-swap'))}>
                     <span className="text-3xl"><BrandIcon name="swap" /></span>
                     <b className="text-xl">بادل</b>
-                    <span className="text-[11px] leading-snug font-bold text-white/90">جواب الخصم صح = دبل +{q.points * 2} لكم · غلط = −{q.points} عليكم</span>
+                    <span className="text-[11px] font-bold text-white/80">جواب الخصم صح = دبل +{q.points * 2}</span>
                   </button>
                 </div>
                 <div className="mt-3 flex items-center justify-center gap-2 text-sm text-white/70">
@@ -401,7 +401,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
         )}
 
         {stage === 'points' && q && outcome && (
-          <Scene key="points" title="كيف تنحسب النقاط" sub={`سؤال بـ ${q.points} نقطة، وهذي حالات قراركم في التجربة. الحالة اللي صارت لكم مضاءة.`}>
+          <Scene key="points" title="كيف تنحسب النقاط" sub={`سؤال بـ ${q.points} نقطة، وهذي كل الحالات. الحالة اللي صارت لكم مضاءة.`}>
             <div className="grid grid-cols-2 gap-3">
               <Score t={US} tone="blue" to={outcome.us} />
               <Score t={THEM} tone="red" to={outcome.them} />
@@ -423,7 +423,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
               ))}
             </div>
             <div className="mt-3 rounded-2xl border border-q-orange/30 bg-q-orange/10 p-3 text-center text-[13px] font-bold text-white/85">
-              <BrandIcon name="streak" /> ثلاث أجوبة صح ورا بعض باختيار «جاوب»؟ نقاط الثالث تصير دبل إذا بقيت لكم. وإذا الفريقين بادلوا، ما أحد ياخذ نقاط.
+              <BrandIcon name="streak" /> ثلاث أجوبة صح ورا بعض؟ الثالث يصير دبل. وإذا الفريقين بادلوا، ما أحد ياخذ نقاط.
             </div>
             <Next id="next-points" className={pr('next-points')} onClick={finish}>
               نتيجة الجولة
@@ -441,7 +441,7 @@ function TourBody({ auto, onClose, onPlay }: { auto: boolean; onClose: () => voi
                 <span className="text-q-blue">
                   {iconize(US.icon)} <bdi dir="ltr">{outcome.us}</bdi>
                 </span>
-                <span className="text-white/65">—</span>
+                <span className="text-white/40">—</span>
                 <span className="text-q-red">
                   <bdi dir="ltr">{outcome.them}</bdi> {iconize(THEM.icon)}
                 </span>

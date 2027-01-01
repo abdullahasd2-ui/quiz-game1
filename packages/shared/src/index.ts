@@ -11,4 +11,3 @@ export * from './listquiz';
 export * from './packs';
 export * from './solo';
 export * from './duel';
-export * from './economy';

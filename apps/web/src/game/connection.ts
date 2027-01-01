@@ -25,7 +25,7 @@ function write(key: string, value: string | null) {
 }
 
 /** Stable per-browser identity: the server binds a team seat to it, so a refresh keeps your seat. */
-export function deviceId() {
+function deviceId() {
   let id = read('quiz:device');
   if (!id) {
     id = crypto.randomUUID().replaceAll('-', '');
