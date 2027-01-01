@@ -16,8 +16,6 @@ services:
       PUBLIC_ORIGIN: https://jawabbadel.com
       KICK_CLIENT_ID: ${KICK_CLIENT_ID:-}
       KICK_CLIENT_SECRET: ${KICK_CLIENT_SECRET:-}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     ports:
       # Loopback only: the host's Nginx is the public entry point.
       - "127.0.0.1:${APP_PORT:-3100}:3000"
