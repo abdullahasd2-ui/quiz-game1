@@ -20,7 +20,7 @@ createRoot(document.getElementById('root')!).render(
     <DirectionProvider dir="rtl">
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />
-        <Toaster position="bottom-center" richColors offset={{ bottom: "calc(var(--sab) + 6.5rem)" }} mobileOffset={{ bottom: "calc(var(--sab) + 6.5rem)", left: "calc(var(--sal) + 1rem)", right: "calc(var(--sar) + 1rem)" }} />
+        <Toaster position="bottom-center" richColors />
       </QueryClientProvider>
     </DirectionProvider>
   </StrictMode>,

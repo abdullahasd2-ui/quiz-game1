@@ -13,9 +13,8 @@ import { send } from '../connection';
 import { Confetti } from '../fx/Confetti';
 import { play } from '../fx/sound';
 import { BrandIcon, type BrandIconName, iconize } from '@/brand/BrandIcon';
-import { actionInfo, actionLabel, Countdown, decisionOutcome, QuestionImage, Steps, WaitDots } from '../ui';
+import { actionInfo, actionLabel, Countdown, QuestionImage, Steps, WaitDots } from '../ui';
 import { CategoryPicker, ListPicker } from './LobbyScreen';
-import { CosmeticName, cosmeticsOf } from '../economy/cosmetics';
 
 const nameOf = (v: SoloView, id: string | null) => v.players.find((p) => p.id === id)?.name ?? '—';
 const names = (v: SoloView, ids: string[]) => ids.map((id) => nameOf(v, id)).join(' و');
@@ -44,7 +43,7 @@ function Scores({ view, marks = false }: { view: SoloView; marks?: boolean }) {
           <div className="flex items-center justify-center gap-1 truncate text-[11px] font-bold text-white/70">
             {i === 0 && p.score > 0 && <span aria-hidden><BrandIcon name="crown" /></span>}
             {!p.connected && <span title="غير متصل"><BrandIcon name="none" /></span>}
-            <CosmeticName name={p.name} cosmetics={cosmeticsOf(p)} />
+            <span className="truncate">{p.name}</span>
             {p.id === view.you && <span className="text-q-gold">(أنت)</span>}
           </div>
           <div key={p.score} dir="ltr" className="q-display text-2xl leading-tight tabular-nums text-q-gold motion-safe:animate-fx-bump">
@@ -55,7 +54,7 @@ function Scores({ view, marks = false }: { view: SoloView; marks?: boolean }) {
           ) : p.streak > 0 ? (
             <div className={cn('text-[10px] font-black', p.streak >= 2 ? 'text-q-orange' : 'text-white/55')}>
               {iconize('🔥'.repeat(p.streak))}
-              {p.streak >= 2 && ' الجاية دبل إذا بقيت لك'}
+              {p.streak >= 2 && ' الجاية دبل'}
             </div>
           ) : null}
         </div>
@@ -85,12 +84,12 @@ function SoloLobby({ view }: { view: SoloView }) {
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 pt-4 pb-2.5 text-center">
         <div>
           <div className="mb-1.5 text-[13px] font-bold text-q-cyan"><BrandIcon name="solo" /> فردي — كل واحد يلعب لحاله</div>
-          <div className="mb-1.5 text-xs text-white/70">كود الغرفة — شاركه مع اللاعبين</div>
+          <div className="mb-1.5 text-xs text-white/50">كود الغرفة — شاركه مع اللاعبين</div>
           <div className="my-1.5 inline-block rounded-2xl bg-linear-to-l from-q-orange to-q-gold px-6 py-3 text-[32px] font-black tracking-[0.3em] text-black" dir="ltr" data-testid="room-code">
             {view.code}
           </div>
           <div>
-            <button type="button" onClick={invite} className="min-h-11 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-sm font-bold text-white/80 underline-offset-4 hover:border-q-gold/60 hover:text-q-gold">
+            <button type="button" onClick={invite} className="text-xs text-white/50 underline-offset-4 hover:text-q-gold hover:underline">
               <BrandIcon name="link" /> نسخ رابط الدعوة
             </button>
           </div>
@@ -105,7 +104,7 @@ function SoloLobby({ view }: { view: SoloView }) {
             <li key={p.id} className={cn('flex items-center justify-between gap-1 rounded-xl border border-q-line bg-q-bg/60 px-2.5 py-2 text-sm', !p.connected && 'opacity-45')}>
               <span className="truncate">
                 {iconize(p.host ? '👑 ' : '🙋 ')}
-                <CosmeticName name={p.name} cosmetics={cosmeticsOf(p)} />
+                {p.name}
                 {p.id === view.you && <span className="text-q-gold"> (أنت)</span>}
               </span>
               {view.host && p.id !== view.you && (
@@ -123,13 +122,14 @@ function SoloLobby({ view }: { view: SoloView }) {
         </ul>
       </div>
 
-      {view.host ? (
-        <>
-          {view.variant === 'list' ? <ListPicker tv={isTv} solo canStart={ready} /> : <CategoryPicker tv={isTv} variant={view.variant} canStart={ready} />}
-          {!ready && <div className="p-3 text-center text-sm text-white/60">{iconize('⏳ جهّز الفئات من الحين، والبدء يفتح لما يدخل لاعب ثاني على الأقل...')}</div>}
-        </>
+      {view.host && ready ? (
+        view.variant === 'list' ? (
+          <ListPicker tv={isTv} solo />
+        ) : (
+          <CategoryPicker tv={isTv} variant={view.variant} />
+        )
       ) : (
-        <div className="p-4 text-center text-sm text-white/60">{iconize(!ready ? '⏳ في انتظار لاعب ثاني على الأقل...' : '⏳ في انتظار المضيف لبدء اللعبة...')}</div>
+        <div className="p-4 text-center text-sm text-white/50">{iconize(!ready ? '⏳ في انتظار لاعب ثاني على الأقل...' : '⏳ في انتظار المضيف لبدء اللعبة...')}</div>
       )}
     </div>
   );
@@ -159,7 +159,7 @@ function SoloBoard({ view }: { view: SoloView }) {
   return (
     <div className="animate-fade-up">
       <Scores view={view} />
-      <div className="mb-2.5 text-center text-[13px] text-white/70">
+      <div className="mb-2.5 text-center text-[13px] text-white/50">
         {mine ? (
           <>
             <b className="text-q-gold">دورك!</b> اختار سؤالاً
@@ -275,10 +275,10 @@ function ResultList({ view }: { view: SoloView }) {
           <div key={p.id} className={cn('flex items-center gap-2 rounded-xl border px-3 py-2', p.id === view.you ? 'border-q-gold/50 bg-q-gold/6' : 'border-q-line bg-q-bg/50')}>
             <BrandIcon name={OUTCOME_ICON[r.outcome]} size={28} className="align-middle" />
             <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-black"><CosmeticName name={p.name} cosmetics={cosmeticsOf(p)} /></div>
+              <div className="truncate text-sm font-black">{p.name}</div>
               <div className="text-[11px] leading-snug text-white/60">{outcomeText(view, r)}</div>
             </div>
-            <div dir="ltr" className={cn('q-display text-xl tabular-nums', r.delta > 0 ? 'text-q-green' : r.delta < 0 ? 'text-q-red' : 'text-white/65')}>
+            <div dir="ltr" className={cn('q-display text-xl tabular-nums', r.delta > 0 ? 'text-q-green' : r.delta < 0 ? 'text-q-red' : 'text-white/40')}>
               {r.delta > 0 ? `+${r.delta}` : r.delta}
             </div>
           </div>
@@ -293,7 +293,7 @@ function NextButton({ view, last }: { view: SoloView; last: boolean }) {
   const hostHere = view.mode === 'tv' ? view.tvConnected : view.players.find((p) => p.host)?.connected;
   if (!view.host && hostHere)
     return (
-      <div className="p-3 text-center text-xs text-white/70">
+      <div className="p-3 text-center text-xs text-white/50">
         <WaitDots /> في انتظار المضيف ينتقل للسؤال التالي…
       </div>
     );
@@ -328,7 +328,6 @@ function SoloQuestion({ view, deadline }: { view: SoloView; deadline: number | n
     setChoosing(null);
   }, [view.phase, view.myAction, view.myAnswer]);
   const others = view.players.filter((p) => p.id !== view.you);
-  const myStreak = view.players.find((p) => p.id === view.you)?.streak ?? 0;
 
   async function act(action: Action, target?: string) {
     setSent(true);
@@ -362,7 +361,7 @@ function SoloQuestion({ view, deadline }: { view: SoloView; deadline: number | n
     >
       {iconize(icon)} {title}
       <Kbd k={k} />
-      <small className="block text-[11px] leading-snug font-bold opacity-90">{desc}</small>
+      <small className="block text-[10px] opacity-80">{desc}</small>
     </button>
   );
 
@@ -386,13 +385,13 @@ function SoloQuestion({ view, deadline }: { view: SoloView; deadline: number | n
           </div>
         ) : view.myAction === null && !sent ? (
           <>
-            <div className="mb-2 text-center text-[13px] text-white/70">
+            <div className="mb-2 text-center text-[13px] text-white/50">
               اختار قرارك <b className="text-white">سرًا</b> — {view.variant === 'triple' ? 'وإذا اخترت بادل أو اعكس' : `وإذا اخترت ${lbl.short}`} اختر اللاعب من القائمة تحت
             </div>
             <div className={cn('mb-2.5 grid gap-2.5', view.variant === 'triple' ? 'grid-cols-3' : 'grid-cols-2')}>
-              {choiceBtn('steal', 'from-q-red to-[#c0392b]', lbl.icon, lbl.short, decisionOutcome(view.variant, 'steal', q.points, 0, 'اللاعب المختار'), 'S')}
-              {choiceBtn('answer', 'from-q-green to-[#1e8449]', <BrandIcon name="answer" />, 'جاوب', decisionOutcome(view.variant, 'answer', q.points, myStreak), 'A')}
-              {view.variant === 'triple' && choiceBtn('reverse', 'from-q-purple to-[#6c3483]', <BrandIcon name="reverse" />, 'اعكس', decisionOutcome(view.variant, 'reverse', q.points, 0, 'اللاعب المختار'), 'D')}
+              {choiceBtn('steal', 'from-q-red to-[#c0392b]', lbl.icon, lbl.short, view.variant === 'flip' ? 'اقلب جواب لاعب' : 'خذ جواب لاعب', 'S')}
+              {choiceBtn('answer', 'from-q-green to-[#1e8449]', <BrandIcon name="answer" />, 'جاوب', 'أجاوب بنفسي', 'A')}
+              {view.variant === 'triple' && choiceBtn('reverse', 'from-q-purple to-[#6c3483]', <BrandIcon name="reverse" />, 'اعكس', 'صح = ينقص منك، غلط = يزيد لك', 'D')}
             </div>
             {choosing && (
               <div className="q-card mb-2.5 motion-safe:animate-fade-up">
@@ -408,7 +407,7 @@ function SoloQuestion({ view, deadline }: { view: SoloView; deadline: number | n
                       className="rounded-xl border-2 border-q-line bg-q-bg px-2 py-3 text-sm font-black transition-all hover:border-q-gold active:scale-95"
                     >
                       <BrandIcon name="solo" /> {p.name}
-                      <span className="block text-[10px] font-bold text-white/70">نقاطه: <span dir="ltr">{p.score}</span></span>
+                      <span className="block text-[10px] font-bold text-white/50">نقاطه: <span dir="ltr">{p.score}</span></span>
                     </button>
                   ))}
                 </div>
@@ -421,7 +420,7 @@ function SoloQuestion({ view, deadline }: { view: SoloView; deadline: number | n
             <div className="text-sm font-bold text-q-gold">
               {view.myAction === 'answer' ? 'اخترت تجاوب بنفسك!' : mine ? `اخترت ال${mine.full} مع ${nameOf(view, view.myTarget)}!` : 'قرارك محفوظ!'}
             </div>
-            <div className="mt-1 text-[11px] text-white/70">
+            <div className="mt-1 text-[11px] text-white/50">
               <WaitDots /> في انتظار باقي اللاعبين ({view.done.length} من {view.players.length})
             </div>
           </div>
@@ -430,7 +429,7 @@ function SoloQuestion({ view, deadline }: { view: SoloView; deadline: number | n
       {view.phase !== 'action' && (
         <>
           {!isTv && view.phase === 'answer' && (
-            <div className="mb-2 text-center text-[13px] text-white/70">
+            <div className="mb-2 text-center text-[13px] text-white/50">
               {special ? (
                 <>
                   {mine?.icon} <b className="text-white">اخترت ال{mine?.full} مع {nameOf(view, view.myTarget)}</b> — في انتظار جوابه...
@@ -560,7 +559,7 @@ function SoloList({ view, deadline }: { view: SoloView; deadline: number | null 
         <div className="mb-3 flex flex-wrap justify-center gap-2">
           {view.players.map((p) => (
             <div key={p.id} className={cn('rounded-xl border px-3 py-1.5 text-center', p.id === view.you ? 'border-q-gold/60 bg-q-gold/10' : 'border-q-line bg-q-panel')}>
-              <div className="max-w-24 truncate text-[11px] font-bold text-white/70"><CosmeticName name={p.name} cosmetics={cosmeticsOf(p)} /></div>
+              <div className="max-w-24 truncate text-[11px] font-bold text-white/70">{p.name}</div>
               <div key={list.found[p.id] ?? 0} className="q-display text-2xl tabular-nums motion-safe:animate-fx-bump">
                 {list.found[p.id] ?? 0}
               </div>
@@ -598,7 +597,7 @@ function SoloList({ view, deadline }: { view: SoloView; deadline: number | null 
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-white/70">اكتب بسرعة! أجوبة باقي اللاعبين ما تبان لك إلا في النتيجة.</p>
+                <p className="text-xs text-white/50">اكتب بسرعة! أجوبة باقي اللاعبين ما تبان لك إلا في النتيجة.</p>
               )}
             </div>
           </>
@@ -618,7 +617,7 @@ function SoloList({ view, deadline }: { view: SoloView; deadline: number | null 
         <div className="q-glass mb-3 p-4 text-center">
           <div className="mb-1 text-xs text-white/60">{iconize(q.category)}</div>
           <div className="text-lg font-black">{q.text}</div>
-          <div className="mt-1 text-[11px] text-white/70">نقطة لكل جواب صح، وأكثر ثلاثة لقوا جوابًا صح ياخذون +{LIST_BONUS.join(' / +')}، والتعادل بمن وصل أول</div>
+          <div className="mt-1 text-[11px] text-white/50">نقطة لكل جواب صح، وأكثر ثلاثة ياخذون +{LIST_BONUS.join(' / +')}</div>
         </div>
         <ResultList view={view} />
         <div className="q-card mb-3">
@@ -664,7 +663,7 @@ function SoloFinal({ view, onPlayAgain }: { view: SoloView; onPlayAgain: () => v
         {rows.map((p, i) => (
           <div key={p.id} className={cn('flex items-center gap-3 rounded-2xl bg-q-panel px-4 py-3', i === 0 && 'ring-2 ring-q-gold', p.id === view.you && 'border border-q-gold/40')}>
             <span className="w-8 text-2xl">{iconize(medal[i] ?? `${i + 1}`)}</span>
-            <span className="flex-1 truncate text-start font-black"><CosmeticName name={p.name} cosmetics={cosmeticsOf(p)} /></span>
+            <span className="flex-1 truncate text-start font-black">{p.name}</span>
             <span dir="ltr" className="q-display text-2xl tabular-nums text-q-gold">{p.score}</span>
           </div>
         ))}

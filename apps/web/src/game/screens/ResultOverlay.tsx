@@ -51,7 +51,7 @@ export function ResultOverlay({ view }: { view: RoomView }) {
       <div key={String(won)} className="mb-2 text-5xl motion-safe:animate-fx-drop">
         {icon}
       </div>
-      <h2 className="mb-3 text-xl font-black text-white">{bothSteal ? `الفريقان ${view.variant === 'flip' ? 'قلبا' : 'بادلا'} — لا نقاط!` : 'نتيجة الجولة'}</h2>
+      <h2 className="mb-3 text-xl font-black text-white">{bothSteal ? `كلاهم ${view.variant === 'flip' ? 'قلبا' : 'بادلا'} — لا نقاط!` : 'نتيجة الجولة'}</h2>
       {picture && <img src={imageSrc(picture)} alt="" className="mx-auto mb-3.5 block max-h-56 max-w-full rounded-xl" />}
       {/* The answer lands like a stamp, then the two teams flip in one after the other and their totals roll up. */}
       <div className="mb-3 rounded-xl border border-q-green/40 bg-q-green/10 px-3 py-2.5 text-[#2ecc71] shadow-[0_0_24px_-10px_rgba(46,204,113,0.8)] motion-safe:animate-stamp" style={{ animationDelay: '0.15s' }}>
@@ -79,11 +79,11 @@ export function ResultOverlay({ view }: { view: RoomView }) {
                   <BrandIcon name="streak" /> دبل! ٣ صح ورا بعض
                 </div>
               )}
-              <div className="mb-1 truncate text-[11px] text-white/70">{teamName(view, t)}</div>
+              <div className="mb-1 truncate text-[11px] text-white/50">{teamName(view, t)}</div>
               <div className="mb-0.5 text-base">{info.icon}</div>
               <div className="mb-1 text-[11px] text-white/80">{info.full}</div>
               <div className="mb-1 truncate text-[11px] text-white/60">{stole ? '—' : ans >= 0 ? `جواب: ${q.options[ans]}` : 'لم يجب'}</div>
-              <div className={cn('text-2xl font-black tabular-nums', d > 0 ? 'text-q-gold' : d < 0 ? 'text-q-red' : 'text-white/70')}>
+              <div className={cn('text-2xl font-black tabular-nums', d > 0 ? 'text-q-gold' : d < 0 ? 'text-q-red' : 'text-white/50')}>
                 <bdi dir="ltr">
                   <CountUp to={d} delay={(delay + 0.3) * 1000} ms={800} />
                 </bdi>{' '}
@@ -105,7 +105,7 @@ export function ResultOverlay({ view }: { view: RoomView }) {
           <Kbd k="Enter" />
         </button>
       ) : (
-        <div className="text-xs text-white/70">
+        <div className="text-xs text-white/50">
           <WaitDots /> {view.mode === 'tv' ? 'التلفاز ينتقل للسؤال التالي...' : 'في انتظار الانتقال...'}
         </div>
       )}

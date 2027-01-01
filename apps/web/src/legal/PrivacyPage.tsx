@@ -5,12 +5,12 @@ import { LegalLayout, Section } from './LegalLayout';
 export function PrivacyPage() {
   return (
     <LegalLayout title="سياسة الخصوصية">
-      <p className="text-[13px] text-white/70">آخر تحديث: 1 يناير 2027</p>
+      <p className="text-[13px] text-white/50">آخر تحديث: 18 نوفمبر 2026</p>
 
       <Section title="باختصار">
         <p>
-          «جاوب أو بادل» لعبة أسئلة جماعية. تقدر تلعب كضيف بدون أي حساب، أو تسجّل دخولك بـGoogle اختياريًا عشان يظهر اسمك وصورتك في اللعبة. ما نطلب
-          رقمك أو موقعك أو جهات اتصالك، وما فيها إعلانات ولا أدوات تتبّع، ولا نبيع بياناتك ولا نشاركها لأغراض تسويقية.
+          «جاوب أو بادل» لعبة أسئلة جماعية. ما فيها حسابات ولا تسجيل دخول، ولا نطلب بريدك أو رقمك أو موقعك أو صورك أو جهات اتصالك. ما فيها إعلانات
+          ولا أدوات تتبّع، ولا نبيع بياناتك ولا نشاركها لأغراض تسويقية.
         </p>
       </Section>
 
@@ -18,7 +18,7 @@ export function PrivacyPage() {
         <ul className="list-disc space-y-1.5 ps-5">
           <li>
             <b className="text-white">أسماء اللاعبين والفرق</b> اللي تكتبها بنفسك. تظهر لباقي اللاعبين في نفس الغرفة، وتبقى في ذاكرة السيرفر فقط
-            طول عمر الغرفة، وتُحذف لما تُغلق الغرفة، أو بعد أكثر من 30 دقيقة خمول إذا ما فيها جهاز متصل أو اللعبة منتهية. ما تُحفظ في قاعدة البيانات.
+            طول عمر الغرفة، وتنحذف لما تُغلق الغرفة أو تمر 30 دقيقة بدون نشاط. ما تُحفظ في قاعدة البيانات.
           </li>
           <li>
             <b className="text-white">كود الغرفة وحالتها</b> (النقاط والأسئلة المعروضة والإجابات) لنفس المدة.
@@ -26,44 +26,18 @@ export function PrivacyPage() {
         </ul>
       </Section>
 
-      <Section title="تسجيل الدخول بـGoogle (اختياري)">
+      <Section title="تسجيل دخول الستريمر (Kick وTikTok)">
         <p>
-          إذا اخترت «المتابعة باستخدام Google» ناخذ من Google، بموافقتك، اسمك وبريدك الإلكتروني وصورة حسابك ومعرّف حسابك عندهم، ونحفظها في قاعدة
-          بياناتنا مع جلسة دخولك ومعرّف جهازك، عشان يظهر اسمك وصورتك في اللعبة ويرجع حسابك على نفس الجهاز. ما ناخذ كلمة مرورك ولا نوصل لبريدك أو
-          ملفاتك، وما ننشر شي باسمك. تسجيل الدخول هذا ما يعطي أي صلاحية إدارية. تقدر تسجّل خروجك أو تحذف حسابك وبياناته نهائيًا من «حسابي» في
-          اللعبة، وتقدر تلغي وصول اللعبة من إعدادات حسابك في Google. اللعب كضيف ما يجمع أيًا من هذا.
-        </p>
-      </Section>
-
-      <Section title="النقاط والمتجر والتحديات">
-        <p>
-          إذا سجّلت بـGoogle نحفظ في حسابك: رصيد نقاطك، وسجل معاملاتك (المبلغ وسببه وتاريخه ورصيدك بعده)، وعدد ألعابك اليوم والإضافية، وفتحك
-          لطور «جاوب أو بادل أو اعكس»، ومشترياتك التجميلية (إطارات وألوان اسم وشعارات) واللي مجهّزه منها — ويظهر المجهّز مع اسمك أو اسم فريقك
-          لباقي اللاعبين في اللوبي والمباراة — ومكافأتك اليومية وسلسلة أيامك، وتقدّم تحدياتك اليومية واللي استلمته منها. الفوز بمباراة كاملة يعطي
-          كل عضو مسجّل في الفريق الفائز +10 نقاط كاملة لا تُقسم، والفائز الفردي وحده +10، والخسارة والتعادل لا ينقصان رصيدك إطلاقاً؛ الخصومات
-          الوحيدة مشتريات تختارها بنفسك من المتجر، وكلها مبينة في سجل معاملاتك.
-        </p>
-        <p>
-          أما الضيف فلا نقاط محفوظة ولا متجر ولا مكافآت له، ونستخدم معرّف جهازه العشوائي فقط لعدّ ألعابه اليومية (3 ألعاب مجانية كل يوم بتوقيت
-          السعودية) ومنع تجاوزها، بدون ربطه باسم أو هوية. حذف حسابك من «حسابي» يحذف نقاطك ومعاملاتك ومشترياتك وتحدياتك معه نهائيًا.
-        </p>
-      </Section>
-
-      <Section title="بث الستريمر (Kick وTwitch)">
-        <p>
-          اللعبة نفسها ما تحتاج حساب. في وضع البث يقدر الستريمر يسجّل دخول بحسابه في Kick عشان نربط اللعبة بقناته؛ وقتها ناخذ من Kick،
-          بموافقته، الاسم الظاهر والصورة واسم المستخدم ومعلومات الملف العامة، ونستخدمها بس لمعرفة القناة وقراءة تعليقات البث العامة للعبة. أما Twitch
-          فما فيه تسجيل دخول: الستريمر يكتب اسم قناته، وتقرأ صفحة البث تعليقات الشات العامة من متصفحه، ونحفظ اسم قناة Twitch وعدد لاعبي شاتها ضمن
-          إحصائيات البث. ما ننشر شي باسم الستريمر، ولا نوصل لرسائله الخاصة، ولا نبيع هذي البيانات أو نشاركها. يقدر يلغي ربط Kick من «تسجيل خروج» في صفحة
-          البث أو من إعدادات حسابه في Kick.
+          اللعبة نفسها ما تحتاج حساب. بس في وضع البث يقدر الستريمر يسجّل دخول بحسابه في Kick أو TikTok عشان نربط اللعبة بقناته. وقتها ناخذ من المنصة،
+          بموافقته، الاسم الظاهر والصورة واسم المستخدم ومعلومات الملف العامة. نستخدمها بس لمعرفة القناة وقراءة تعليقات البث العامة للعبة، وما ننشر
+          شي باسمه، ولا نوصل لرسائله الخاصة، ولا نبيعها أو نشاركها. يقدر يلغي الربط من «تسجيل خروج» في صفحة البث أو من إعدادات حسابه في المنصة.
         </p>
       </Section>
 
       <Section title="اللي يُحفظ على جهازك">
         <p>
-          يحفظ التطبيق على جهازك معرّفًا عشوائيًا ورمز الغرفة الحالية واختيارك للدخول (ضيف أو Google)، عشان لو انقطع النت أو أعدت فتح التطبيق ترجع
-          لنفس مقعدك في الفريق. وهذا المعرّف نفسه يُستخدم لعدّ ألعاب الضيف اليومية. وإذا سجّلت بـGoogle يرتبط هذا المعرّف بحسابك عندنا، ويحفظ المتصفح ملف جلسة دخولك. تقدر تمسح هذا كله بحذف التطبيق
-          أو مسح بيانات المتصفح، وحذف حسابك من «حسابي» يمسح بيانات الحساب من قاعدة بياناتنا.
+          يحفظ التطبيق على جهازك معرّفًا عشوائيًا (مو مرتبط باسمك ولا بحساب) ورمز الغرفة الحالية، عشان لو انقطع النت أو أعدت فتح التطبيق ترجع لنفس
+          مقعدك في الفريق. تقدر تمسحه بحذف التطبيق أو مسح بيانات المتصفح.
         </p>
       </Section>
 
@@ -91,12 +65,12 @@ export function PrivacyPage() {
       </Section>
 
       <Section title="الأطفال">
-        <p>اللعبة مناسبة لكل الأعمار، واللعب كضيف ما يجمع معلومات شخصية. تسجيل الدخول بـGoogle اختياري للبالغين أصحاب الحساب، واللاعب يقدر يكتب الاسم اللي يبغاه بدل اسمه الحقيقي.</p>
+        <p>اللعبة مناسبة لكل الأعمار وما نجمع معلومات شخصية عن أي أحد، سواء طفل أو بالغ. اللاعب يكتب الاسم اللي يبغاه، والأفضل ما يكتب اسمه الحقيقي كاملًا.</p>
       </Section>
 
       <Section title="حقوقك">
         <p>
-          إذا سجّلت بـGoogle تقدر تحذف حسابك وبياناته من «حسابي» في اللعبة. ولأي سؤال أو طلب بخصوص الخصوصية راسلنا على{' '}
+          ما عندنا بيانات تعرّف بك شخصيًا لنعدّلها أو نحذفها، لكن لو عندك سؤال أو طلب بخصوص الخصوصية راسلنا على{' '}
           <a className="text-q-cyan underline" href={`mailto:${SUPPORT_EMAIL}`} dir="ltr">
             {SUPPORT_EMAIL}
           </a>
@@ -107,21 +81,10 @@ export function PrivacyPage() {
       <Section title="Summary (English)">
         <div dir="ltr" className="space-y-2 text-left">
           <p>
-            Jawab aw Badel is a team trivia game. You can play as a guest with no account, or optionally sign in with Google, in which case we receive
-            and store (with your consent) your name, email, profile picture and Google account id, plus your session and device identifier, only to
-            show your name and picture in the game; you can sign out or delete the account and its data from «حسابي» in the game. In the streaming mode a streamer may sign in with Kick, and
+            Jawab aw Badel is a team trivia game. Players need no accounts; only in the streaming mode a streamer may sign in with Kick or TikTok, and
             we then receive (with their consent) the display name, avatar, username and public profile info, used only to connect the game to their
-            channel and read the public chat. Twitch needs no sign-in: the streamer enters a channel name, the stream page reads its public chat from
-            their browser, and we store that channel name and its player count in stream statistics — never to post on their behalf or read private messages; they can disconnect at any time. There are no ads or third-party trackers, and we do not sell or share personal data. Names
-            you type are shown to the other players in your room and live only in server memory until the room closes, or is deleted after more than 30 idle minutes when no device is connected or the game has ended.
-          </p>
-          <p>
-            Signed-in players also have points: we store the balance, a transaction history (amount, reason, date, balance after), daily and extra
-            games, the triple-mode unlock, cosmetic purchases and what is equipped (shown with your name in the lobby and match), the daily reward
-            and streak, and daily-challenge progress. Winning a full match gives every signed-in member of the winning team the full +10 points
-            (never split), the solo winner alone gets +10, and losing or drawing never deducts anything; the only deductions are purchases you
-            choose in the store. Guests have no saved points or store; their random device identifier is used only to count their 3 free daily
-            games. Deleting your account deletes all of this with it.
+            channel and read the public LIVE chat — never to post on their behalf or read private messages; they can disconnect at any time. There are no ads or third-party trackers, and we do not sell or share personal data. Names
+            you type are shown to the other players in your room and live only in server memory until the room closes or sits idle for 30 minutes.
           </p>
           <p>
             We store a random, anonymous per-install identifier on your device (to keep your seat after a reconnect) and, in our database, anonymous
